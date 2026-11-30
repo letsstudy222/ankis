@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+// Execute the actual storage initialization and save functions from vocabulary.js.
+const prefix=read('vocabulary.js').split('  // Detect stale tabs')[0];
+const key='letsstudy-vocabulary-v1';
+let raw=null;
+const nodes={};
+function load(deck='legacy') {
+  const context=vm.createContext({URLSearchParams,location:{search:'?deck='+deck},localStorage:{getItem:k=>raw,setItem:(k,v)=>{assert.equal(k,key);raw=v;}},document:{getElementById:id=>nodes[id]??={}},console});
+  context.window=context;
+  for(const f of ['vocabulary-data.js','cambridge-vocabulary-data.js','vocabulary-practice.js','vocabulary-library-model.js','guardian-model.js'])vm.runInContext(read(f),context);
+  vm.runInContext(prefix+'globalThis.test={database,store,words,legacyWords,units,save,validDatabase,storageBlocked};})();',context);
+  return context;
+}
+const record={stage:1,due:0,attempts:1,learned:true};
+let c=load(); const legacyCount=c.test.words.length;
+assert.equal(c.test.units.length,25);assert.equal(c.test.units.reduce((n,u)=>n+u.words.length,0),506);
+for(const [i,u] of c.test.units.entries()){
+ assert.equal(u.unit,i+1);assert.equal(u.id,`cambridge-${String(i+1).padStart(2,'0')}`);assert.equal(new Set(u.words.map(w=>w.word)).size,u.words.length);
+ for(const w of u.words){assert.match(w.word,/^[a-z' -]+$/);assert(w.meaning&&w.context);}
+}
+c.test.store.records.mitigate=record;c.test.store.guardian=c.GuardianModel.create();c.test.store.guardian.coins=87;assert(c.test.save());
+c=load('cambridge-01');assert.equal(c.test.words[0].word,'upbringing');assert.equal(Object.keys(c.test.store.records).length,0);assert.equal(c.test.store.guardian.coins,87);
+c.test.store.records.upbringing=record;c.test.store.lessonIds=[0,1];c.test.store.guardian.coins=93;assert(c.test.save());
+let data=JSON.parse(raw);assert.equal(data.records.mitigate.stage,1);assert.equal(data.cambridge['cambridge-01'].records.upbringing.stage,1);assert.equal(data.guardian.coins,93);assert(!('guardian' in data.cambridge['cambridge-01']));assert(c.test.validDatabase(data));
+c=load('cambridge-15');assert.equal(Object.keys(c.test.store.records).length,0);assert(c.test.words.some(w=>w.word==='mitigate'));c.test.store.records.mitigate={...record,stage:2};assert(c.test.save());
+c=load('legacy');assert.equal(c.test.words.length,legacyCount);assert.equal(c.test.store.records.mitigate.stage,1);assert.equal(c.test.store.guardian.coins,93);
+c=load('cambridge-01');assert.equal(c.test.store.records.upbringing.stage,1);assert.equal(c.test.store.lessonIds.length,2);
+data=JSON.parse(raw);data.cambridge['cambridge-01'].records.gravity=record;assert(!c.test.validDatabase(data));
+data=JSON.parse(raw);data.cambridge['cambridge-01'].lessonIds=[999];assert(!c.test.validDatabase(data));
+assert(c.test.validDatabase({version:1,records:{mitigate:record},daily:null}));
+// The full root remains intact if another tab changes the save.
+const before=raw;raw=JSON.stringify({...JSON.parse(raw),weekGoal:35});assert(!c.test.save());assert.notEqual(raw,before);
+console.log(`PASS: 25 units/506 entries; ${legacyCount} old entries unchanged; scoped records, overlap, lesson resume, shared guardian, backup validation, stale-tab guard.`);

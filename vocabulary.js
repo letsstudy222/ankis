@@ -1,6 +1,13 @@
 "use strict";
 (() => {
-  const words = window.VOCABULARY,
+  const legacyWords = window.VOCABULARY;
+  const units = window.CAMBRIDGE_UNITS || [];
+  const collections = [{id:"legacy",title:"Bộ từ cá nhân (cũ)",words:legacyWords}, ...units];
+  const requested = new URLSearchParams(location.search).get("deck");
+  const collection = collections.find(d=>d.id===requested) || collections[0];
+  const allWords = collections.flatMap(d=>d.words);
+  const words = collection.words,
+
     $ = (id) => document.getElementById(id),
     KEY = "letsstudy-vocabulary-v1",
     DAY = 86400000;
@@ -9,13 +16,13 @@
   const activityKinds = {newWord:"Từ mới",review:"Lượt ôn từ",meteor:"Lượt Vệ binh",flash:"Lượt đánh giá thẻ",quiz:"Lượt kiểm tra gõ",sentence:"Lượt kiểm tra câu",match:"Ván ghép cặp",scramble:"Ván giải mã"};
   const goalOptions=[15,25,35,50];
   const empty = () => ({ version: 1, records: {}, daily: null });
-  let store, recoveryRaw = null, storageBlocked = false, storageError = "", savedRaw, storageConflict=false;
+  let database, store, recoveryRaw = null, storageBlocked = false, storageError = "", savedRaw, storageConflict=false;
   try {
     const raw = localStorage.getItem(KEY);
     savedRaw=raw;
     if (raw !== null) {
-      try { store = JSON.parse(raw); } catch {}
-      if (!valid(store)) {
+      try { database = JSON.parse(raw); } catch {}
+      if (!validDatabase(database)) {
         recoveryRaw = raw;
         storageBlocked = true;
         storageError = "Không đọc được dữ liệu cũ. Bản gốc được giữ nguyên; phiên này chỉ lưu tạm trong bộ nhớ. Hãy vào Cài đặt để tải dữ liệu gốc hoặc nhập bản sao hợp lệ.";
@@ -24,20 +31,32 @@
   } catch {
     storageError = "Không truy cập được bộ nhớ trình duyệt. Hãy xuất bản sao trước khi đóng trang.";
   }
-  if (!valid(store)) store = empty();
+  if (!validDatabase(database)) database = empty();
+  function selectStore() {
+    if(collection.id === "legacy") return database;
+    const scoped = (database.cambridge ||= {})[collection.id] ||= empty();
+    Object.defineProperty(scoped,"guardian",{configurable:true,enumerable:false,get:()=>database.guardian,set:v=>{database.guardian=v;}});
+    return scoped;
+  }
+  store = selectStore();
+  window.VOCABULARY = words;
+  function validDatabase(data) {
+    if(!valid(data, legacyWords)) return false;
+    if(data.guardian && !GuardianModel.valid(data.guardian,allWords.map(w=>w.word))) return false;
+    if(data.cambridge === undefined) return true;
+    return !!data.cambridge && typeof data.cambridge === "object" && !Array.isArray(data.cambridge) && Object.entries(data.cambridge).every(([id,scope])=>{
+      const unit=units.find(u=>u.id===id);
+      return unit && valid(scope,unit.words) && !Object.prototype.propertyIsEnumerable.call(scope,"guardian") && scope.cambridge===undefined;
+    });
+  }
   let session = null,
     frame = 0,
     sound = false,
     audio,
     reviewIds = [];
-  function valid(x) {
+  function valid(x, words) {
     return (
       x &&
-      (!x.guardian ||
-        GuardianModel.valid(
-          x.guardian,
-          words.map((w) => w.word),
-        )) &&
       (!x.library || VocabularyLibraryModel.valid(x.library, words)) &&
       x.version === 1 &&
       (x.lessonIds===undefined || (Array.isArray(x.lessonIds) && x.lessonIds.length<=5 && new Set(x.lessonIds).size===x.lessonIds.length && x.lessonIds.every(i=>Number.isInteger(i)&&i>=0&&i<words.length))) &&
@@ -83,7 +102,7 @@
     if (!storageBlocked) {
       try {
         if(storageConflict || (savedRaw!==undefined && localStorage.getItem(KEY)!==savedRaw)){storageConflict=true;throw Error('conflict')}
-        const raw=JSON.stringify(store);localStorage.setItem(KEY,raw);savedRaw=raw;
+        const raw=JSON.stringify(database);localStorage.setItem(KEY,raw);savedRaw=raw;
         storageError = "";
       } catch {
         storageError = storageConflict ? "Word Lab đã thay đổi ở tab khác. Phiên này chỉ lưu tạm; hãy xuất bản sao rồi tải lại trang." : "Không lưu được tiến độ vào trình duyệt. Hãy xuất bản sao trước khi đóng trang.";
@@ -357,7 +376,7 @@
     const tasks=[[due===0,"Ôn đến hạn",due?`${due} từ cần ôn` : "Hiện không có từ đến hạn"],[newToday>=5||fresh===0,"Làm quen từ mới",fresh?`${newToday}/5 từ hôm nay`:"Đã làm quen toàn bộ bộ từ"]];
     $("wl-checklist-badge").textContent=`${tasks.filter(t=>t[0]).length}/2 mục`;
     $("wl-checklist").innerHTML=tasks.map(([done,t,c])=>`<div class="wl-check-item ${done?"is-done":"is-open"}"><span>${done?"✓":"•"}</span><div><strong>${t}</strong><small>${c}</small></div></div>`).join("");
-    const limits=[24,80,160,words.length], labels=["Khởi động","Xây nền","Mở rộng","Hoàn tất bộ từ"];
+    const limits=collection.id==="legacy"?[24,80,160,words.length]:[5,10,15,words.length], labels=["Khởi động","Xây nền","Mở rộng","Hoàn tất bộ từ"];
     $("wl-roadmap-status").textContent=`${seen}/${words.length} từ đã làm quen`;
     $("wl-roadmap").innerHTML=limits.map((limit,i)=>{const start=limits[i-1]||0,n=Math.min(limit-start,Math.max(0,seen-start)),done=seen>=limit,active=!done&&seen>=start;return `<article class="wl-roadmap-card ${done?"is-complete":active?"is-current":""}"><span>${done?"✓":i+1}</span><div><h3>${labels[i]}</h3><small>${done?"Hoàn tất":active?"Đang thực hiện":"Mốc tiếp theo"} · ${n}/${limit-start}</small><progress max="${limit-start}" value="${n}" aria-label="${labels[i]}"></progress></div></article>`}).join("");
     const ankis=window.WordLabAnkis?.peek();
@@ -421,8 +440,29 @@
     $("result").hidden = true;
     refreshHome();
   }
+  function renderCollections() {
+    const select=$("wl-deck-select"), group=$("wl-deck-group"), progress=$("wl-cambridge-progress");
+    const count=d=>d.words.filter(w=>VocabularyLibraryModel.introduced((d.id==="legacy"?database:database.cambridge?.[d.id])?.records[w.word])).length;
+    select.options[0].textContent=`Bộ từ cá nhân (cũ) · ${count(collections[0])}/${legacyWords.length}`;
+    for(const u of units){const o=group.querySelector(`option[value="${u.id}"]`);if(o)o.textContent=`Unit ${u.unit} · ${u.title} (${count(u)}/${u.words.length})`;}
+    select.value=collection.id;
+    $("wl-deck-status").textContent=collection.id==="legacy"?"Đang học bộ từ cá nhân. Trò chơi chỉ dùng từ đã làm quen trong bộ này.":`Cambridge · Unit ${collection.unit} · trang ${collection.page} · ${count(collection)}/${words.length} từ đã làm quen. Trò chơi chỉ lấy từ của Unit này.`;
+    progress.textContent=`Cambridge: ${units.reduce((n,u)=>n+count(u),0)}/${units.reduce((n,u)=>n+u.words.length,0)} từ đã làm quen · ${units.filter(u=>count(u)===u.words.length).length}/${units.length} Unit hoàn tất làm quen.`;
+  }
+  function mountCollections(){
+    const select=$("wl-deck-select"), group=$("wl-deck-group");
+    for(const u of units){const o=document.createElement("option");o.value=u.id;o.textContent=u.title;group.append(o);}
+    select.onchange=()=>{
+      const url=new URL(location.href);url.searchParams.delete("view");url.searchParams.delete("exercise");
+      if(select.value==="legacy")url.searchParams.delete("deck");else url.searchParams.set("deck",select.value);
+      const section=document.documentElement.dataset.wlSection;url.hash=["game","learn","progress"].includes(section)?section:"home";
+      location.assign(url.href);
+    };
+    renderCollections();
+  }
   function refreshHome() {
     plan();
+    renderCollections();
     const today = new Date();
     $("wl-date").dateTime = date();
     $("wl-date").textContent = new Intl.DateTimeFormat("vi-VN",{weekday:"short",day:"numeric",month:"numeric"}).format(today);
@@ -1073,12 +1113,12 @@
     try {
       const drafts = VocabularySentences.exportDrafts();
       if (!VocabularySentences.validDrafts(drafts)) throw Error("Bản nháp không hợp lệ");
-      downloadBackup({...store, sentenceDrafts: drafts}, `letsstudy-vocabulary-${date()}.json`);
+      downloadBackup({...database, sentenceDrafts: drafts}, `letsstudy-vocabulary-${date()}.json`);
       backupStatus("Đã tạo bản sao gồm tiến độ, Trạm Sao, thư viện, nhật ký, mục tiêu và bản nháp. Kiểm tra file tải xuống.");
     } catch {
       if (!confirm("Không đọc được toàn bộ bản nháp. Vẫn xuất bản sao tiến độ chính, không kèm bản nháp?")) return;
       try {
-        downloadBackup(store, `letsstudy-vocabulary-${date()}-no-drafts.json`);
+        downloadBackup(database, `letsstudy-vocabulary-${date()}-no-drafts.json`);
         backupStatus("Đã tạo bản sao chỉ gồm tiến độ chính; không có bản nháp.");
       } catch { backupStatus("Không tạo được bản sao. Hãy thử lại."); }
     }
@@ -1092,15 +1132,15 @@
       try {
         if (file.size > 8 * 1024 * 1024) throw Error();
         data = JSON.parse(await file.text());
-        if (!valid(data) || (data.sentenceDrafts !== undefined && !VocabularySentences.validDrafts(data.sentenceDrafts))) throw Error();
+        if (!validDatabase(data) || (data.sentenceDrafts !== undefined && !VocabularySentences.validDrafts(data.sentenceDrafts))) throw Error();
       } catch {
         backupStatus("Bản sao không hợp lệ hoặc vượt 8 MiB. Chưa thay đổi dữ liệu.");
         return;
       }
-      const seen = words.filter(w=>VocabularyLibraryModel.introduced(data.records[w.word])).length;
+      const seen = collections.reduce((total,d)=>total+d.words.filter(w=>VocabularyLibraryModel.introduced((d.id==="legacy"?data:data.cambridge?.[d.id])?.records[w.word])).length,0);
       const drafts = data.sentenceDrafts;
       const draftCount = Object.keys(drafts || {}).length;
-      if (!confirm(`Khôi phục bản sao: ${seen}/${words.length} từ đã làm quen, ${data.guardian?.coins ?? 0} xu, ${draftCount} bản nháp. Tiến độ chính hiện tại sẽ bị thay thế; chỉ bản nháp có trong file bị ghi đè. Bạn đã xuất bản sao hiện tại chưa?`)) {
+      if (!confirm(`Khôi phục bản sao: ${seen}/${allWords.length} từ đã làm quen (tất cả bộ), ${data.guardian?.coins ?? 0} xu, ${draftCount} bản nháp. Tiến độ của tất cả bộ hiện tại sẽ bị thay thế (bản sao cũ không có Cambridge sẽ xóa tiến độ Cambridge); chỉ bản nháp có trong file bị ghi đè. Bạn đã xuất bản sao hiện tại chưa?`)) {
         backupStatus("Đã hủy. Chưa thay đổi dữ liệu."); return;
       }
       delete data.sentenceDrafts;
@@ -1121,7 +1161,7 @@
         backupStatus(restored ? "Không thể ghi bản sao vào bộ nhớ. Các thay đổi đã được hoàn tác; tiến độ chính hiện tại được giữ." : "Không thể hoàn tác toàn bộ dữ liệu. Hãy giữ nguyên trang và xuất bản sao tiến độ hiện tại; kiểm tra lại các bản nháp.");
         return;
       }
-      store = data;
+      database = data; store = selectStore();
       savedRaw=JSON.stringify(data); storageConflict=false;
       recoveryRaw = null; storageBlocked = false; storageError = "";
       renderStorageWarning();
@@ -1258,7 +1298,8 @@
     field.addEventListener("paste",e=>{if(field.id==="answer"&&session?.mode==="game"&&!session.coaching){e.preventDefault();return;}if(field.readOnly&&e.clipboardData){e.preventDefault();englishInsert(field,englishText(e.clipboardData.getData("text")));}});
     field.addEventListener("drop",e=>{if(field.id==="answer"&&session?.mode==="game"&&!session.coaching)e.preventDefault();});
   }
-  Guardian.mount({ getStore: () => store, save });
+  mountCollections();
+  Guardian.mount({ getStore: () => database, save });
   VocabularyLibrary.mount({
     words,
     getStore: () => store,

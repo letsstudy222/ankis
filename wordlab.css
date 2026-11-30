@@ -247,3 +247,12 @@ html[data-wl-section="game"] #home .modes article[hidden]{display:none!important
 
 /* 3.1: persistent storage status outside the mutually exclusive screens. */
 body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-width:1360px;margin:0 auto;padding:10px 16px;border-radius:0;overflow-wrap:anywhere;font-size:13px}
+
+/* Cambridge collection selector */
+.wl-deck-picker { border: 1px solid #7386a34d; border-radius: 16px; padding: 16px; margin: 0 0 16px; display: grid; gap: 8px; min-width: 0; }
+.wl-deck-picker[hidden] { display: none !important; }
+.wl-deck-picker h2 { margin: 0; font-size: 1.1rem; }
+.wl-deck-picker p { margin: 0; font-size: .9rem; }
+.wl-deck-picker label { font-size: .85rem; font-weight: 600; }
+.wl-deck-picker select { width: 100%; max-width: 100%; min-width: 0; padding: 10px; font: inherit; border-radius: 8px; color: inherit; background: var(--wl-panel, #172338); color-scheme: dark; border: 1px solid #7386a3; }
+.wl-deck-picker small { opacity: .8; line-height: 1.5; }

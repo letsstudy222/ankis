@@ -1,0 +1,25 @@
+{
+  "version": "3.14",
+  "cambridge_cards": 3515,
+  "personal_cards": 226,
+  "source_rows": 3132,
+  "wordlist_rows": 1269,
+  "kind_counts": {
+    "wordlist": 1260,
+    "extension": 392,
+    "lesson": 1863
+  },
+  "added": 2,
+  "exact_page_corrections": 59,
+  "meaning_context_corrections": 24,
+  "ambiguous_groups": 42,
+  "hint_cards": 85,
+  "lesson_pages_indexed": 114,
+  "pages_without_exact_refs": 10,
+  "range_rows_remaining": 266,
+  "wordlist_without_ipa": 102,
+  "cards_with_ipa": 1159,
+  "node_tests_passed": 5,
+  "node_tests_total": 5,
+  "browser_test": "blocked: ERR_BLOCKED_BY_ADMINISTRATOR"
+}

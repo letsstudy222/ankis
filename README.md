@@ -182,6 +182,6 @@ BASE_URL=http://127.0.0.1:8008 python3 tests/vocabulary_library_browser.py
 BASE_URL=http://127.0.0.1:8008 python3 tests/vocabulary_smoke.py
 ```
 
-## Cambridge Vocabulary for IELTS (Word Lab 3.2)
+## Cambridge Vocabulary for IELTS (Word Lab 3.15)
 
-Choose the personal collection or one of 25 Cambridge-aligned practice units on the Home, Study, Games or Progress panel. Includes 506 original bilingual practice entries, scoped learning progress and game pools, and shared Guardian rewards. Existing personal data remains unchanged. See [scope, sources, upgrade steps, study plan and tests](docs/cambridge-decks.md).
+Choose the personal collection or one of 25 Cambridge-aligned practice units on the Home, Study, Games or Progress panel. Includes 3,544 bilingual study cards: 1,260 Wordlist cards, 1,892 lesson-target cards, and 392 labelled supplementary cards; scoped learning progress and game pools, and shared Guardian rewards. Existing personal data remains unchanged. See [scope, sources, upgrade steps, study plan and tests](docs/cambridge-decks.md).

@@ -1,0 +1,866 @@
+[
+  {
+    "unit": 1,
+    "title": "Growing up",
+    "source_rows": 110,
+    "wordlist_cards": 51,
+    "lesson_cards": 59,
+    "extension_cards": 17,
+    "total_cards": 127,
+    "source_pages": [
+      167,
+      167
+    ],
+    "lesson_review_pages": [
+      8,
+      11
+    ],
+    "lesson_review_status": "selected lesson targets; not exhaustive",
+    "lesson_added_v34": 31,
+    "lesson_promoted_v34": 0,
+    "deep_audit_status": "wordlist checked; selected lesson, answer and transcript targets; IPA for printed headwords; not exhaustive",
+    "deep_audit_lesson_pages": [
+      8,
+      11
+    ],
+    "deep_audit_transcript_pages": [
+      157,
+      158
+    ],
+    "lesson_added_v39": 28,
+    "ipa_cards_v39": 41,
+    "usage_notes_v39": 7,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 2,
+    "title": "Mental and physical development",
+    "source_rows": 119,
+    "wordlist_cards": 60,
+    "lesson_cards": 57,
+    "extension_cards": 17,
+    "total_cards": 134,
+    "source_pages": [
+      167,
+      167
+    ],
+    "lesson_review_pages": [
+      12,
+      15
+    ],
+    "lesson_review_status": "selected lesson targets; not exhaustive",
+    "lesson_added_v34": 32,
+    "lesson_promoted_v34": 0,
+    "deep_audit_status": "wordlist checked; selected lesson, answer and transcript targets; IPA for printed headwords; not exhaustive",
+    "deep_audit_lesson_pages": [
+      12,
+      15
+    ],
+    "deep_audit_transcript_pages": [
+      158,
+      158
+    ],
+    "lesson_added_v39": 25,
+    "ipa_cards_v39": 49,
+    "usage_notes_v39": 9,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 3,
+    "title": "Keeping fit",
+    "source_rows": 154,
+    "wordlist_cards": 70,
+    "lesson_cards": 84,
+    "extension_cards": 18,
+    "total_cards": 172,
+    "source_pages": [
+      167,
+      167
+    ],
+    "lesson_review_pages": [
+      16,
+      21
+    ],
+    "lesson_review_status": "selected lesson targets; not exhaustive",
+    "lesson_added_v34": 49,
+    "lesson_promoted_v34": 0,
+    "deep_audit_status": "wordlist checked; selected lesson, answer and transcript targets; IPA for printed headwords; not exhaustive",
+    "deep_audit_lesson_pages": [
+      16,
+      21
+    ],
+    "deep_audit_transcript_pages": [
+      158,
+      159
+    ],
+    "lesson_added_v39": 32,
+    "ipa_cards_v39": 70,
+    "usage_notes_v39": 10,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 4,
+    "title": "Lifestyles",
+    "source_rows": 124,
+    "wordlist_cards": 71,
+    "lesson_cards": 53,
+    "extension_cards": 16,
+    "total_cards": 140,
+    "source_pages": [
+      168,
+      168
+    ],
+    "lesson_review_pages": [
+      22,
+      25
+    ],
+    "lesson_review_status": "selected lesson targets; not exhaustive",
+    "lesson_added_v34": 30,
+    "lesson_promoted_v34": 0,
+    "deep_audit_status": "wordlist checked; selected lesson, answer and transcript targets; IPA for printed headwords; not exhaustive",
+    "deep_audit_lesson_pages": [
+      22,
+      25
+    ],
+    "deep_audit_transcript_pages": [
+      159,
+      159
+    ],
+    "lesson_added_v39": 23,
+    "ipa_cards_v39": 50,
+    "usage_notes_v39": 6,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 5,
+    "title": "Student life",
+    "source_rows": 157,
+    "wordlist_cards": 65,
+    "lesson_cards": 92,
+    "extension_cards": 8,
+    "total_cards": 165,
+    "source_pages": [
+      168,
+      168
+    ],
+    "lesson_review_pages": [
+      26,
+      29
+    ],
+    "lesson_review_status": "selected lesson targets; not exhaustive",
+    "lesson_added_v34": 59,
+    "lesson_promoted_v34": 0,
+    "deep_audit_status": "wordlist checked; selected lesson, answer and transcript targets; IPA for printed headwords; not exhaustive",
+    "deep_audit_lesson_pages": [
+      26,
+      29
+    ],
+    "deep_audit_transcript_pages": [
+      159,
+      160
+    ],
+    "lesson_added_v39": 33,
+    "ipa_cards_v39": 64,
+    "usage_notes_v39": 14,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 6,
+    "title": "Effective communication",
+    "source_rows": 122,
+    "wordlist_cards": 54,
+    "lesson_cards": 67,
+    "extension_cards": 14,
+    "total_cards": 135,
+    "source_pages": [
+      168,
+      168
+    ],
+    "lesson_review_pages": [
+      32,
+      37
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v35": 48,
+    "lesson_promoted_v35": 0,
+    "deep_audit_status": "wordlist and printed IPA checked; selected lesson pages and recording scripts; not exhaustive",
+    "deep_audit_lesson_pages": [
+      33,
+      37
+    ],
+    "deep_audit_transcript_pages": [
+      160
+    ],
+    "lesson_added_v310": 16,
+    "ipa_cards_v310": 42,
+    "usage_notes_v310": 14,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 7,
+    "title": "On the move",
+    "source_rows": 118,
+    "wordlist_cards": 49,
+    "lesson_cards": 69,
+    "extension_cards": 15,
+    "total_cards": 133,
+    "source_pages": [
+      168,
+      169
+    ],
+    "lesson_review_pages": [
+      38,
+      41
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v35": 51,
+    "lesson_promoted_v35": 0,
+    "deep_audit_status": "wordlist and printed IPA checked; selected lesson pages and recording scripts; not exhaustive",
+    "deep_audit_lesson_pages": [
+      39
+    ],
+    "deep_audit_transcript_pages": [
+      160
+    ],
+    "lesson_added_v310": 18,
+    "ipa_cards_v310": 49,
+    "usage_notes_v310": 13,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 8,
+    "title": "Through the ages",
+    "source_rows": 113,
+    "wordlist_cards": 40,
+    "lesson_cards": 73,
+    "extension_cards": 16,
+    "total_cards": 129,
+    "source_pages": [
+      169,
+      169
+    ],
+    "lesson_review_pages": [
+      42,
+      45
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v35": 49,
+    "lesson_promoted_v35": 0,
+    "deep_audit_status": "wordlist and printed IPA checked; selected lesson pages and recording scripts; not exhaustive",
+    "deep_audit_lesson_pages": [
+      43
+    ],
+    "deep_audit_transcript_pages": [
+      161
+    ],
+    "lesson_added_v310": 21,
+    "ipa_cards_v310": 32,
+    "usage_notes_v310": 11,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 9,
+    "title": "The natural world",
+    "source_rows": 136,
+    "wordlist_cards": 51,
+    "lesson_cards": 85,
+    "extension_cards": 14,
+    "total_cards": 150,
+    "source_pages": [
+      169,
+      169
+    ],
+    "lesson_review_pages": [
+      46,
+      51
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v35": 63,
+    "lesson_promoted_v35": 0,
+    "deep_audit_status": "wordlist and printed IPA checked; selected lesson pages and recording scripts; not exhaustive",
+    "deep_audit_lesson_pages": [
+      49
+    ],
+    "deep_audit_transcript_pages": [
+      161
+    ],
+    "lesson_added_v310": 19,
+    "ipa_cards_v310": 46,
+    "usage_notes_v310": 10,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 10,
+    "title": "Reaching for the skies",
+    "source_rows": 119,
+    "wordlist_cards": 56,
+    "lesson_cards": 62,
+    "extension_cards": 6,
+    "total_cards": 124,
+    "source_pages": [
+      169,
+      169
+    ],
+    "lesson_review_pages": [
+      52,
+      55
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v35": 45,
+    "lesson_promoted_v35": 0,
+    "deep_audit_status": "wordlist and printed IPA checked; selected lesson pages and recording scripts; not exhaustive",
+    "deep_audit_lesson_pages": [],
+    "deep_audit_transcript_pages": [
+      161,
+      162
+    ],
+    "lesson_added_v310": 17,
+    "ipa_cards_v310": 56,
+    "usage_notes_v310": 13,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 11,
+    "title": "Design and innovation",
+    "source_rows": 144,
+    "wordlist_cards": 73,
+    "lesson_cards": 70,
+    "extension_cards": 16,
+    "total_cards": 159,
+    "source_pages": [
+      169,
+      170
+    ],
+    "lesson_review_pages": [
+      58,
+      63
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v36": 54,
+    "lesson_promoted_v36": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      59,
+      59
+    ],
+    "deep_audit_transcript_pages": [
+      162,
+      162
+    ],
+    "lesson_added_v311": 16,
+    "ipa_cards_v311": 72,
+    "usage_notes_v311": 12,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 12,
+    "title": "Information technology",
+    "source_rows": 105,
+    "wordlist_cards": 47,
+    "lesson_cards": 57,
+    "extension_cards": 18,
+    "total_cards": 122,
+    "source_pages": [
+      170,
+      170
+    ],
+    "lesson_review_pages": [
+      64,
+      67
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v36": 39,
+    "lesson_promoted_v36": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      65,
+      65
+    ],
+    "deep_audit_transcript_pages": [
+      162,
+      163
+    ],
+    "lesson_added_v311": 15,
+    "ipa_cards_v311": 42,
+    "usage_notes_v311": 12,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 13,
+    "title": "The modern world",
+    "source_rows": 110,
+    "wordlist_cards": 57,
+    "lesson_cards": 53,
+    "extension_cards": 18,
+    "total_cards": 128,
+    "source_pages": [
+      170,
+      170
+    ],
+    "lesson_review_pages": [
+      68,
+      71
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v36": 39,
+    "lesson_promoted_v36": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      69,
+      69
+    ],
+    "deep_audit_transcript_pages": [
+      163,
+      163
+    ],
+    "lesson_added_v311": 14,
+    "ipa_cards_v311": 56,
+    "usage_notes_v311": 12,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 14,
+    "title": "Urbanisation",
+    "source_rows": 142,
+    "wordlist_cards": 77,
+    "lesson_cards": 65,
+    "extension_cards": 18,
+    "total_cards": 160,
+    "source_pages": [
+      170,
+      171
+    ],
+    "lesson_review_pages": [
+      72,
+      77
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v36": 43,
+    "lesson_promoted_v36": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      75,
+      75
+    ],
+    "deep_audit_transcript_pages": [
+      163,
+      163
+    ],
+    "lesson_added_v311": 19,
+    "ipa_cards_v311": 70,
+    "usage_notes_v311": 12,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 15,
+    "title": "The green revolution",
+    "source_rows": 134,
+    "wordlist_cards": 70,
+    "lesson_cards": 64,
+    "extension_cards": 16,
+    "total_cards": 150,
+    "source_pages": [
+      171,
+      171
+    ],
+    "lesson_review_pages": [
+      78,
+      81
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "lesson_added_v36": 41,
+    "lesson_promoted_v36": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      79,
+      79
+    ],
+    "deep_audit_transcript_pages": [
+      163,
+      164
+    ],
+    "lesson_added_v311": 23,
+    "ipa_cards_v311": 64,
+    "usage_notes_v311": 14,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 16,
+    "title": "The energy crisis",
+    "source_rows": 110,
+    "wordlist_cards": 50,
+    "lesson_cards": 60,
+    "extension_cards": 18,
+    "total_cards": 128,
+    "source_pages": [
+      171,
+      171
+    ],
+    "lesson_review_pages": [
+      84,
+      89
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "transcript_review_pages": [
+      164,
+      164
+    ],
+    "lesson_added_v37": 40,
+    "lesson_promoted_v37": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      85,
+      85
+    ],
+    "deep_audit_transcript_pages": [
+      164,
+      164
+    ],
+    "lesson_added_v312": 17,
+    "ipa_cards_v312": 49,
+    "usage_notes_v312": 14,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 17,
+    "title": "Talking business",
+    "source_rows": 135,
+    "wordlist_cards": 79,
+    "lesson_cards": 56,
+    "extension_cards": 16,
+    "total_cards": 151,
+    "source_pages": [
+      171,
+      171
+    ],
+    "lesson_review_pages": [
+      90,
+      93
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "transcript_review_pages": [
+      164,
+      164
+    ],
+    "lesson_added_v37": 42,
+    "lesson_promoted_v37": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      91,
+      91
+    ],
+    "deep_audit_transcript_pages": [
+      164,
+      164
+    ],
+    "lesson_added_v312": 14,
+    "ipa_cards_v312": 77,
+    "usage_notes_v312": 18,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 18,
+    "title": "The law",
+    "source_rows": 128,
+    "wordlist_cards": 80,
+    "lesson_cards": 47,
+    "extension_cards": 17,
+    "total_cards": 144,
+    "source_pages": [
+      171,
+      172
+    ],
+    "lesson_review_pages": [
+      94,
+      97
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "transcript_review_pages": [
+      164,
+      165
+    ],
+    "lesson_added_v37": 36,
+    "lesson_promoted_v37": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      95,
+      95
+    ],
+    "deep_audit_transcript_pages": [
+      165,
+      165
+    ],
+    "lesson_added_v312": 11,
+    "ipa_cards_v312": 73,
+    "usage_notes_v312": 14,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 19,
+    "title": "The media",
+    "source_rows": 130,
+    "wordlist_cards": 72,
+    "lesson_cards": 57,
+    "extension_cards": 14,
+    "total_cards": 143,
+    "source_pages": [
+      172,
+      172
+    ],
+    "lesson_review_pages": [
+      98,
+      101
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "transcript_review_pages": [
+      165,
+      165
+    ],
+    "lesson_added_v37": 38,
+    "lesson_promoted_v37": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      99,
+      99
+    ],
+    "deep_audit_transcript_pages": [
+      165,
+      165
+    ],
+    "lesson_added_v312": 16,
+    "ipa_cards_v312": 69,
+    "usage_notes_v312": 12,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 3
+  },
+  {
+    "unit": 20,
+    "title": "The arts",
+    "source_rows": 143,
+    "wordlist_cards": 88,
+    "lesson_cards": 54,
+    "extension_cards": 14,
+    "total_cards": 156,
+    "source_pages": [
+      172,
+      172
+    ],
+    "lesson_review_pages": [
+      102,
+      107
+    ],
+    "lesson_review_status": "selected lesson and transcript targets; not exhaustive",
+    "transcript_review_pages": [
+      165,
+      166
+    ],
+    "lesson_added_v37": 32,
+    "lesson_promoted_v37": 0,
+    "deep_audit_status": "selected Wordlist, lesson and transcript pages; not exhaustive",
+    "deep_audit_lesson_pages": [
+      103,
+      103
+    ],
+    "deep_audit_transcript_pages": [
+      165,
+      166
+    ],
+    "lesson_added_v312": 16,
+    "ipa_cards_v312": 87,
+    "usage_notes_v312": 14,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 5
+  },
+  {
+    "unit": 21,
+    "title": "Language building 1",
+    "source_rows": 115,
+    "wordlist_cards": 0,
+    "lesson_cards": 115,
+    "extension_cards": 15,
+    "total_cards": 130,
+    "source_pages": [
+      110,
+      113
+    ],
+    "lesson_review_pages": [
+      110,
+      113
+    ],
+    "answer_review_pages": [
+      152,
+      153
+    ],
+    "lesson_review_status": "selected lesson and answer targets; not exhaustive",
+    "lesson_added_v38": 37,
+    "lesson_promoted_v38": 0,
+    "deep_audit_status": "all four lesson pages inspected; selected vocabulary and usage audit, not exhaustive",
+    "deep_audit_lesson_pages": [
+      110,
+      113
+    ],
+    "lesson_added_v313": 18,
+    "usage_notes_v313": 17,
+    "ipa_cards_v313": 1,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 22,
+    "title": "Language building 2",
+    "source_rows": 143,
+    "wordlist_cards": 0,
+    "lesson_cards": 143,
+    "extension_cards": 19,
+    "total_cards": 162,
+    "source_pages": [
+      114,
+      117
+    ],
+    "lesson_review_pages": [
+      114,
+      117
+    ],
+    "answer_review_pages": [
+      153,
+      154
+    ],
+    "lesson_review_status": "selected lesson and answer targets; not exhaustive",
+    "lesson_added_v38": 52,
+    "lesson_promoted_v38": 0,
+    "transcript_review_pages": [
+      166,
+      166
+    ],
+    "deep_audit_status": "all four lesson pages inspected; selected vocabulary and usage audit, not exhaustive",
+    "deep_audit_lesson_pages": [
+      114,
+      117
+    ],
+    "lesson_added_v313": 15,
+    "usage_notes_v313": 24,
+    "ipa_cards_v313": 0,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 23,
+    "title": "Academic Writing Task 1",
+    "source_rows": 121,
+    "wordlist_cards": 0,
+    "lesson_cards": 121,
+    "extension_cards": 18,
+    "total_cards": 139,
+    "source_pages": [
+      118,
+      121
+    ],
+    "lesson_review_pages": [
+      118,
+      121
+    ],
+    "answer_review_pages": [
+      154,
+      154
+    ],
+    "lesson_review_status": "selected lesson and answer targets; not exhaustive",
+    "lesson_added_v38": 45,
+    "lesson_promoted_v38": 0,
+    "deep_audit_status": "all four lesson pages inspected; selected vocabulary and usage audit, not exhaustive",
+    "deep_audit_lesson_pages": [
+      118,
+      121
+    ],
+    "lesson_added_v313": 20,
+    "usage_notes_v313": 19,
+    "ipa_cards_v313": 0,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 24,
+    "title": "Academic Writing Task 2",
+    "source_rows": 98,
+    "wordlist_cards": 0,
+    "lesson_cards": 98,
+    "extension_cards": 17,
+    "total_cards": 115,
+    "source_pages": [
+      122,
+      125
+    ],
+    "lesson_review_pages": [
+      122,
+      125
+    ],
+    "answer_review_pages": [
+      154,
+      155
+    ],
+    "lesson_review_status": "selected lesson and answer targets; not exhaustive",
+    "lesson_added_v38": 32,
+    "lesson_promoted_v38": 0,
+    "deep_audit_status": "all four lesson pages inspected; selected vocabulary and usage audit, not exhaustive",
+    "deep_audit_lesson_pages": [
+      122,
+      125
+    ],
+    "lesson_added_v313": 14,
+    "usage_notes_v313": 16,
+    "ipa_cards_v313": 0,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  },
+  {
+    "unit": 25,
+    "title": "General Training Writing Tasks 1 and 2",
+    "source_rows": 131,
+    "wordlist_cards": 0,
+    "lesson_cards": 131,
+    "extension_cards": 17,
+    "total_cards": 148,
+    "source_pages": [
+      126,
+      129
+    ],
+    "lesson_review_pages": [
+      126,
+      129
+    ],
+    "answer_review_pages": [
+      155,
+      156
+    ],
+    "lesson_review_status": "selected lesson and answer targets; not exhaustive",
+    "lesson_added_v38": 34,
+    "lesson_promoted_v38": 0,
+    "deep_audit_status": "all four lesson pages inspected; selected vocabulary and usage audit, not exhaustive",
+    "deep_audit_lesson_pages": [
+      126,
+      129
+    ],
+    "lesson_added_v313": 15,
+    "usage_notes_v313": 22,
+    "ipa_cards_v313": 0,
+    "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
+    "lesson_added_v315": 0
+  }
+]

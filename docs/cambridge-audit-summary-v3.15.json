@@ -1,0 +1,21 @@
+{
+  "version": "3.15",
+  "cambridge_cards": 3544,
+  "personal_cards": 226,
+  "source_rows": 3161,
+  "kind_counts": {
+    "wordlist": 1260,
+    "extension": 392,
+    "lesson": 1892
+  },
+  "range_rows_reviewed": 266,
+  "range_rows_resolved": 265,
+  "range_rows_unconfirmed": 1,
+  "added": 29,
+  "lesson_pages_indexed": 114,
+  "pages_without_exact_refs": 0,
+  "wordlist_without_ipa": 102,
+  "node_tests_passed": 5,
+  "node_tests_total": 5,
+  "browser_test": "not rerun"
+}

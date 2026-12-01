@@ -232,20 +232,23 @@
     $("learning-word").textContent = w.word;
     $("learning-meaning").textContent = task.step === 1 ? "" : w.meaning;
     $("learning-context").textContent = task.step === 1 ? "" : w.context;
+    $("learning-source").textContent = task.step === 1 ? "" : (w.studyNote || "");
     $("learning-feedback").textContent = "";
     $("learning-next").hidden = task.step !== 0;
     $("copy-form").hidden = task.step !== 2;
     $("copy-answer").value = "";
     $("learning-choices").replaceChildren();
     if (task.step === 1) {
-      const choices = shuffle([
-        task.id,
-        ...shuffle(
-          words
-            .map((_, i) => i)
-            .filter((i) => i !== task.id && words[i].meaning !== w.meaning),
-        ).slice(0, 3),
-      ]);
+      // Exclude repeated visible meanings from the recognition choices.
+      const meaningKey = text => text.trim().replace(/\s+/g, " ").toLowerCase();
+      const usedMeanings = new Set([meaningKey(w.meaning)]);
+      const distractors = shuffle(words.map((_, i) => i)).filter(i => {
+        const key = meaningKey(words[i].meaning);
+        if (i === task.id || usedMeanings.has(key)) return false;
+        usedMeanings.add(key);
+        return true;
+      }).slice(0, 3);
+      const choices = shuffle([task.id, ...distractors]);
       for (const id of choices) {
         const button = document.createElement("button");
         const number = $("learning-choices").children.length + 1;
@@ -265,6 +268,7 @@
           $("learning-feedback").textContent =
             "Đúng rồi! " + w.word + " = " + w.meaning;
           $("learning-context").textContent = w.context;
+          $("learning-source").textContent = w.studyNote || "";
           for (const b of $("learning-choices").children) b.disabled = true;
           $("learning-next").hidden = false;
           $("learning-next").focus({ preventScroll: true });
@@ -446,7 +450,7 @@
     select.options[0].textContent=`Bộ từ cá nhân (cũ) · ${count(collections[0])}/${legacyWords.length}`;
     for(const u of units){const o=group.querySelector(`option[value="${u.id}"]`);if(o)o.textContent=`Unit ${u.unit} · ${u.title} (${count(u)}/${u.words.length})`;}
     select.value=collection.id;
-    $("wl-deck-status").textContent=collection.id==="legacy"?"Đang học bộ từ cá nhân. Trò chơi chỉ dùng từ đã làm quen trong bộ này.":`Cambridge · Unit ${collection.unit} · trang ${collection.page} · ${count(collection)}/${words.length} từ đã làm quen. Trò chơi chỉ lấy từ của Unit này.`;
+    $("wl-deck-status").textContent=collection.id==="legacy"?"Đang học bộ từ cá nhân. Trò chơi chỉ dùng từ đã làm quen trong bộ này.":`Cambridge · Unit ${collection.unit} · trang ${collection.page} · ${count(collection)}/${words.length} từ đã làm quen. ${collection.sourceStatus === "wordlist-reviewed" ? "Đã đối chiếu Wordlist" : "Từ trọng tâm bài học"}. Trò chơi chỉ lấy từ của Unit này.`;
     progress.textContent=`Cambridge: ${units.reduce((n,u)=>n+count(u),0)}/${units.reduce((n,u)=>n+u.words.length,0)} từ đã làm quen · ${units.filter(u=>count(u)===u.words.length).length}/${units.length} Unit hoàn tất làm quen.`;
   }
   function mountCollections(){
@@ -658,7 +662,7 @@
     $("meaning").textContent = w.meaning;
     $("enemy-meaning").textContent = w.meaning;
     $("length").textContent =
-      `${w.word.replace(/[^a-z]/gi, "").length} chữ cái${w.word.includes(" ") ? " · khoảng trắng được hiển thị bằng dấu chấm" : ""}${w.word.includes("-") ? " · có dấu gạch nối" : ""}`;
+      `${w.word.replace(/[^a-z]/gi, "").length} chữ cái${w.word.includes(" ") ? " · khoảng trắng được hiển thị bằng dấu chấm" : ""}${w.word.includes("-") ? " · có dấu gạch nối" : ""}${w.quizHint ? " · " + w.quizHint : ""}`;
     $("progress").textContent =
       `${session.mode === "daily" ? "Ôn hôm nay" : session.mode === "game" ? "Vệ binh" : "Vô hạn"} · ${session.completed} lượt · ${session.correct} đúng`;
     renderReview();

@@ -14,10 +14,13 @@ function load(deck='legacy') {
 }
 const record={stage:1,due:0,attempts:1,learned:true};
 let c=load(); const legacyCount=c.test.words.length;
-assert.equal(c.test.units.length,25);assert.equal(c.test.units.reduce((n,u)=>n+u.words.length,0),506);
+assert.equal(c.test.units.length,25);assert.equal(c.test.units.reduce((n,u)=>n+u.words.length,0),3544);
+const coverage=JSON.parse(read("docs/cambridge-coverage.json"));
 for(const [i,u] of c.test.units.entries()){
  assert.equal(u.unit,i+1);assert.equal(u.id,`cambridge-${String(i+1).padStart(2,'0')}`);assert.equal(new Set(u.words.map(w=>w.word)).size,u.words.length);
- for(const w of u.words){assert.match(w.word,/^[a-z' -]+$/);assert(w.meaning&&w.context);}
+ for(const w of u.words){assert.match(w.word,/^[a-z' -]+$/);assert(w.meaning&&w.context&&w.studyNote&&w.source);}
+ assert.equal(u.words.length,coverage[i].total_cards);
+ assert.equal(u.words.reduce((n,w)=>n+(w.source.entries?.length||0),0),coverage[i].source_rows);
 }
 c.test.store.records.mitigate=record;c.test.store.guardian=c.GuardianModel.create();c.test.store.guardian.coins=87;assert(c.test.save());
 c=load('cambridge-01');assert.equal(c.test.words[0].word,'upbringing');assert.equal(Object.keys(c.test.store.records).length,0);assert.equal(c.test.store.guardian.coins,87);
@@ -31,4 +34,4 @@ data=JSON.parse(raw);data.cambridge['cambridge-01'].lessonIds=[999];assert(!c.te
 assert(c.test.validDatabase({version:1,records:{mitigate:record},daily:null}));
 // The full root remains intact if another tab changes the save.
 const before=raw;raw=JSON.stringify({...JSON.parse(raw),weekGoal:35});assert(!c.test.save());assert.notEqual(raw,before);
-console.log(`PASS: 25 units/506 entries; ${legacyCount} old entries unchanged; scoped records, overlap, lesson resume, shared guardian, backup validation, stale-tab guard.`);
+console.log(`PASS: 25 units/3544 entries; ${legacyCount} old entries unchanged; scoped records, overlap, lesson resume, shared guardian, backup validation, stale-tab guard.`);

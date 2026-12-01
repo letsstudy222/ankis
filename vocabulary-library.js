@@ -93,7 +93,9 @@
         listen.type = "button";
         listen.setAttribute("aria-label", `Nghe ${w.word}`);
         listen.onclick = () => speak(w.word);
-        row.append(summary, context, listen);
+        row.append(summary, context);
+        if(w.studyNote) row.append(el("small", "lib-example", w.studyNote));
+        row.append(listen);
         return row;
       }),
     );
@@ -246,7 +248,7 @@
     $("wl-lib-progress").max = p.queue.length;
     $("wl-lib-progress").value = p.cursor;
     $("lib-card-front").textContent =
-      p.type === "cards" && state().direction === "en" ? w.word : w.meaning;
+      p.type === "cards" && state().direction === "en" ? w.word : w.meaning + (w.quizHint ? " · " + w.quizHint : "");
     $("lib-card-label").textContent =
       p.type === "cards" && state().direction === "en"
         ? "TỪ TIẾNG ANH"
@@ -263,6 +265,7 @@
     $("lib-card-answer").textContent =
       p.type === "cards" && state().direction === "en" ? w.meaning : w.word;
     $("lib-card-context").textContent = w.context;
+    $("lib-card-source").textContent = w.studyNote || "";
     $("lib-card").classList.remove("is-revealed");
     if (p.type === "quiz") $("lib-quiz-answer").focus({ preventScroll: true });
     else $("lib-flip").focus({ preventScroll: true });

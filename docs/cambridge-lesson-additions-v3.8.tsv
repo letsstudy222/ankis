@@ -1,0 +1,201 @@
+unit	source_kind	source_page	source_form	word	pos	meaning	context	note
+21	lesson	110	look up a word	look up a word	v phr	tra cứu một từ	Look up a word only when its meaning remains unclear.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	110	monolingual dictionary	monolingual dictionary	n phr	từ điển đơn ngữ	A monolingual dictionary explains words in the same language.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	110	bilingual dictionary	bilingual dictionary	n phr	từ điển song ngữ	A bilingual dictionary can help beginners.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	110	work out the meaning	work out the meaning	v phr	suy ra nghĩa	Try to work out the meaning from the surrounding sentences.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	phonetic symbol	phonetic symbol	n phr	ký hiệu ngữ âm	A phonetic symbol represents a speech sound.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	111	have an object	have an object	v phr	có tân ngữ	A transitive verb can have an object.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	111	adverb	adverb	n	trạng từ	An adverb can modify a verb.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	111	preposition	preposition	n	giới từ	The correct preposition depends on the expression.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	111	rhyme with	rhyme with	v phr	có vần giống với	The word light rhymes with night.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	111	differ	differ	v	khác nhau	The two definitions differ slightly.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	multiple meanings	multiple meanings	n phr	nhiều nghĩa	A common word may have multiple meanings.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	narrow crack	narrow crack	n phr	khe nứt hẹp	A narrow crack appeared in the wall.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	make a choice	make a choice	v phr	đưa ra lựa chọn	Consumers must make a choice between price and quality.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	113	base word	base word	n phr	từ gốc để cấu tạo từ	Identify the base word before adding a suffix.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	variable	variable	adj	có thể thay đổi	The weather is highly variable in spring.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	misrepresentation	misrepresentation	n	sự trình bày sai lệch	The advertisement contained a misrepresentation of the facts.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	recreation	recreation	n	sự tái tạo	The museum commissioned a recreation of the original building.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	redistribute	redistribute	v	phân phối lại	The programme aims to redistribute resources more fairly.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	reinterpret	reinterpret	v	diễn giải lại	Researchers may reinterpret earlier findings.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	unapproachable	unapproachable	adj	khó tiếp cận, khó gần	The manager seemed unapproachable at first.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	unassessable	unassessable	adj	không thể đánh giá được	The damage was unassessable without further inspection.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	152	unidentified	unidentified	adj	chưa được xác định	An unidentified caller left a message.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	antibiotic	antibiotic	n	thuốc kháng sinh	The doctor prescribed an antibiotic for a bacterial infection.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	disagree	disagree	v	không đồng ý	Experts sometimes disagree about the best approach.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	disabled	disabled	adj	khuyết tật	The building provides accessible facilities for disabled visitors.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	punishment	punishment	n	hình phạt	The punishment should be proportionate to the offence.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	argument	argument	n	lập luận; tranh luận	The essay presents a clear argument.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	vegetarian	vegetarian	n	người ăn chay	The restaurant offers several meals for vegetarians.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	socialism	socialism	n	chủ nghĩa xã hội	The course examines the history of socialism.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	153	marxism	marxism	n	chủ nghĩa Marx	The lecture introduced key ideas associated with Marxism.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	114	build up a list	build up a list	v phr	xây dựng dần một danh sách	Build up a list of useful expressions as you read.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	115	sustainable development	sustainable development	n phr	phát triển bền vững	Sustainable development requires careful resource management.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	115	academic journal	academic journal	n phr	tạp chí học thuật	The findings appeared in an academic journal.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	115	natural resources	natural resources	n phr	tài nguyên thiên nhiên	Countries should protect their natural resources.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	115	exploit natural resources	exploit natural resources	v phr	khai thác tài nguyên thiên nhiên	Governments must regulate how companies exploit natural resources.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	truly	truly	adv	thực sự	The service is truly useful.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	advancement	advancement	n	sự tiến bộ	Technological advancement can improve medical care.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	worried	worried	adj	lo lắng	Parents are worried about rising costs.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	worrying	worrying	adj	đáng lo ngại	The decline in rainfall is worrying.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	unplug	unplug	v	rút phích cắm	Unplug the device before cleaning it.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	slope	slope	v	dốc, nghiêng	The ground slopes towards the river.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	changeable	changeable	adj	hay thay đổi	The weather is changeable in this region.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	153	create a design	create a design	v phr	tạo ra một thiết kế	The team worked together to create a design.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	a problem arises	a problem arises	phrase	một vấn đề phát sinh	A problem arises when the data are incomplete.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	an opportunity arises	an opportunity arises	phrase	một cơ hội xuất hiện	Contact me if an opportunity arises.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	a need arises	a need arises	phrase	một nhu cầu phát sinh	We can provide extra support if a need arises.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	a difficulty arises	a difficulty arises	phrase	một khó khăn phát sinh	Ask for help if a difficulty arises.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	receive attention	receive attention	v phr	nhận được sự chú ý	The issue received considerable attention.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	seek attention	seek attention	v phr	tìm kiếm sự chú ý	Some advertisements use humour to seek attention.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	assess damage	assess damage	v phr	đánh giá thiệt hại	Engineers inspected the site to assess damage.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	repair damage	repair damage	v phr	khắc phục hư hại	Workers repaired the damage caused by the storm.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	develop an interest	develop an interest	v phr	hình thành sự quan tâm	Students may develop an interest in science.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	excite interest	excite interest	v phr	khơi gợi sự quan tâm	The discovery excited interest among researchers.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	lose interest	lose interest	v phr	mất hứng thú	Learners may lose interest if lessons are repetitive.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	acquire a language	acquire a language	v phr	tiếp thu một ngôn ngữ	Children can acquire a language through interaction.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	learn a language	learn a language	v phr	học một ngôn ngữ	It takes time to learn a language well.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	speak a language	speak a language	v phr	nói một ngôn ngữ	Regular practice helps learners speak a language confidently.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	use a language	use a language	v phr	sử dụng một ngôn ngữ	Students need opportunities to use a language.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	pass a law	pass a law	v phr	thông qua một đạo luật	Parliament passed a law to protect consumers.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	pass judgement	pass judgement	v phr	đưa ra phán xét	Avoid passing judgement without sufficient evidence.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	pass the time	pass the time	v phr	giết thời gian	She read a novel to pass the time.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	extremely concerned	extremely concerned	adj phr	vô cùng lo ngại	Doctors are extremely concerned about the trend.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	completely terrified	completely terrified	adj phr	hoàn toàn khiếp sợ	The child was completely terrified by the thunder.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	really terrified	really terrified	adj phr	rất khiếp sợ	He was really terrified before the operation.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	slightly scared	slightly scared	adj phr	hơi sợ	She was slightly scared of the unfamiliar dog.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	global warming	global warming	n phr	sự nóng lên toàn cầu	Global warming affects weather patterns.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	be beneficial in reducing	be beneficial in reducing	adj phr	có lợi trong việc làm giảm	Regular exercise can be beneficial in reducing stress.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	space exploration	space exploration	n phr	thám hiểm không gian	Space exploration requires advanced technology.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	torrential storm	torrential storm	n phr	cơn bão kèm mưa xối xả	A torrential storm damaged several roads.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	severe drought	severe drought	n phr	hạn hán nghiêm trọng	A severe drought affected agricultural production.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	undergraduate	undergraduate	n	sinh viên đại học chưa tốt nghiệp	The survey included undergraduate students.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	postgraduate	postgraduate	n	học viên sau đại học	The laboratory employs several postgraduates.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	student council	student council	n phr	hội đồng học sinh hoặc sinh viên	The student council organised a charity event.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	118	unit of measurement	unit of measurement	n phr	đơn vị đo lường	Check the unit of measurement before comparing the figures.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	119	waste recovery	waste recovery	n phr	thu hồi chất thải	Waste recovery can reduce pressure on landfills.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	119	recycling rate	recycling rate	n phr	tỷ lệ tái chế	The recycling rate increased over the decade.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	119	reach a peak	reach a peak	v phr	đạt đỉnh	Demand reached a peak in July.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	119	remain unchanged	remain unchanged	v phr	không thay đổi	The unemployment rate remained unchanged.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a significant increase	a significant increase	n phr	mức tăng đáng kể	There was a significant increase in enrolments.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	increase significantly	increase significantly	v phr	tăng đáng kể	Enrolments increased significantly.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a considerable fall	a considerable fall	n phr	mức giảm đáng kể	There was a considerable fall in demand.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	fall considerably	fall considerably	v phr	giảm đáng kể	Demand fell considerably last year.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a dramatic rise	a dramatic rise	n phr	mức tăng mạnh	The city recorded a dramatic rise in rents.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	rise dramatically	rise dramatically	v phr	tăng mạnh	Rents rose dramatically during the period.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	drop noticeably	drop noticeably	v phr	giảm rõ rệt	Attendance dropped noticeably in winter.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a noticeable drop	a noticeable drop	n phr	mức giảm rõ rệt	The graph shows a noticeable drop in attendance.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a constant change	a constant change	n phr	sự thay đổi liên tục	A constant change in demand makes forecasting difficult.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	change constantly	change constantly	v phr	thay đổi liên tục	Consumer preferences change constantly.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a slight increase	a slight increase	n phr	mức tăng nhẹ	There was a slight increase in output.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	increase slightly	increase slightly	v phr	tăng nhẹ	Output increased slightly in May.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	compared to	compared to	phrase	so với	Costs were lower compared to the previous year.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	the percentage of	the percentage of	n phr	tỷ lệ phần trăm của	The percentage of households with internet access increased.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	the number of	the number of	n phr	số lượng của	The number of visitors fell during winter.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	the amount of	the amount of	n phr	lượng của	The amount of waste collected decreased.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	chewing gum	chewing gum	n phr	kẹo cao su	Chewing gum is produced in several stages.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	flavouring	flavouring	n	chất tạo hương	A flavouring is added to the mixture.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	softener	softener	n	chất làm mềm	A softener changes the texture of the product.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	sweetener	sweetener	n	chất tạo ngọt	The recipe uses a small amount of sweetener.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	separate the liquid from the solid	separate the liquid from the solid	v phr	tách chất lỏng khỏi chất rắn	A filter separates the liquid from the solid.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	be heated	be heated	v phr	được đun nóng	The mixture is heated in a large container.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	be strained	be strained	v phr	được lọc qua rây	The liquid is strained before bottling.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	be added	be added	v phr	được thêm vào	Water is added to the mixture.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	be placed in a container	be placed in a container	v phr	được đặt vào vật chứa	The ingredients are placed in a container.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	roller	roller	n	con lăn	A roller flattens the material.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	rectangular piece	rectangular piece	n phr	miếng hình chữ nhật	The sheet is cut into rectangular pieces.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	conveyor belt	conveyor belt	n phr	băng chuyền	A conveyor belt carries the packages.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	be ready for distribution	be ready for distribution	v phr	sẵn sàng để phân phối	The products are ready for distribution.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	struggle to	struggle to	v phr	chật vật làm việc gì	Many learners struggle to express complex ideas.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	produce a high-quality essay	produce a high-quality essay	v phr	viết một bài luận chất lượng cao	Planning helps students produce a high-quality essay.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	rephrase the question	rephrase the question	v phr	diễn đạt lại câu hỏi	The introduction should rephrase the question accurately.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	link ideas together	link ideas together	v phr	liên kết các ý	Linking words help writers link ideas together.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	supporting idea	supporting idea	n phr	ý hỗ trợ	Each supporting idea should be relevant.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	contrasting idea	contrasting idea	n phr	ý tương phản	The next paragraph presents a contrasting idea.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	draw a conclusion	draw a conclusion	v phr	rút ra kết luận	The writer draws a conclusion based on the evidence.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	as a result of	as a result of	phrase	do, là kết quả của	Roads were closed as a result of the flooding.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	make a rough plan	make a rough plan	v phr	lập dàn ý sơ bộ	Make a rough plan before writing.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	within the time limit	within the time limit	adv phr	trong giới hạn thời gian	Practise completing essays within the time limit.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	run out of time	run out of time	v phr	hết thời gian	Some candidates run out of time before checking their work.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	address each point	address each point	v phr	giải quyết từng ý	A good response addresses each point in the question.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	in an organised and logical way	in an organised and logical way	adv phr	một cách có tổ chức và logic	Present your ideas in an organised and logical way.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	constant practice	constant practice	n phr	việc luyện tập thường xuyên	Constant practice can improve accuracy.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	123	correct mistakes	correct mistakes	v phr	sửa lỗi	Review your work and correct mistakes.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	124	punctuation	punctuation	n	dấu câu, cách dùng dấu câu	Correct punctuation makes sentences easier to read.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	124	to sum up	to sum up	phrase	tóm lại	To sum up, the policy has several benefits.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	124	in my opinion	in my opinion	phrase	theo quan điểm của tôi	In my opinion, public libraries remain important.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	125	careless mistake	careless mistake	n phr	lỗi bất cẩn	Proofreading can reduce careless mistakes.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	125	formal language	formal language	n phr	ngôn ngữ trang trọng	Academic essays generally require formal language.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	125	informal word	informal word	n phr	từ ngữ thiếu trang trọng	Avoid informal words in a formal report.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	125	writing skills	writing skills	n phr	kỹ năng viết	Feedback helps learners improve their writing skills.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	155	somewhat	somewhat	adv	phần nào, hơi	The results were somewhat unexpected.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	155	rather	rather	adv	khá, hơi	The task was rather difficult.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	155	thoroughly	thoroughly	adv	kỹ lưỡng	Check your essay thoroughly before submitting it.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	155	approach a task	approach a task	v phr	tiếp cận một nhiệm vụ	Students should approach a task systematically.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	acceptance	acceptance	n	sự chấp nhận	Please confirm your acceptance of the invitation.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	application	application	n	đơn xin, sự ứng tuyển	The company received her application.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	apology	apology	n	lời xin lỗi	He sent a formal apology.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	complaint	complaint	n	lời khiếu nại	The manager responded to the complaint.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	enquiry	enquiry	n	lời hỏi thông tin	Thank you for your enquiry about the course.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	recommendation	recommendation	n	lời đề xuất, giới thiệu	The report includes a recommendation for improvement.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	would be delighted	would be delighted	phrase	sẽ rất vui lòng	I would be delighted to attend the event.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	complain about	complain about	v phr	phàn nàn về	I am writing to complain about the service.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	forgive someone for	forgive someone for	v phr	tha thứ cho ai vì	Please forgive me for the delay.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	grateful for	grateful for	adj phr	biết ơn vì	I am grateful for your assistance.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	attend a party	attend a party	v phr	tham dự bữa tiệc	Unfortunately, I cannot attend the party.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	ask for help	ask for help	v phr	xin sự giúp đỡ	I am writing to ask for help with my application.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	sorry for	sorry for	adj phr	xin lỗi vì	I am sorry for the inconvenience.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	unhappy with	unhappy with	adj phr	không hài lòng với	I was unhappy with the quality of the service.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	be considered for	be considered for	v phr	được xem xét cho	I would like to be considered for the position.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	explain what happened	explain what happened	v phr	giải thích chuyện đã xảy ra	I would like to explain what happened.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	look forward to seeing	look forward to seeing	v phr	mong được gặp	I look forward to seeing you next month.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	look forward to hearing from	look forward to hearing from	v phr	mong nhận được phản hồi từ	I look forward to hearing from you soon.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	127	letter writing	letter writing	n phr	việc viết thư	Letter writing remains useful in professional life.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	127	a dying art	a dying art	n phr	một kỹ năng đang mai một	Some people regard handwriting as a dying art.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	127	gradually disappearing	gradually disappearing	adj phr	đang dần biến mất	Some traditional skills are gradually disappearing.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	127	produce a letter	produce a letter	v phr	soạn một bức thư	Learners should be able to produce a formal letter.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	127	avoid doing something	avoid doing something	v phr	tránh làm điều gì	Try to avoid repeating the same phrases.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	128	as a result of	as a result of	phrase	do, là kết quả của	The event was cancelled as a result of heavy rain.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	129	in a formal situation	in a formal situation	adv phr	trong tình huống trang trọng	Use appropriate language in a formal situation.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	129	make a good impression	make a good impression	v phr	tạo ấn tượng tốt	A well-written letter can make a good impression.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	129	to sum up	to sum up	phrase	tóm lại	To sum up, both methods have advantages.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	choice of	choice of	n phr	sự lựa chọn về	The shop offers a wide choice of books.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	by choice	by choice	adv phr	do tự lựa chọn	She works remotely by choice.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	have no choice	have no choice	v phr	không còn lựa chọn nào	We had no choice but to cancel the trip.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	informed choice	informed choice	n phr	lựa chọn dựa trên thông tin đầy đủ	Clear labels help consumers make an informed choice.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	offer a choice	offer a choice	v phr	đưa ra sự lựa chọn	The course offers a choice of modules.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	be faced with a choice	be faced with a choice	v phr	đứng trước một lựa chọn	Graduates may be faced with a difficult choice.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+21	lesson	112	wide choice	wide choice	n phr	nhiều lựa chọn	The library offers a wide choice of materials.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	have attention	have attention	v phr	có được sự chú ý	May I have your attention for a moment?	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	need attention	need attention	v phr	cần được chú ý	Several problems need immediate attention.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	inflict damage	inflict damage	v phr	gây thiệt hại	Severe storms can inflict damage on crops.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	feign interest	feign interest	v phr	giả vờ quan tâm	He tried to feign interest in the discussion.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	significantly greater	significantly greater	adj phr	lớn hơn đáng kể	The cost was significantly greater than expected.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	117	a big impact	a big impact	n phr	tác động lớn	Better transport can have a big impact on daily life.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	166	consist of	consist of	v phr	bao gồm	The committee consists of six members.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	115	sustainable	sustainable	adj	bền vững	The city needs a sustainable transport system.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+22	lesson	116	happiest	happiest	adj	hạnh phúc nhất	She felt happiest when working outdoors.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	rise from	rise from	v phr	tăng từ mức	Sales rose from 200 to 300 units.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	fall to	fall to	v phr	giảm xuống mức	The figure fell to 15 percent.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	fall by	fall by	v phr	giảm một lượng	Costs fell by ten percent.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a sharp increase	a sharp increase	n phr	mức tăng mạnh	There was a sharp increase in fuel prices.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	an increase in	an increase in	n phr	sự gia tăng về	The report shows an increase in attendance.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	a drop of	a drop of	n phr	mức giảm là	The firm recorded a drop of ten percent.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	120	peak at	peak at	v phr	đạt đỉnh ở mức	Demand peaked at 500 units.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	thin sheet	thin sheet	n phr	tấm mỏng	The mixture is rolled into a thin sheet.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	flatten out	flatten out	v phr	cán phẳng	Rollers flatten out the material.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	after this	after this	adv phr	sau bước này	After this, the mixture is cooled.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+23	lesson	121	be enclosed in packaging	be enclosed in packaging	v phr	được bao bọc trong bao bì	The finished product is enclosed in packaging.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	to what extent	to what extent	phrase	ở mức độ nào	To what extent can technology improve education?	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	122	agree or disagree	agree or disagree	v phr	đồng ý hoặc không đồng ý	Decide whether you agree or disagree with the statement.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	124	main point	main point	n phr	ý chính	The conclusion should restate the main points.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	124	edit your work	edit your work	v phr	chỉnh sửa bài viết của mình	Leave time to edit your work.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	155	want to	want to	v phr	muốn làm gì	Many students want to improve their writing.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+24	lesson	155	quite	quite	adv	khá, tương đối	The problem is quite complicated.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	available to attend	available to attend	adj phr	có thể tham dự	I am available to attend the interview on Monday.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	126	inexcusable	inexcusable	adj	không thể bào chữa	I understand that my behaviour was inexcusable.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	129	international business	international business	n phr	kinh doanh quốc tế	English is widely used in international business.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	129	die out	die out	v phr	mai một, biến mất dần	Some traditions may die out over time.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	129	by hand	by hand	adv phr	bằng tay	The letter was written by hand.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	129	justifiably proud	justifiably proud	adj phr	tự hào một cách chính đáng	She was justifiably proud of her achievement.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn
+25	lesson	156	impression	impression	n	ấn tượng	A clear introduction makes a strong impression.	v3.8: dạng chuẩn hóa từ nội dung bài/đáp án; nghĩa và ví dụ tự biên soạn

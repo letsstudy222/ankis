@@ -1,0 +1,54 @@
+{
+  "version": "3.29",
+  "scope": "Unit 21–25, targeted editorial review of existing authored language fields",
+  "cards_in_scope": 694,
+  "unit_counts": {
+    "21": {
+      "changed": 24,
+      "pos": 15,
+      "meaning": 6,
+      "context": 1,
+      "note": 24
+    },
+    "22": {
+      "changed": 30,
+      "pos": 19,
+      "meaning": 3,
+      "context": 0,
+      "note": 30
+    },
+    "23": {
+      "changed": 32,
+      "pos": 18,
+      "meaning": 4,
+      "context": 1,
+      "note": 32
+    },
+    "24": {
+      "changed": 28,
+      "pos": 17,
+      "meaning": 5,
+      "context": 1,
+      "note": 28
+    },
+    "25": {
+      "changed": 29,
+      "pos": 17,
+      "meaning": 5,
+      "context": 0,
+      "note": 29
+    }
+  },
+  "total": {
+    "changed": 143,
+    "pos": 86,
+    "meaning": 23,
+    "context": 3,
+    "note": 143
+  },
+  "total_cards": 3544,
+  "remaining_units": [],
+  "source_entries_unchanged": true,
+  "independent_dictionary_verification": false,
+  "missing_pos_all_units": 0
+}

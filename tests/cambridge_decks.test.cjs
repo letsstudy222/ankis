@@ -22,6 +22,19 @@ for(const [i,u] of c.test.units.entries()){
  assert.equal(u.words.length,coverage[i].total_cards);
  assert.equal(u.words.reduce((n,w)=>n+(w.source.entries?.length||0),0),coverage[i].source_rows);
 }
+assert.equal(c.test.units.flatMap(u=>u.words).filter(w=>w.ipa).length,3544);
+assert.equal(c.test.units.flatMap(u=>u.words).filter(w=>w.ipaSourceKind==='cross-unit-printed-reference').length,89);
+assert.equal(c.test.units.flatMap(u=>u.words).filter(w=>!w.ipa).length,0);
+assert.equal(c.test.units.flatMap(u=>u.words).filter(w=>w.ipaDraft===true).length,1323);
+assert(c.test.units.flatMap(u=>u.words).filter(w=>w.ipaDraft).every(w=>w.word.includes(' ')&&w.ipaNote&&w.ipaFor===w.word&&!w.ipaSourcePage));
+assert.equal(c.test.units.flatMap(u=>u.words).filter(w=>w.ipaSourceKind==='editor-reviewed-uk-phrase-draft').length,1197);
+assert(c.test.units.slice(0,25).flatMap(u=>u.words).filter(w=>w.ipaDraft).every(w=>!['espeak-assisted-uk-phrase-draft','assembled-uk-phrase-draft'].includes(w.ipaSourceKind)));
+const wl=c.test.units.flatMap(u=>u.words).filter(w=>w.source.kind==='wordlist');
+assert.equal(wl.length,1260);
+assert(wl.every(w=>w.ipa && w.ipaSourceKind));
+assert.equal(wl.filter(w=>w.ipaSourceKind==='authored-uk-reference').length,102);
+assert(wl.filter(w=>w.ipaSourceKind==='authored-uk-reference').every(w=>!w.ipaSourcePage));
+assert.equal(wl.filter(w=>w.ipaFull && w.ipaSourcePage).length,9);
 c.test.store.records.mitigate=record;c.test.store.guardian=c.GuardianModel.create();c.test.store.guardian.coins=87;assert(c.test.save());
 c=load('cambridge-01');assert.equal(c.test.words[0].word,'upbringing');assert.equal(Object.keys(c.test.store.records).length,0);assert.equal(c.test.store.guardian.coins,87);
 c.test.store.records.upbringing=record;c.test.store.lessonIds=[0,1];c.test.store.guardian.coins=93;assert(c.test.save());
@@ -35,3 +48,15 @@ assert(c.test.validDatabase({version:1,records:{mitigate:record},daily:null}));
 // The full root remains intact if another tab changes the save.
 const before=raw;raw=JSON.stringify({...JSON.parse(raw),weekGoal:35});assert(!c.test.save());assert.notEqual(raw,before);
 console.log(`PASS: 25 units/3544 entries; ${legacyCount} old entries unchanged; scoped records, overlap, lesson resume, shared guardian, backup validation, stale-tab guard.`);
+
+// v3.25: missing grammatical labels repaired in Unit 1–5.
+assert(c.test.units.slice(0,5).flatMap(u=>u.words).every(w=>Array.isArray(w.partsOfSpeech)&&w.partsOfSpeech.length));
+
+// v3.26: missing grammatical labels repaired in Unit 6–10.
+assert(c.test.units.slice(5,10).flatMap(u=>u.words).every(w=>Array.isArray(w.partsOfSpeech)&&w.partsOfSpeech.length));
+
+// v3.27: missing grammatical labels repaired in Unit 11–15.
+assert(c.test.units.slice(10,15).flatMap(u=>u.words).every(w=>Array.isArray(w.partsOfSpeech)&&w.partsOfSpeech.length));
+
+// v3.28: missing grammatical labels repaired in Unit 16–20.
+assert(c.test.units.slice(15,20).flatMap(u=>u.words).every(w=>Array.isArray(w.partsOfSpeech)&&w.partsOfSpeech.length));

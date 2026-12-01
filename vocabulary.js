@@ -444,24 +444,55 @@
     $("result").hidden = true;
     refreshHome();
   }
+  let deckRows=[];
+  function switchDeck(id, target=null) {
+    if(!collections.some(d=>d.id===id))return;
+    const section=target||document.documentElement.dataset.wlSection;
+    if(id===collection.id){if(target==='learn')document.querySelector('[data-wl-nav="learn"]').click();return;}
+    if(storageError && !window.confirm("Tiến độ phiên này có thể chưa được lưu. Bạn có muốn đổi bộ từ không?")){$("wl-deck-select").value=collection.id;return;}
+    const url=new URL(location.href);url.searchParams.delete("view");url.searchParams.delete("exercise");
+    if(id==="legacy")url.searchParams.delete("deck");else url.searchParams.set("deck",id);
+    url.hash=["game","learn","progress"].includes(section)?section:"home";
+    location.assign(url.href);
+  }
+  function renderDeckList(){
+    const root=$("wl330-deck-list"), query=$("wl330-deck-search").value, status=$("wl330-deck-filter").value;
+    const rows=WordLabDeckGuide.filter(deckRows,query,status);
+    $("wl330-filter-count").textContent=`${rows.length}/${deckRows.length} bộ từ`;
+    const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+    root.replaceChildren(...rows.map(r=>{
+      const button=make("button","wl330-unit",undefined);button.type="button";button.dataset.deck=r.id;
+      if(r.id===collection.id)button.setAttribute("aria-current","true");
+      const top=make("span","wl330-unit-top");top.append(make("span","wl330-unit-number",r.unit?`UNIT ${String(r.unit).padStart(2,"0")}`:"CÁ NHÂN"),make("span","wl330-unit-due",r.due?`${r.due} đến hạn`:r.partial?`${r.partial} đang dở`:r.fresh===0?"Đã làm quen hết":r.seen?"Đang học":"Chưa học"));
+      const meter=make("progress");meter.max=r.total;meter.value=r.seen;meter.setAttribute("aria-label",`${r.seen}/${r.total} từ đã làm quen`);
+      button.append(top,make("strong","",r.title),meter,make("small","",`${r.seen}/${r.total} đã làm quen · ${r.fresh} từ mới${r.id===collection.id?" · Đang chọn":""}`));
+      button.onclick=()=>switchDeck(r.id);return button;
+    }));
+    if(!rows.length)root.append(make("p","wl-empty","Không có Unit phù hợp. Hãy đổi bộ lọc hoặc từ khóa."));
+  }
   function renderCollections() {
     const select=$("wl-deck-select"), group=$("wl-deck-group"), progress=$("wl-cambridge-progress");
-    const count=d=>d.words.filter(w=>VocabularyLibraryModel.introduced((d.id==="legacy"?database:database.cambridge?.[d.id])?.records[w.word])).length;
-    select.options[0].textContent=`Bộ từ cá nhân (cũ) · ${count(collections[0])}/${legacyWords.length}`;
-    for(const u of units){const o=group.querySelector(`option[value="${u.id}"]`);if(o)o.textContent=`Unit ${u.unit} · ${u.title} (${count(u)}/${u.words.length})`;}
+    deckRows=WordLabDeckGuide.summarize(collections,database);
+    const current=deckRows.find(r=>r.id===collection.id), cam=deckRows.filter(r=>r.id!=="legacy");
+    select.options[0].textContent=`Bộ từ cá nhân (cũ) · ${deckRows[0].seen}/${legacyWords.length}`;
+    for(const r of cam){const o=group.querySelector(`option[value="${r.id}"]`);if(o)o.textContent=`Unit ${r.unit} · ${r.title} (${r.seen}/${r.total})${r.due?` · ${r.due} đến hạn`:""}`;}
     select.value=collection.id;
-    $("wl-deck-status").textContent=collection.id==="legacy"?"Đang học bộ từ cá nhân. Trò chơi chỉ dùng từ đã làm quen trong bộ này.":`Cambridge · Unit ${collection.unit} · trang ${collection.page} · ${count(collection)}/${words.length} từ đã làm quen. ${collection.sourceStatus === "wordlist-reviewed" ? "Đã đối chiếu Wordlist" : "Từ trọng tâm bài học"}. Trò chơi chỉ lấy từ của Unit này.`;
-    progress.textContent=`Cambridge: ${units.reduce((n,u)=>n+count(u),0)}/${units.reduce((n,u)=>n+u.words.length,0)} từ đã làm quen · ${units.filter(u=>count(u)===u.words.length).length}/${units.length} Unit hoàn tất làm quen.`;
+    $("wl-deck-status").textContent=`${current.unit?`Unit ${current.unit} · `:""}${current.title} · ${current.due} đến hạn ôn · ${current.fresh} từ mới`;
+    $("wl330-current-count").textContent=`${current.seen}/${current.total}`;$("wl330-current-progress").max=current.total;$("wl330-current-progress").value=current.seen;
+    const total=cam.reduce((n,r)=>n+r.total,0),seen=cam.reduce((n,r)=>n+r.seen,0),due=deckRows.reduce((n,r)=>n+r.due,0);
+    progress.textContent=`Cambridge: ${fmt(seen)}/${fmt(total)} đã làm quen · ${cam.filter(r=>r.fresh===0).length}/${cam.length} Unit · ${fmt(due)} đến hạn trong toàn kho (gồm bộ cá nhân).`;
+    $("wl330-total-label").textContent=`${deckRows.length} bộ`;
+    const rec=WordLabDeckGuide.recommend(deckRows,collection.id),button=$("wl330-recommend-start");
+    if(rec){const r=rec.row;$("wl330-recommend-title").textContent=`${r.unit?`Unit ${r.unit} · `:""}${r.title}`;$("wl330-recommend-copy").textContent={due:`${r.due} từ đến hạn. Ưu tiên Unit có lịch ôn cũ nhất.`,partial:`${r.partial} từ trong nhóm đang học dở.`,continue:`Còn ${r.fresh} từ mới; tiếp tục theo tiến độ hiện có.`,new:`Bắt đầu Unit với ${r.total} từ và cụm từ.`,review:"Đã làm quen toàn bộ kho. Có thể chủ động luyện lại."}[rec.reason];button.disabled=false;button.textContent=r.id===collection.id?"Vào học →":"Mở bộ và học →";button.onclick=()=>switchDeck(r.id,"learn");}
+    else {$("wl330-recommend-title").textContent="Chưa có gợi ý";$("wl330-recommend-copy").textContent="Chọn bộ từ để học.";button.disabled=true;}
+    if($("wl330-deck-browser").open&&!$("wl330-deck-list").contains(document.activeElement))renderDeckList();
   }
   function mountCollections(){
     const select=$("wl-deck-select"), group=$("wl-deck-group");
     for(const u of units){const o=document.createElement("option");o.value=u.id;o.textContent=u.title;group.append(o);}
-    select.onchange=()=>{
-      const url=new URL(location.href);url.searchParams.delete("view");url.searchParams.delete("exercise");
-      if(select.value==="legacy")url.searchParams.delete("deck");else url.searchParams.set("deck",select.value);
-      const section=document.documentElement.dataset.wlSection;url.hash=["game","learn","progress"].includes(section)?section:"home";
-      location.assign(url.href);
-    };
+    select.onchange=()=>switchDeck(select.value);
+    $("wl330-deck-browser").addEventListener("toggle",()=>{if($("wl330-deck-browser").open)renderDeckList();});
+    $("wl330-deck-search").addEventListener("input",renderDeckList);$("wl330-deck-filter").addEventListener("change",renderDeckList);
     renderCollections();
   }
   function refreshHome() {

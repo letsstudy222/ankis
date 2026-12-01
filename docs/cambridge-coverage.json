@@ -31,7 +31,13 @@
     "ipa_cards_v39": 41,
     "usage_notes_v39": 7,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 51,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 11,
+    "ipa_cards_v317": 68,
+    "ipa_added_v317": 17,
+    "single_key_ipa_missing_v317": 0
   },
   {
     "unit": 2,
@@ -65,7 +71,13 @@
     "ipa_cards_v39": 49,
     "usage_notes_v39": 9,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 60,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 11,
+    "ipa_cards_v317": 96,
+    "ipa_added_v317": 36,
+    "single_key_ipa_missing_v317": 0
   },
   {
     "unit": 3,
@@ -99,7 +111,13 @@
     "ipa_cards_v39": 70,
     "usage_notes_v39": 10,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 70,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 1,
+    "ipa_cards_v317": 106,
+    "ipa_added_v317": 36,
+    "single_key_ipa_missing_v317": 1
   },
   {
     "unit": 4,
@@ -133,7 +151,13 @@
     "ipa_cards_v39": 50,
     "usage_notes_v39": 6,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 71,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 21,
+    "ipa_cards_v317": 87,
+    "ipa_added_v317": 16,
+    "single_key_ipa_missing_v317": 0
   },
   {
     "unit": 5,
@@ -167,7 +191,13 @@
     "ipa_cards_v39": 64,
     "usage_notes_v39": 14,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 65,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 3,
+    "ipa_cards_v317": 104,
+    "ipa_added_v317": 39,
+    "single_key_ipa_missing_v317": 1
   },
   {
     "unit": 6,
@@ -200,7 +230,13 @@
     "ipa_cards_v310": 42,
     "usage_notes_v310": 14,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 54,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 13,
+    "ipa_cards_v317": 100,
+    "ipa_added_v317": 46,
+    "single_key_ipa_missing_v317": 3
   },
   {
     "unit": 7,
@@ -232,7 +268,13 @@
     "ipa_cards_v310": 49,
     "usage_notes_v310": 13,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 49,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 0,
+    "ipa_cards_v317": 78,
+    "ipa_added_v317": 29,
+    "single_key_ipa_missing_v317": 0
   },
   {
     "unit": 8,
@@ -264,7 +306,13 @@
     "ipa_cards_v310": 32,
     "usage_notes_v310": 11,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 40,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 9,
+    "ipa_cards_v317": 81,
+    "ipa_added_v317": 41,
+    "single_key_ipa_missing_v317": 1
   },
   {
     "unit": 9,
@@ -296,7 +344,13 @@
     "ipa_cards_v310": 46,
     "usage_notes_v310": 10,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 51,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 5,
+    "ipa_cards_v317": 122,
+    "ipa_added_v317": 71,
+    "single_key_ipa_missing_v317": 0
   },
   {
     "unit": 10,
@@ -327,7 +381,13 @@
     "ipa_cards_v310": 56,
     "usage_notes_v310": 13,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 56,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 0,
+    "ipa_cards_v317": 78,
+    "ipa_added_v317": 22,
+    "single_key_ipa_missing_v317": 0
   },
   {
     "unit": 11,
@@ -361,7 +421,13 @@
     "ipa_cards_v311": 72,
     "usage_notes_v311": 12,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 73,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 1,
+    "ipa_cards_v317": 75,
+    "ipa_added_v317": 2,
+    "single_key_ipa_missing_v317": 49
   },
   {
     "unit": 12,
@@ -395,7 +461,13 @@
     "ipa_cards_v311": 42,
     "usage_notes_v311": 12,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 47,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 5,
+    "ipa_cards_v317": 50,
+    "ipa_added_v317": 3,
+    "single_key_ipa_missing_v317": 26
   },
   {
     "unit": 13,
@@ -429,7 +501,13 @@
     "ipa_cards_v311": 56,
     "usage_notes_v311": 12,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 57,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 1,
+    "ipa_cards_v317": 61,
+    "ipa_added_v317": 4,
+    "single_key_ipa_missing_v317": 17
   },
   {
     "unit": 14,
@@ -463,7 +541,13 @@
     "ipa_cards_v311": 70,
     "usage_notes_v311": 12,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 77,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 7,
+    "ipa_cards_v317": 83,
+    "ipa_added_v317": 6,
+    "single_key_ipa_missing_v317": 28
   },
   {
     "unit": 15,
@@ -497,7 +581,13 @@
     "ipa_cards_v311": 64,
     "usage_notes_v311": 14,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 70,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 7,
+    "ipa_cards_v317": 77,
+    "ipa_added_v317": 7,
+    "single_key_ipa_missing_v317": 32
   },
   {
     "unit": 16,
@@ -535,7 +625,13 @@
     "ipa_cards_v312": 49,
     "usage_notes_v312": 14,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 50,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 2,
+    "ipa_cards_v317": 52,
+    "ipa_added_v317": 2,
+    "single_key_ipa_missing_v317": 17
   },
   {
     "unit": 17,
@@ -573,7 +669,13 @@
     "ipa_cards_v312": 77,
     "usage_notes_v312": 18,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 79,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 2,
+    "ipa_cards_v317": 81,
+    "ipa_added_v317": 2,
+    "single_key_ipa_missing_v317": 15
   },
   {
     "unit": 18,
@@ -611,7 +713,13 @@
     "ipa_cards_v312": 73,
     "usage_notes_v312": 14,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 80,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 8,
+    "ipa_cards_v317": 80,
+    "ipa_added_v317": 0,
+    "single_key_ipa_missing_v317": 11
   },
   {
     "unit": 19,
@@ -649,7 +757,13 @@
     "ipa_cards_v312": 69,
     "usage_notes_v312": 12,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 3
+    "lesson_added_v315": 3,
+    "ipa_cards_v316": 72,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 3,
+    "ipa_cards_v317": 76,
+    "ipa_added_v317": 4,
+    "single_key_ipa_missing_v317": 14
   },
   {
     "unit": 20,
@@ -687,7 +801,13 @@
     "ipa_cards_v312": 87,
     "usage_notes_v312": 14,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 5
+    "lesson_added_v315": 5,
+    "ipa_cards_v316": 88,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 1,
+    "ipa_cards_v317": 91,
+    "ipa_added_v317": 3,
+    "single_key_ipa_missing_v317": 15
   },
   {
     "unit": 21,
@@ -721,7 +841,13 @@
     "usage_notes_v313": 17,
     "ipa_cards_v313": 1,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 24,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 23,
+    "ipa_cards_v317": 42,
+    "ipa_added_v317": 18,
+    "single_key_ipa_missing_v317": 45
   },
   {
     "unit": 22,
@@ -759,7 +885,13 @@
     "usage_notes_v313": 24,
     "ipa_cards_v313": 0,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 19,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 19,
+    "ipa_cards_v317": 34,
+    "ipa_added_v317": 15,
+    "single_key_ipa_missing_v317": 34
   },
   {
     "unit": 23,
@@ -793,7 +925,13 @@
     "usage_notes_v313": 19,
     "ipa_cards_v313": 0,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 6,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 6,
+    "ipa_cards_v317": 15,
+    "ipa_added_v317": 9,
+    "single_key_ipa_missing_v317": 46
   },
   {
     "unit": 24,
@@ -827,7 +965,13 @@
     "usage_notes_v313": 16,
     "ipa_cards_v313": 0,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 6,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 6,
+    "ipa_cards_v317": 49,
+    "ipa_added_v317": 43,
+    "single_key_ipa_missing_v317": 7
   },
   {
     "unit": 25,
@@ -861,6 +1005,12 @@
     "usage_notes_v313": 22,
     "ipa_cards_v313": 0,
     "data_audit_v314": "schema, row reconciliation and stable keys checked; source text not fully revalidated",
-    "lesson_added_v315": 0
+    "lesson_added_v315": 0,
+    "ipa_cards_v316": 6,
+    "wordlist_ipa_missing_v316": 0,
+    "ipa_reference_added_v316": 6,
+    "ipa_cards_v317": 63,
+    "ipa_added_v317": 57,
+    "single_key_ipa_missing_v317": 10
   }
 ]

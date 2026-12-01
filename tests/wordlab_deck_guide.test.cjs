@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict');const G=require('../wordlab-deck-guide.js');
+const decks=[{id:'legacy',title:'Bộ cá nhân',words:[{word:'p'}]},{id:'cambridge-01',unit:1,title:'Growing up',words:[{word:'a'},{word:'b'}]},{id:'cambridge-02',unit:2,title:'Mental development',words:[{word:'a'},{word:'c'}]}];
+const db={records:{},cambridge:{}};const rows=()=>G.summarize(decks,db,100);const rec=(id='legacy')=>G.recommend(rows(),id);assert.equal(rec().row.id,'cambridge-01');
+db.cambridge['cambridge-02']={records:{a:{learned:true,stage:1,due:90}},lessonIds:[1]};assert.equal(rec().reason,'due');assert.equal(rec().row.id,'cambridge-02');
+db.cambridge['cambridge-01']={records:{a:{learned:true,stage:3,due:10}}};assert.equal(rec().row.id,'cambridge-01');assert.equal(rows()[1].stable,1);assert.equal(rows()[2].partial,1);assert.equal(rows()[0].seen,0);assert.equal(G.filter(rows(),'02').length,1);assert.equal(G.filter([...rows(),{id:'cambridge-12',unit:12,title:'Unit twelve'}],'2').length,1);assert.equal(G.filter(rows(),'ca nhan').length,1);assert.equal(G.filter(rows(),'','due').length,2);
+db.cambridge['cambridge-01'].records.a.due=200;db.cambridge['cambridge-02'].records.a.due=200;assert.equal(rec('cambridge-01').reason,'partial');assert.equal(rec('cambridge-01').row.id,'cambridge-02');delete db.cambridge['cambridge-02'].lessonIds;assert.equal(rec('cambridge-01').row.id,'cambridge-01');
+assert.equal(G.filter(rows(),'mental','progress').length,1);assert.equal(G.filter(rows(),'xyz').length,0);
+console.log('PASS: initial Cambridge recommendation, oldest due, interrupted lesson, scoped metrics, accent-insensitive search, filters.');

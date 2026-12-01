@@ -1,0 +1,20 @@
+{
+  "version": "3.16",
+  "cambridge_cards": 3544,
+  "personal_cards": 226,
+  "wordlist_cards": 1260,
+  "wordlist_cards_with_ipa": 1260,
+  "wordlist_reference_ipa_added": 102,
+  "full_phrase_reference_added": 9,
+  "extra_non_wordlist_ipa_added": 60,
+  "total_cards_with_ipa": 1321,
+  "printed_ipa_cards": 1159,
+  "language_quality_notes_added": 43,
+  "language_cards_updated": 46,
+  "selected_dictionary_snippet_checks": 6,
+  "source_rows": 3161,
+  "source_content_full_verification": false,
+  "node_tests_passed": 5,
+  "node_tests_total": 5,
+  "browser_test": "blocked: ERR_BLOCKED_BY_ADMINISTRATOR"
+}

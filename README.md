@@ -182,6 +182,9 @@ BASE_URL=http://127.0.0.1:8008 python3 tests/vocabulary_library_browser.py
 BASE_URL=http://127.0.0.1:8008 python3 tests/vocabulary_smoke.py
 ```
 
-## Cambridge Vocabulary for IELTS (Word Lab 3.15)
+## Cambridge Vocabulary for IELTS (Word Lab 3.29)
 
 Choose the personal collection or one of 25 Cambridge-aligned practice units on the Home, Study, Games or Progress panel. Includes 3,544 bilingual study cards: 1,260 Wordlist cards, 1,892 lesson-target cards, and 392 labelled supplementary cards; scoped learning progress and game pools, and shared Guardian rewards. Existing personal data remains unchanged. See [scope, sources, upgrade steps, study plan and tests](docs/cambridge-decks.md).
+
+### Word Lab 3.30 — Vocabulary-first interface
+Giữ nguyên kho 3.544 thẻ Cambridge và 226 thẻ cá nhân. Bảng chọn Unit có tìm kiếm, lọc trạng thái và tiến độ riêng; gợi ý xuyên Unit ưu tiên lịch ôn cũ nhất, nhóm học dở, rồi từ mới. Không gộp dữ liệu học hay tự khởi chạy bài học. Thống kê mở rộng trên Tổng quan được thu gọn (vẫn mở được). Các trò chơi, Trạm Sao, Luyện câu và Ankis được giữ nguyên. Phiên âm tham khảo và độ bao phủ sách vẫn có giới hạn như bản 3.29.

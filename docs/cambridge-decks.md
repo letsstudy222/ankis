@@ -1,4 +1,4 @@
-# Word Lab 3.15 – Cambridge: bản đối chiếu tài liệu người dùng
+# Word Lab 3.29 – Cambridge: bản đối chiếu tài liệu người dùng
 
 ## Nguồn và phạm vi
 
@@ -82,3 +82,70 @@ Kiểm thử v3.14: năm bộ Node regression (`cambridge_decks`, `vocabulary_li
 Đã xem trực tiếp 16 trang in 114–129, đáp án 153 và 155, cùng 10 trang chưa có tham chiếu (21, 32, 45, 51, 67, 77, 89, 101, 104, 107). Xác định trang cụ thể cho 265/266 dòng khoảng trang (bao gồm đáp án và dạng chuẩn hóa từ bài tập); 1 dòng apply for của Unit 25 chưa xác minh, giữ khóa và gắn cảnh báo. Thêm 29 thẻ mới từ 10 trang đã rà. 114/114 trang bài học có ít nhất một tham chiếu cụ thể, không đồng nghĩa độ bao phủ từ vựng 100%. Tổng 3544 thẻ Cambridge; giữ nguyên thứ tự và khóa 3515 thẻ trước đó. Các dòng nguồn chính xác từ trước chưa được kiểm chứng lại toàn bộ; IPA còn cần đối chiếu độc lập.
 
 Kiểm thử v3.15: 5 bộ Node regression đạt; chưa chạy lại kiểm thử giao diện trình duyệt.
+
+## Pronunciation & Language Quality v3.16
+
+Đã mở lại Wordlist tr. 167–172. 102 thẻ chưa có IPA được bổ sung IPA tham khảo Anh-Anh tự biên soạn (không phải phiên âm in trong sách); 9 thẻ chỉ có IPA từ chính được bổ sung cách đọc cả cụm, giữ nguyên IPA nguồn. 60 thẻ ngoài Wordlist được bổ sung IPA tham khảo/biến thể, gồm minute. 6 thẻ có đối chiếu giới hạn qua trích đoạn kết quả tra Cambridge Dictionary; trang đầy đủ bị chặn truy cập, không coi toàn bộ IPA đã xác minh độc lập. Trọng âm và dạng yếu của cụm có thể thay đổi theo ngữ cảnh. 43 ghi chú cách dùng, chính tả và từ loại bổ sung; giữ nguyên khóa, vị trí, nghĩa/ví dụ và dữ liệu nguồn của 3.544 thẻ. Xem bảng IPA, language-quality, dictionary-checks, review-queue và audit-summary v3.16. Chưa xác minh hết nội dung nguồn hoặc tất cả IPA ngoài Wordlist.
+
+Kiểm thử v3.16: 5 bộ Node regression đạt, gồm kiểm tra IPA Wordlist và phân loại nguồn. Playwright/Chromium bị chặn khi mở máy chủ cục bộ (ERR_BLOCKED_BY_ADMINISTRATOR), chưa xác nhận giao diện thực tế.
+
+## Pronunciation v3.17
+
+Bổ sung IPA cho 528 thẻ ngoài Wordlist (từ đơn hoặc từ ghép không có dấu cách), gồm 439 thẻ IPA Anh-Anh tham khảo biên soạn thủ công và 89 thẻ tham chiếu IPA đã có từ Wordlist Unit khác. Không dùng IPA tổng hợp tự động. Đối chiếu chọn lọc 6 cách đọc chính qua trích đoạn Cambridge Dictionary; các cách đọc khác chưa được xác minh độc lập. Không thay đổi bất kỳ từ, nghĩa, ví dụ, nguồn sách, IPA cũ hoặc thứ tự nào. Có 1849/3544 thẻ có IPA; 1695 thẻ chưa có, trong đó 372 khóa không có dấu cách. Xem cambridge-ipa-v3.17.tsv, cambridge-review-queue-v3.17.tsv và audit-summary. Chưa xác minh toàn bộ IPA, chưa kiểm thử UI.
+
+## Pronunciation v3.18
+
+Bổ sung 372 thẻ (361 khóa khác nhau giữa các Unit) từ đơn hoặc từ ghép không có dấu cách, IPA Anh-Anh tham khảo do AI biên soạn thủ công. 4 thẻ đối chiếu trích đoạn Cambridge Dictionary (nascent, homogenisation/homogenization, patronage, exquisite). Không coi các IPA ngoài sách là IPA nguồn gốc hoặc đã xác minh đầy đủ. Giữ nguyên khóa, thứ tự, nghĩa, ví dụ, nguồn và IPA cũ. 2221/3544 thẻ có IPA; 1323 còn thiếu đều là khóa có dấu cách. Ghi chú dạng yếu và khác biệt trọng âm theo từ loại tại một số thẻ. Xem bảng IPA, dictionary-checks, review-queue và audit-summary v3.18. Tiếp theo: cụm từ, ưu tiên collocation trọng tâm.
+
+Kiểm thử v3.18: 5/5 bộ Node regression đạt; chưa chạy lại trình duyệt.
+
+## Pronunciation v3.19
+
+Bổ sung 1323 thẻ cụm từ, gồm 111 IPA biên soạn thủ công, 15 tham chiếu IPA cả cụm từ Unit khác, 376 bản nháp ghép âm từ dữ liệu và 821 bản nháp có hỗ trợ eSpeak 1.48.15 (en-gb). Tất cả đều chưa kiểm chứng độc lập cả cụm; các thành phần eSpeak không ghi trọng âm từ chưa xác minh, trọng âm câu và dạng yếu tùy ngữ cảnh. Không coi là IPA in trong sách. Giữ nguyên mọi khóa, thứ tự, nghĩa, ví dụ, nguồn sách và IPA cũ. 3544/3544 có trường IPA, không phải 3544 phiên âm đã xác minh. Xem bảng IPA và hàng đợi rà tiếp.
+
+Kiểm thử v3.19: 5/5 bộ Node regression đạt; chưa kiểm thử giao diện trình duyệt.
+
+## Pronunciation Verification v3.20
+
+Rà biên tập thủ công 261 bản nháp ghép âm/eSpeak của Unit 1–5; 153 thẻ sửa IPA, 108 thẻ giữ IPA sau rà. Đối chiếu chọn lọc 11 thành phần theo thẻ (không xác minh cả cụm); bản ghi có URL và phạm vi đối chiếu. Không sửa Wordlist gốc, khóa, thứ tự, nghĩa, ví dụ hoặc dữ liệu nguồn. Còn 936 bản nháp ghép âm/eSpeak chưa qua lượt biên tập này. Tất cả 1.323 thẻ cụm từ v3.19 vẫn cần kiểm chứng độc lập toàn cụm. IPA cũ lưu trong trường ipaPreviousDraft và bảng TSV. Tiếp theo: Unit 6–10.
+
+Kiểm thử v3.20: 5/5 bộ Node regression đạt; chưa chạy lại kiểm thử trình duyệt.
+
+## Pronunciation Verification v3.21
+
+Rà biên tập thủ công 197 bản nháp ghép âm/eSpeak Unit 6–10; 119 sửa IPA, 78 giữ nguyên. Đối chiếu 8 thẻ qua trích đoạn từ điển Cambridge (7 mục từ khác nhau, gồm conveyor belt là mục cả cụm; các mục khác chỉ thành phần). Trang đầy đủ bị chặn; không khẳng định xác minh độc lập toàn bộ. Giữ nguyên khóa, thứ tự, nghĩa, ví dụ, nguồn sách, IPA ngoài phạm vi. Còn 739 thẻ ghép âm/eSpeak chưa qua lượt biên tập. IPA cũ lưu trong ipaPreviousDraft và TSV. Tiếp theo Unit 11–15.
+
+Kiểm thử v3.21: 5/5 bộ Node regression đạt; chưa kiểm thử trình duyệt.
+
+## Pronunciation Verification v3.22
+
+Rà biên tập thủ công 200 bản nháp ghép âm/eSpeak Unit 11–15; 105 sửa IPA, 95 giữ nguyên. Đối chiếu 7 thẻ qua trích đoạn từ điển Cambridge (7 mục từ thành phần, không xác minh cả cụm). Chưa kiểm tra audio; không khẳng định xác minh độc lập toàn bộ. Giữ nguyên khóa, thứ tự, nghĩa, ví dụ, nguồn sách, IPA ngoài phạm vi. Còn 539 thẻ ghép âm/eSpeak chưa qua lượt biên tập. IPA cũ lưu trong ipaPreviousDraft và TSV. Tiếp theo Unit 16–20.
+
+## Pronunciation Verification v3.23
+
+Rà biên tập thủ công 261 bản nháp ghép âm/eSpeak Unit 16–20; 134 sửa IPA, 127 giữ nguyên. Đối chiếu 15 thẻ qua trích đoạn từ điển Cambridge (13 mục từ khác nhau, gồm một mục từ cả cụm; không xác minh các cụm còn lại). Chưa kiểm tra audio; không khẳng định xác minh độc lập toàn bộ. Giữ nguyên khóa, thứ tự, nghĩa, ví dụ, nguồn sách, IPA ngoài phạm vi. Còn 278 thẻ ghép âm/eSpeak chưa qua lượt biên tập. IPA cũ lưu trong ipaPreviousDraft và TSV. Tiếp theo Unit 21–25.
+
+## Pronunciation Verification v3.24
+
+Rà biên tập thủ công 278 bản nháp ghép âm/eSpeak Unit 21–25; 146 sửa IPA, 132 giữ nguyên. Đối chiếu 3 thẻ qua trích đoạn từ điển Cambridge (3 mục từ khác nhau; không xác minh cả cụm). Chưa kiểm tra audio; không khẳng định xác minh độc lập toàn bộ. Giữ nguyên khóa, thứ tự, nghĩa, ví dụ, nguồn sách, IPA ngoài phạm vi. Còn 0 thẻ ghép âm/eSpeak chưa qua lượt biên tập. IPA cũ lưu trong ipaPreviousDraft và TSV. Hoàn thành vòng rà bản nháp; tiếp theo kiểm tra chất lượng ngôn ngữ và giao diện.
+
+## Semantic & Context Audit v3.25
+
+Rà biên tập trường ngôn ngữ do AI soạn ở Unit 1–5 (738 thẻ). Sửa 132 thẻ khác nhau: 76 nhãn từ loại còn thiếu, 53 nghĩa, 6 ví dụ, 81 ghi chú cách dùng (có giao nhau). Không thay đổi nguồn sách, IPA, khóa hay thứ tự thẻ. Đây là rà nội dung học, không phải xác minh từ điển độc lập hoặc rà lại từng trang PDF. Bảng thay đổi: `docs/cambridge-semantic-audit-v3.25.tsv`. Tiếp theo Unit 6–10.
+
+## Semantic & Context Audit v3.26
+
+Rà biên tập trường ngôn ngữ do AI soạn ở Unit 6–10 (671 thẻ). Sửa 154 thẻ khác nhau: 65 nhãn từ loại còn thiếu, 48 nghĩa, 2 ví dụ, 124 ghi chú cách dùng (có giao nhau). Không thay đổi nguồn sách, IPA, khóa hay thứ tự thẻ. Đây là rà nội dung học, không phải xác minh từ điển độc lập hoặc rà lại từng trang PDF. Bảng thay đổi: `docs/cambridge-semantic-audit-v3.26.tsv`. Tiếp theo Unit 11–15.
+
+## Semantic & Context Audit v3.27
+
+Rà biên tập trường ngôn ngữ do AI soạn ở Unit 11–15 (719 thẻ). Sửa 163 thẻ khác nhau: 86 nhãn từ loại còn thiếu, 41 nghĩa, 3 ví dụ, 163 ghi chú cách dùng (có giao nhau). Không thay đổi nguồn sách, IPA, khóa hay thứ tự thẻ. Đây là rà nội dung học, không phải xác minh từ điển độc lập hoặc rà lại từng trang PDF. Bảng thay đổi: `docs/cambridge-semantic-audit-v3.27.tsv`. Tiếp theo Unit 16–20.
+
+## Semantic & Context Audit v3.28
+
+Rà biên tập trường ngôn ngữ do AI soạn ở Unit 16–20 (722 thẻ). Sửa 143 thẻ khác nhau: 79 nhãn từ loại còn thiếu, 41 nghĩa, 2 ví dụ, 143 ghi chú cách dùng (có giao nhau). Không thay đổi nguồn sách, IPA, khóa hay thứ tự thẻ. Đây là rà nội dung học, không phải xác minh từ điển độc lập hoặc rà lại từng trang PDF. Bảng thay đổi: `docs/cambridge-semantic-audit-v3.28.tsv`. Tiếp theo Unit 21–25.
+
+
+## Semantic & Context Audit v3.29
+
+Rà biên tập chọn lọc Unit 21–25 (694 thẻ trong phạm vi): 143 thẻ cải thiện, 86 nhãn từ loại, 23 nghĩa, 3 ví dụ, 143 ghi chú cách dùng. Giữ nguyên khóa, thứ tự, IPA và nguồn sách. Không phải xác minh độc lập toàn bộ bằng từ điển hay PDF. Bảng thay đổi: `docs/cambridge-semantic-audit-v3.29.tsv`. Hoàn thành vòng rà theo nhóm Unit, chưa bảo đảm mọi thẻ đều chính xác.

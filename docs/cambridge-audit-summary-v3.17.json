@@ -1,0 +1,18 @@
+{
+  "version": "3.17",
+  "cambridge_cards": 3544,
+  "personal_cards": 226,
+  "ipa_added": 528,
+  "ipa_authored_added": 439,
+  "ipa_cross_unit_added": 89,
+  "dictionary_snippet_checks": 6,
+  "total_cards_with_ipa": 1849,
+  "missing_ipa": 1695,
+  "missing_ipa_single_key": 372,
+  "wordlist_cards_with_ipa": 1260,
+  "all_ipa_independently_verified": false,
+  "source_content_full_verification": false,
+  "browser_test": "not run",
+  "node_tests_passed": 5,
+  "node_tests_total": 5
+}

@@ -1,0 +1,21 @@
+{
+  "version": "3.19",
+  "cambridge_cards": 3544,
+  "personal_cards": 226,
+  "ipa_added": 1323,
+  "ipa_added_by_kind": {
+    "authored-uk-phrase": 111,
+    "assembled-uk-phrase-draft": 376,
+    "espeak-assisted-uk-phrase-draft": 821,
+    "cross-unit-phrase-reference": 15
+  },
+  "total_cards_with_ipa": 3544,
+  "missing_ipa": 0,
+  "wordlist_cards_with_ipa": 1260,
+  "all_ipa_independently_verified": false,
+  "phrase_drafts_pending_independent_verification": 1323,
+  "source_content_full_verification": false,
+  "browser_test": "not run",
+  "node_tests_passed": 5,
+  "node_tests_total": 5
+}

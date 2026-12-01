@@ -1,0 +1,13 @@
+{
+  "version": "3.23",
+  "cambridge_cards": 3544,
+  "personal_cards": 226,
+  "editor_reviewed_phrase_cards_this_release": 261,
+  "editor_reviewed_phrase_cards_cumulative": 919,
+  "changed_ipa": 134,
+  "dictionary_checks": 15,
+  "unique_dictionary_headwords": 13,
+  "unreviewed_assembled_or_espeak_drafts": 278,
+  "all_ipa_independently_verified": false,
+  "browser_test": "not run"
+}

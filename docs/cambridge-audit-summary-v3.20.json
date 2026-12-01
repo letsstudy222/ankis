@@ -1,0 +1,15 @@
+{
+  "version": "3.20",
+  "cambridge_cards": 3544,
+  "personal_cards": 226,
+  "editor_reviewed_phrase_cards": 261,
+  "changed_ipa": 153,
+  "dictionary_component_checks": 11,
+  "unique_dictionary_components": 10,
+  "unreviewed_assembled_or_espeak_drafts": 936,
+  "phrase_cards_pending_independent_check": 1323,
+  "all_ipa_independently_verified": false,
+  "browser_test": "not run",
+  "node_tests_passed": 5,
+  "node_tests_total": 5
+}

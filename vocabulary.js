@@ -290,6 +290,7 @@
       learningStep: step + 1,
       learned: step === 2,
       introducedOn: step === 2 ? date() : old.introducedOn,
+      ...(step === 2 ? {introducedAt: Date.now(), meteorFresh: true} : {}),
       due: step === 2 ? Date.now() + 10 * 60000 : old.due,
     };
     if(step===2)logActivity("newWord",false);
@@ -552,7 +553,7 @@
       : mode === "daily"
         ? store.daily.ids.filter((i) => !store.daily.done.includes(i))
         : mode === "game"
-          ? VocabularyPractice.queue(familiar, words, store.records)
+          ? familiar.slice()
           : shuffle(familiar);
     if (!queue.length) return;
     session = {
@@ -570,7 +571,6 @@
       shields: 3,
       streak: 0,
       weak: new Set(),
-      retries: {},
       fixedPool: selectedIds?.slice() || null,
     };
     $("home").hidden = true;
@@ -580,6 +580,7 @@
     $("arena").hidden = mode !== "game";
     $("wl-review-panel").hidden = mode === "game";
     $("flight-status").hidden = mode !== "game";
+    $("meteor-round-progress").hidden = mode !== "game";
     $("game-study").hidden = mode !== "game";
     $("flight-coach").hidden = true;
     $("pause").hidden = mode !== "game";
@@ -644,15 +645,19 @@
   }
   function nextQuestion() {
     cancelAnimationFrame(frame);
-    if (session.cursor >= session.queue.length) {
+    if (session.mode === "game") {
+      const ids = session.fixedPool || words.map((_,i)=>i).filter(i=>introduced(words[i]));
+      store.meteorRound = MeteorRound.prepare(store.meteorRound, ids, words, store.records, date());
+      const id = store.meteorRound.pending[0];
+      if (id === undefined) return finish(false);
+      session.queue = [id]; session.cursor = 0;
+      save();
+    } else if (session.cursor >= session.queue.length) {
       if (session.mode === "daily") return finish(false);
       const ids =
         session.fixedPool ||
         words.map((_, i) => i).filter((i) => introduced(words[i]));
-      let q =
-        session.mode === "game"
-          ? VocabularyPractice.queue(ids, words, store.records)
-          : shuffle(ids);
+      let q = shuffle(ids);
       if (q[0] === session.queue.at(-1) && q.length > 1)
         [q[0], q[1]] = [q[1], q[0]];
       // Discard consumed rounds; preserve last-word avoidance and lifetime counters.
@@ -763,17 +768,18 @@
     if (clean) session.correct++;
     renderReview();
     const wasDue = store.records[current().word]?.due <= Date.now();
-    const difficulty = rememberArcade(!clean);
+    rememberArcade(!clean);
+    let roundClean = false;
+    if (session.mode === "game") {
+      roundClean = clean && session.errorEpisodes === 0;
+      finishRoundWord(roundClean);
+    }
     if (!session.failureRecorded) record(clean);
+    else if (session.mode === "game") save();
     if (!clean) session.weak.add(session.queue[session.cursor]);
     if (session.mode === "game") {
       session.streak = clean ? session.streak + 1 : 0;
-      if (!clean || difficulty >= 0.35)
-        VocabularyPractice.retry(
-          session.queue,
-          session.cursor,
-          session.retries,
-        );
+      renderRound();
       flightEffect(clean ? "clear" : "learn");
     }
     if (session.mode === "game") Guardian.onWord(current().word, clean, wasDue);
@@ -790,6 +796,12 @@
     $("feedback").textContent = clean
       ? "Chính xác! Bạn đã tự nhớ được từ này."
       : "Đã xem lại. Nghỉ một chút; từ này sẽ đến hạn sau 10 phút.";
+    if (session.mode === "game") {
+      const item = store.meteorRound.items[session.queue[session.cursor]];
+      $("feedback").textContent = roundClean
+        ? (item.hits === item.target ? "Đạt mục tiêu từ này! Hẹn gặp lại ở vòng sau." : `Tự nhớ đúng · ${item.hits}/${item.target} lần trong vòng này.`)
+        : "Chưa tính vào mục tiêu vòng ôn; từ này sẽ xuất hiện lại.";
+    }
     $("context").textContent = current().context;
     $("next").hidden = session.mode === "game";
     cancelAnimationFrame(frame);
@@ -803,6 +815,20 @@
     tone(720);
     $("next").focus();
   }
+  function finishRoundWord(correct) {
+    const id = session.queue[session.cursor];
+    MeteorRound.answer(store.meteorRound,id,correct);
+    store.records[current().word].meteorFresh = false;
+  }
+  function renderRound() {
+    const state = store.meteorRound, stat = MeteorRound.stats(state);
+    const item = state.items[session.queue[session.cursor]];
+    $("flight-leg").textContent = `VÒNG ${stat.round} · lượt ${stat.pass}`;
+    $("flight-goal").textContent = `${stat.done}/${stat.total} từ đạt`;
+    $("meteor-round-meter").max = Math.max(1,stat.total);
+    $("meteor-round-meter").value = stat.done;
+    $("meteor-word-target").textContent = `Từ này: ${item.hits}/${item.target} lần đúng`;
+  }
   function updateFlight() {
     if (!session || session.mode !== "game") return;
     const second = Math.max(
@@ -810,9 +836,7 @@
       Math.ceil((session.duration - session.elapsed) / 1000),
     );
     session.clockSecond = second;
-    $("flight-leg").textContent =
-      `CHẶNG ${String(Math.floor(session.completed / 12) + 1).padStart(2, "0")}`;
-    $("flight-goal").textContent = `${session.completed % 12} / 12 mục tiêu`;
+    renderRound();
     const shields =
       "◆ ".repeat(session.shields) + "◇ ".repeat(3 - session.shields);
     if ($("flight-shields").textContent !== shields) {
@@ -931,6 +955,7 @@
           Guardian.mistake();
           session.weak.add(session.queue[session.cursor]);
           rememberArcade(true);
+          finishRoundWord(false);
           record(false);
           return finish(true);
         }

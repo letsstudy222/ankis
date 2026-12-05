@@ -1,0 +1,172 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Word Lab · Phím tắt & phát âm</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0a1420;color:#eaf5f3;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:48px auto;padding:0 20px}header{color:#a2e5ca;font-weight:700;letter-spacing:1px;font-size:13px}h1{line-height:1.25;margin:12px 0}section{padding:24px;background:#142536;border:1px solid #294353;border-radius:16px;margin:22px 0}p{color:#b9cbd5}button,.file-label{font:inherit;display:inline-block;border:1px solid #476773;padding:12px 16px;border-radius:10px;color:#eaf5f3;background:#1c3848;cursor:pointer}button.primary{background:#a2e5ca;color:#10342c;font-weight:700;border-color:#a2e5ca}button:disabled{opacity:.55;cursor:default}a{color:#a2e5ca}input{max-width:100%;font:inherit}#status{min-height:2em;white-space:pre-wrap;overflow-wrap:anywhere}#status[data-error=true]{color:#ffc6a8}small{color:#a9bfca}code{overflow-wrap:anywhere}li{margin:7px 0}
+</style></head><body><main><header>✦ WORD LAB / CẬP NHẬT NHỎ</header><h1>Phím tắt đơn trong Vệ binh</h1><p>1: gợi ý · 2: học lại · 3: tạm dừng/tiếp tục · 4: nghe từ khi học lại. Giữ cả chức năng tự đọc từ sau khi hoàn thành. Công cụ cập nhật trên mã nguồn hiện tại, không thay dữ liệu học.</p><section><h2>1. Tạo ba file cập nhật</h2><button id="fetch" class="primary">Lấy mã GitHub và tạo bản cập nhật</button><p>Nếu tải tự động không được, tải 3 file gốc từ repository rồi chọn đủ cả ba (có thể chọn nhiều file một lúc):</p><ul><li><a href="https://raw.githubusercontent.com/letsstudy222/ankis/main/vocabulary.js" target="_blank" rel="noopener">vocabulary.js</a></li><li><a href="https://raw.githubusercontent.com/letsstudy222/ankis/main/guardian.js" target="_blank" rel="noopener">guardian.js</a></li><li><a href="https://raw.githubusercontent.com/letsstudy222/ankis/main/vocabulary.html" target="_blank" rel="noopener">vocabulary.html</a></li></ul><input id="source" type="file" multiple accept=".js,.html,text/plain,text/html,application/javascript"><p id="status" role="status" aria-live="polite">Chưa có file cập nhật.</p><div id="downloads"></div></section><section><h2>2. Cập nhật website</h2><ol><li>Sao lưu dữ liệu và giữ ba file gốc.</li><li>Tải đủ ba file đã sửa, upload ghi đè vào thư mục gốc <a href="https://github.com/letsstudy222/ankis" target="_blank" rel="noopener">repository ankis</a> cùng một commit.</li><li>Mở lại trang sau khi Pages triển khai và Ctrl+F5.</li><li>Kiểm tra 1, 2, 3, 4 và gõ một từ đúng để nghe phát âm.</li></ol><small>Công cụ chỉ đọc nguồn công khai hoặc file do bạn chọn. Không thay đổi GitHub tự động. Nếu không khớp cấu trúc, dừng toàn bộ và không xuất file.</small></section></main><script>
+// Word Lab: pronunciation after a completed meteor target.
+const flightPronunciationHelper = `  // Word Lab: review pronunciation between meteor targets; not part of the combat timer.
+  let flightPronunciationJob = null;
+  function stopFlightPronunciation() {
+    const job = flightPronunciationJob;
+    if (!job) return;
+    flightPronunciationJob = null;
+    clearTimeout(job.timer);
+    clearTimeout(job.watchdog);
+    if (job.utterance) {
+      job.utterance.onend = job.utterance.onerror = null;
+      try { window.speechSynthesis.cancel(); } catch {}
+      job.utterance = null;
+    }
+  }
+  function pronounceFlightWordAndAdvance(finished, word) {
+    stopFlightPronunciation();
+    const job = { started: Date.now(), settled: false };
+    flightPronunciationJob = job;
+    const feedback = $("feedback"), base = feedback.textContent;
+    const advance = () => {
+      if (flightPronunciationJob !== job) return;
+      stopFlightPronunciation();
+      if (session === finished && session.resolved) {
+        session.cursor++;
+        nextQuestion();
+      }
+    };
+    job.advance = advance;
+    const settle = (ok) => {
+      if (flightPronunciationJob !== job || job.settled) return;
+      job.settled = true;
+      clearTimeout(job.watchdog);
+      if (job.utterance) {
+        job.utterance.onend = job.utterance.onerror = null;
+        if (!ok) { try { window.speechSynthesis.cancel(); } catch {} }
+        job.utterance = null;
+      }
+      if (!ok) feedback.textContent = base + " · Không phát được giọng đọc.";
+      else feedback.textContent = base + " · Nhẩm lại từ vừa đọc.";
+      job.timer = setTimeout(advance, Math.max(650, 1400 - (Date.now() - job.started)));
+    };
+    if (document.hidden) { advance(); return; }
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") {
+      settle(false);
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-GB";
+      utterance.rate = 0.85;
+      utterance.onend = () => settle(true);
+      utterance.onerror = () => settle(false);
+      job.utterance = utterance;
+      // Guard against browser/voice implementations that never deliver end/error.
+      job.watchdog = setTimeout(() => settle(false), Math.min(10000, Math.max(5000, 2500 + word.length * 160)));
+      window.speechSynthesis.speak(utterance);
+    } catch { settle(false); }
+  }
+`;
+function patchWordLab(source) {
+  let s = source.replace(/\r\n/g, '\n');
+  if (s.includes('function pronounceFlightWordAndAdvance(')) return s;
+  function replaceOnce(oldText, newText) {
+    const i = s.indexOf(oldText);
+    if(i < 0 || s.indexOf(oldText, i + oldText.length) >= 0) throw Error('Không khớp cấu trúc mã nguồn: ' + oldText.trim().slice(0, 95));
+    s = s.slice(0, i) + newText + s.slice(i + oldText.length);
+  }
+  replaceOnce('  function resolve() {', flightPronunciationHelper + '  function resolve() {');
+  replaceOnce('      setTimeout(()=>{if(session===finished&&session.resolved){session.cursor++;nextQuestion();}},480);', '      $("answer").value = current().word;\n      pronounceFlightWordAndAdvance(finished, current().word);');
+  replaceOnce('  function home() {\n', '  function home() {\n    stopFlightPronunciation();\n');
+  replaceOnce('  function start(mode, selectedIds) {\n', '  function start(mode, selectedIds) {\n    stopFlightPronunciation();\n');
+  replaceOnce('  function finish(lost) {\n', '  function finish(lost) {\n    stopFlightPronunciation();\n');
+  replaceOnce('  document.addEventListener("visibilitychange", () => {\n', '  document.addEventListener("visibilitychange", () => {\n    if (document.hidden && flightPronunciationJob) {\n      flightPronunciationJob.advance(); // Existing nextQuestion() pauses the next target while hidden.\n      return;\n    }\n');
+  return s;
+}
+
+// Update the current deployed version without replacing its vocabulary data.
+function patchShortcuts(source) {
+  let s=source.replace(/\r\n/g,'\n');
+  if (s.includes('WORDLAB_SINGLE_GAME_KEYS_V1')) return s;
+  function once(a,b){const i=s.indexOf(a);if(i<0||s.indexOf(a,i+a.length)>=0)throw Error('Không khớp mã vocabulary.js: '+a.trim().slice(0,100));s=s.slice(0,i)+b+s.slice(i+a.length);}
+  // Replace just the session keyboard branch, leaving ordinary learning and library keys intact.
+  const start='    } else if (session) {\n      if (\n        e.key === "Tab" &&';
+  const end='      else if (e.key === "Enter" && session.resolved && session.mode !== "game")';
+  const i=s.indexOf(start),j=s.indexOf(end,i);
+  if(i<0||j<0||s.indexOf(start,i+start.length)>=0)throw Error('Không khớp phần phím tắt game.');
+  s=s.slice(0,i)+`    } else if (session) {
+      // WORDLAB_SINGLE_GAME_KEYS_V1: one unmodified key per game action.
+      if (session.mode === "game" && !e.altKey && !e.shiftKey && /^[1-4]$/.test(e.key)) {
+        action = () => {
+          if (e.key === "3") return activate("pause");
+          if (session.paused || session.resolved) return;
+          if (e.key === "1" && !session.coaching) return useShipHint();
+          if (e.key === "2" && !session.coaching) return studyWord();
+          if (e.key === "4" && session.coaching) return activate("coach-listen");
+        };
+      }
+      else if (e.key === "Escape") action = () => activate("quit");
+      else if (shortcut === "Alt+1" && session.mode !== "game")
+        action = () => activate("hint");
+      else if (shortcut === "Alt+2" && session.mode !== "game")
+        action = () => activate("reveal");
+`+s.slice(j);
+  once('  function pause() {\n    if (!session || session.resolved) return;',`  function pause() {
+    if (!session) return;
+    // A pronunciation break is a real pauseable state, not combat time.
+    if (session.resolved) {
+      if (session.mode !== "game" || (!flightPronunciationJob && !session.paused)) return;
+      if (session.paused) {
+        session.paused = false;
+        $("pause-overlay").hidden = true;
+        $("pause").textContent = "Tạm dừng · 3";
+        $("answer").disabled = false;
+        $("answer").focus({preventScroll:true});
+        pronounceFlightWordAndAdvance(session, current().word);
+      } else {
+        stopFlightPronunciation();
+        session.paused = true;
+        $("pause-overlay").hidden = false;
+        $("pause").textContent = "Tiếp tục · 3";
+        $("answer").disabled = true;
+      }
+      return;
+    }`);
+  s=s.replaceAll('Tạm dừng · Alt+4','Tạm dừng · 3').replaceAll('Tiếp tục · Alt+4','Tiếp tục · 3');
+  // Avoid duplicating feedback if speech is restarted after pausing.
+  s=s.replace('const feedback = $("feedback"), base = feedback.textContent;', 'const feedback = $("feedback"), base = feedback.textContent.replace(/ · (?:Không phát được giọng đọc\\.|Nhẩm lại từ vừa đọc\\.)$/u, "");');
+  return s;
+}
+function patchGuardian(source) {
+  let s=source;
+  const old='Mở 1 chữ · 1/1 lượt · Tab';
+  if(!s.includes(old)&&!s.includes('Mở 1 chữ · 1/1 lượt · 1'))throw Error('Không khớp nhãn gợi ý guardian.js.');
+  return s.replaceAll(old,'Mở 1 chữ · 1/1 lượt · 1').replaceAll('Tạm dừng bằng Alt+4','Tạm dừng hoặc tiếp tục bằng phím 3');
+}
+function patchHtml(source) {
+  let s=source.replace(/\r\n/g,'\n');
+  if(s.includes('WORDLAB_SINGLE_GAME_KEYS_V1'))return s;
+  function once(a,b){const i=s.indexOf(a);if(i<0||s.indexOf(a,i+a.length)>=0)throw Error('Không khớp vocabulary.html: '+a.trim().slice(0,100));s=s.slice(0,i)+b+s.slice(i+a.length);}
+  once('id="pause" aria-keyshortcuts="Alt+4"','id="pause" aria-keyshortcuts="3"');
+  once('Tạm dừng · Alt+4','Tạm dừng · 3');
+  once('id="coach-listen" type="button" aria-keyshortcuts="Alt+3"','id="coach-listen" type="button" aria-keyshortcuts="4"');
+  once('Nghe từ · Alt+3</button\n            ><small','Nghe từ · 4</button\n            ><small');
+  once('id="g-ship-hint" type="button" hidden>Gợi ý tàu · Tab','id="g-ship-hint" type="button" aria-keyshortcuts="1" hidden>Gợi ý tàu · 1');
+  once('aria-keyshortcuts="Shift+Tab"','aria-keyshortcuts="2"');
+  once('Chưa nhớ? Học lại từ · Shift+Tab','Chưa nhớ? Học lại từ · 2');
+  const a=s.indexOf('          Tab / Shift+Tab = chuyển nút, Enter / Space = bấm nút. Phím tắt: Enter');
+  const b=s.indexOf('          hoặc Fn.',a);
+  if(a<0||b<0)throw Error('Không khớp phần hướng dẫn phím tắt.');
+  s=s.slice(0,a)+`          Vệ binh: 1 = mở một chữ (khi đã nạp), 2 = học lại từ, 3 = tạm dừng / tiếp tục, 4 = nghe từ trong phần học lại. Esc = kết thúc. Không cần giữ Alt, Shift hoặc Fn.
+          Ngoài game: Tab / Shift+Tab = chuyển nút, Enter / Space = bấm nút; Enter = tiếp tục / kiểm tra, 1–4 = chọn nghĩa, Alt+1 = gợi ý, Alt+2 = đáp án, Alt+3 = nghe từ, Esc = quay lại.
+          <!-- WORDLAB_SINGLE_GAME_KEYS_V1 -->`+s.slice(b+'          hoặc Fn.'.length);
+  for(const name of ['guardian.js','vocabulary.js']){
+    const re=new RegExp('(<script src="'+name.replace('.','\\.')+'(?:\\?[^"\\s]*)?)("></script>)','g');
+    let n=0;s=s.replace(re,(all,prefix,suffix)=>{n++;return prefix+(prefix.includes('?')?'&':'?')+'keys=20261205-1'+suffix;});if(n!==1)throw Error('Không tìm được đúng một thẻ script '+name);
+  }
+  return s;
+}
+
+const names=['vocabulary.js','guardian.js','vocabulary.html'];
+const statusEl=document.getElementById('status'), fetchBtn=document.getElementById('fetch'), input=document.getElementById('source'),downloads=document.getElementById('downloads');
+function status(msg,error=false){statusEl.textContent=msg;statusEl.dataset.error=String(error)}
+function reset(){downloads.replaceChildren();}
+function prepare(sources){reset();for(const name of names)if(typeof sources[name]!=='string')throw Error('Thiếu '+name);const out={'vocabulary.js':patchShortcuts(patchWordLab(sources['vocabulary.js'])),'guardian.js':patchGuardian(sources['guardian.js']),'vocabulary.html':patchHtml(sources['vocabulary.html'])};for(const name of names){const b=document.createElement('button');b.className='primary';b.textContent='Tải '+name;b.style.margin='4px';b.onclick=()=>{const url=URL.createObjectURL(new Blob([out[name]],{type:name.endsWith('.js')?'text/javascript;charset=utf-8':'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)};downloads.append(b)}status('Đã tạo đủ 3 file. Tải từng file ở dưới, rồi upload cùng một lần.');}
+fetchBtn.onclick=async()=>{reset();fetchBtn.disabled=true;input.disabled=true;status('Đang lấy 3 file mã nguồn…');const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);try{const pairs=await Promise.all(names.map(async name=>{const r=await fetch('https://raw.githubusercontent.com/letsstudy222/ankis/main/'+name,{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error(name+' HTTP '+r.status);return [name,await r.text()]}));prepare(Object.fromEntries(pairs))}catch(e){status('Không thể tạo tự động: '+e.message+'\nHãy chọn đủ 3 file gốc ở trên.',true)}finally{clearTimeout(timer);fetchBtn.disabled=false;input.disabled=false}};
+input.onchange=async()=>{reset();try{const files=[...input.files];prepare(Object.fromEntries(await Promise.all(files.map(async f=>[f.name,await f.text()]))))}catch(e){status(e.message,true)}};
+</script></body></html>

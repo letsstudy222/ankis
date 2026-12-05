@@ -836,7 +836,7 @@
       ],
       [
         "Chơi vừa sức, lưu bền lâu",
-        "Gõ đúng là có từ mới ngay. Cửa hàng nằm ngoài trận để không gián đoạn. Tạm dừng bằng Alt+4; ẩn tab cũng tự dừng. Không có chuỗi ngày bị mất, thú bị đói hay đồ hết hạn. Mỗi từ gõ đúng có tỷ lệ vé tăng dần 5%, 10%, …, 100% ở lần 20 nếu chưa nhận vé; áp dụng cả từ lặp, không giới hạn ba lần/ngày. Nhận vé từ gõ từ thì bộ đếm về đầu. Gõ nhầm rồi sửa đúng vẫn tính một lượt rơi vé. Từ hết giờ hoặc có gợi ý/học lại không tăng và không xóa bộ đếm; vé nhiệm vụ không đặt lại bộ đếm. Triệu hồi có bảo hiểm tối đa 50 lượt. Có thể nghỉ bất cứ lúc nào.",
+        "Gõ đúng là có từ mới ngay. Cửa hàng nằm ngoài trận để không gián đoạn. Tạm dừng hoặc tiếp tục bằng phím 3; ẩn tab cũng tự dừng. Không có chuỗi ngày bị mất, thú bị đói hay đồ hết hạn. Mỗi từ gõ đúng có tỷ lệ vé tăng dần 5%, 10%, …, 100% ở lần 20 nếu chưa nhận vé; áp dụng cả từ lặp, không giới hạn ba lần/ngày. Nhận vé từ gõ từ thì bộ đếm về đầu. Gõ nhầm rồi sửa đúng vẫn tính một lượt rơi vé. Từ hết giờ hoặc có gợi ý/học lại không tăng và không xóa bộ đếm; vé nhiệm vụ không đặt lại bộ đếm. Triệu hồi có bảo hiểm tối đa 50 lượt. Có thể nghỉ bất cứ lúc nào.",
       ],
       [
         "Tiến độ của bạn",
@@ -940,7 +940,7 @@
     $("g-ship-hint").hidden = false;
     $("g-ship-hint").disabled = !gear.hintCharge;
     $("g-ship-hint").textContent = gear.hintCharge
-      ? "Mở 1 chữ · 1/1 lượt · Tab"
+      ? "Mở 1 chữ · 1/1 lượt · 1"
       : "Nạp gợi ý tàu · " +
         gear.hintProgress +
         "/" +

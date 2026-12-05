@@ -488,8 +488,8 @@
       <section id="session" hidden>
         <nav>
           <button id="quit">← Kết thúc</button><span id="progress"></span
-          ><button id="pause" aria-keyshortcuts="Alt+4" hidden>
-            Tạm dừng · Alt+4
+          ><button id="pause" aria-keyshortcuts="3" hidden>
+            Tạm dừng · 3
           </button>
         </nav>
         <div id="wl-review-panel" hidden><div class="wl-review-summary"><span><strong id="wl-review-count">0</strong> lượt hoàn thành</span><span><strong id="wl-review-correct">0</strong> tự nhớ đúng</span><span><strong id="wl-review-helped">0</strong> cần hỗ trợ</span></div><progress id="wl-review-progress" class="wl-study-meter" aria-label="Tiến độ lượt ôn hôm nay" value="0" max="1" hidden></progress></div>
@@ -574,8 +574,8 @@
               >XƯỞNG TRÍ NHỚ / KHÔNG TÍNH TỰ NHỚ ĐÚNG</span
             ><strong id="coach-word"></strong>
             <p id="coach-context"></p>
-            <button id="coach-listen" type="button" aria-keyshortcuts="Alt+3">
-              Nghe từ · Alt+3</button
+            <button id="coach-listen" type="button" aria-keyshortcuts="4">
+              Nghe từ · 4</button
             ><small
               >Đọc cả câu rồi gõ lại từ phía trên. Đồng hồ đang dừng; từ này sẽ
               được ôn lại.</small
@@ -595,14 +595,14 @@
             /><button id="check" type="submit">Kiểm tra ↵</button>
           </form>
           <p id="feedback" aria-live="polite"></p>
-          <button id="g-ship-hint" type="button" hidden>Gợi ý tàu · Tab</button>
+          <button id="g-ship-hint" type="button" aria-keyshortcuts="1" hidden>Gợi ý tàu · 1</button>
           <button
             id="game-study"
             type="button"
             hidden
-            aria-keyshortcuts="Shift+Tab"
+            aria-keyshortcuts="2"
           >
-            Chưa nhớ? Học lại từ · Shift+Tab
+            Chưa nhớ? Học lại từ · 2
           </button>
           <div class="actions">
             <button id="hint" aria-keyshortcuts="Alt+1">
@@ -631,13 +631,9 @@
 
       <footer>
         <p>
-          Tab / Shift+Tab = chuyển nút, Enter / Space = bấm nút. Phím tắt: Enter
-          = tiếp tục / kiểm tra · 1–4 = chọn nghĩa · Alt+1 = gợi ý · Alt+2 = đáp
-          án · Alt+3 = nghe từ · Alt+4 = tạm dừng game · Esc = về khu học. Phím
-          Alt+1/Alt+2 dùng được ngay trong ô nhập. Trong Vệ binh, ở ô nhập: Tab
-          dùng lượt mở chữ của tàu khi đã nạp; Shift+Tab học lại từ. Các vị trí
-          khác vẫn dùng Tab / Shift+Tab để chuyển nút. Không cần phím F1–F12
-          hoặc Fn.
+          Vệ binh: 1 = mở một chữ (khi đã nạp), 2 = học lại từ, 3 = tạm dừng / tiếp tục, 4 = nghe từ trong phần học lại. Esc = kết thúc. Không cần giữ Alt, Shift hoặc Fn.
+          Ngoài game: Tab / Shift+Tab = chuyển nút, Enter / Space = bấm nút; Enter = tiếp tục / kiểm tra, 1–4 = chọn nghĩa, Alt+1 = gợi ý, Alt+2 = đáp án, Alt+3 = nghe từ, Esc = quay lại.
+          <!-- WORDLAB_SINGLE_GAME_KEYS_V1 -->
         </p>
         Học chậm mà chắc. Mỗi lần tự nhớ là một lần tiến bộ.
       </footer>
@@ -649,7 +645,7 @@
     <script src="guardian-equipment.js?v=20261027-typo-tickets-7"></script>
     <script src="guardian-art.js?v=2.0.0"></script>
     <script src="guardian-gear-art.js?v=20261027-typo-tickets-7"></script>
-    <script src="guardian.js?v=3.1.0"></script>
+    <script src="guardian.js?v=3.1.0&keys=20261205-1"></script>
     <script src="pet-roaming.js?v=20261027-typo-tickets-7"></script>
     <script src="flight-clock.js?v=20261027-typo-tickets-7"></script>
     <script src="vocabulary-practice.js?v=20261028-adaptive-10"></script>
@@ -659,7 +655,7 @@
     <script src="ankis-native.js?v=3.1.0"></script>
     <script src="wordlab-deck-guide.js?v=3.30.0"></script>
     <script src="meteor-round.js?v=3.31.0"></script>
-    <script src="vocabulary.js?v=3.31.0"></script>
+    <script src="vocabulary.js?v=3.31.0&keys=20261205-1"></script>
     <script src="vocabulary-mobile.js?v=3.1.0"></script>
   </body>
 </html>

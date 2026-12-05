@@ -433,6 +433,7 @@
   }
 
   function home() {
+    stopFlightPronunciation();
     cancelAnimationFrame(frame);
     Guardian.clear();
     session = null;
@@ -545,6 +546,7 @@
     $("route-start").textContent=recommendation.button;$("route-start").onclick=()=>$(recommendation.id).click();
   }
   function start(mode, selectedIds) {
+    stopFlightPronunciation();
     Guardian.clear();
     plan();
     const familiar = words.map((_, i) => i).filter((i) => introduced(words[i]));
@@ -693,7 +695,7 @@
     $("next").hidden = true;
     $("hint").disabled = false;
     $("reveal").disabled = false;
-    $("pause").textContent = "Tạm dừng · Alt+4";
+    $("pause").textContent = "Tạm dừng · 3";
     $("pause-overlay").hidden = true;
     $("meaning").textContent = w.meaning;
     $("enemy-meaning").textContent = w.meaning;
@@ -758,6 +760,65 @@
     logActivity(session.mode==="game"?"meteor":"review",false);
     save();
   }
+  // Word Lab: review pronunciation between meteor targets; not part of the combat timer.
+  let flightPronunciationJob = null;
+  function stopFlightPronunciation() {
+    const job = flightPronunciationJob;
+    if (!job) return;
+    flightPronunciationJob = null;
+    clearTimeout(job.timer);
+    clearTimeout(job.watchdog);
+    if (job.utterance) {
+      job.utterance.onend = job.utterance.onerror = null;
+      try { window.speechSynthesis.cancel(); } catch {}
+      job.utterance = null;
+    }
+  }
+  function pronounceFlightWordAndAdvance(finished, word) {
+    stopFlightPronunciation();
+    const job = { started: Date.now(), settled: false };
+    flightPronunciationJob = job;
+    const feedback = $("feedback"), base = feedback.textContent.replace(/ · (?:Không phát được giọng đọc\.|Nhẩm lại từ vừa đọc\.)$/u, "");
+    const advance = () => {
+      if (flightPronunciationJob !== job) return;
+      stopFlightPronunciation();
+      if (session === finished && session.resolved) {
+        session.cursor++;
+        nextQuestion();
+      }
+    };
+    job.advance = advance;
+    const settle = (ok) => {
+      if (flightPronunciationJob !== job || job.settled) return;
+      job.settled = true;
+      clearTimeout(job.watchdog);
+      if (job.utterance) {
+        job.utterance.onend = job.utterance.onerror = null;
+        if (!ok) { try { window.speechSynthesis.cancel(); } catch {} }
+        job.utterance = null;
+      }
+      if (!ok) feedback.textContent = base + " · Không phát được giọng đọc.";
+      else feedback.textContent = base + " · Nhẩm lại từ vừa đọc.";
+      job.timer = setTimeout(advance, Math.max(650, 1400 - (Date.now() - job.started)));
+    };
+    if (document.hidden) { advance(); return; }
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") {
+      settle(false);
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-GB";
+      utterance.rate = 0.85;
+      utterance.onend = () => settle(true);
+      utterance.onerror = () => settle(false);
+      job.utterance = utterance;
+      // Guard against browser/voice implementations that never deliver end/error.
+      job.watchdog = setTimeout(() => settle(false), Math.min(10000, Math.max(5000, 2500 + word.length * 160)));
+      window.speechSynthesis.speak(utterance);
+    } catch { settle(false); }
+  }
   function resolve() {
     if (session.resolved) return;
     // In the arcade the final answer matters; corrected keystrokes are normal.
@@ -809,7 +870,8 @@
       tone(720);
       const finished=session;
       setTimeout(()=>{if(session===finished&&session.resolved) $("enemy").classList.add("meteor-destroyed");},140);
-      setTimeout(()=>{if(session===finished&&session.resolved){session.cursor++;nextQuestion();}},480);
+      $("answer").value = current().word;
+      pronounceFlightWordAndAdvance(finished, current().word);
       return;
     }
     tone(720);
@@ -966,18 +1028,38 @@
     frame = requestAnimationFrame(tick);
   }
   function pause() {
-    if (!session || session.resolved) return;
+    if (!session) return;
+    // A pronunciation break is a real pauseable state, not combat time.
+    if (session.resolved) {
+      if (session.mode !== "game" || (!flightPronunciationJob && !session.paused)) return;
+      if (session.paused) {
+        session.paused = false;
+        $("pause-overlay").hidden = true;
+        $("pause").textContent = "Tạm dừng · 3";
+        $("answer").disabled = false;
+        $("answer").focus({preventScroll:true});
+        pronounceFlightWordAndAdvance(session, current().word);
+      } else {
+        stopFlightPronunciation();
+        session.paused = true;
+        $("pause-overlay").hidden = false;
+        $("pause").textContent = "Tiếp tục · 3";
+        $("answer").disabled = true;
+      }
+      return;
+    }
     session.paused = !session.paused;
     session.last = 0;
     $("pause-overlay").hidden = !session.paused;
     $("pause").textContent = session.paused
-      ? "Tiếp tục · Alt+4"
-      : "Tạm dừng · Alt+4";
+      ? "Tiếp tục · 3"
+      : "Tạm dừng · 3";
     $("answer").disabled = session.paused;
     updateFlight();
     if (!session.paused) $("answer").focus();
   }
   function finish(lost) {
+    stopFlightPronunciation();
     if (!session) return;
     cancelAnimationFrame(frame);
     const s = session;
@@ -1144,6 +1226,10 @@
   $("back").onclick = home;
   $("review-weak").onclick = () => start("infinite", reviewIds);
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden && flightPronunciationJob) {
+      flightPronunciationJob.advance(); // Existing nextQuestion() pauses the next target while hidden.
+      return;
+    }
     if (
       document.hidden &&
       session?.mode === "game" &&
@@ -1273,41 +1359,21 @@
       else if (e.key === "Enter" && !$("learning-next").hidden)
         action = () => activate("learning-next");
     } else if (session) {
-      if (
-        e.key === "Tab" &&
-        e.shiftKey &&
-        !e.altKey &&
-        e.target === $("answer") &&
-        session.mode === "game" &&
-        !session.paused &&
-        !session.resolved &&
-        !session.coaching
-      )
-        action = () => studyWord();
-      else if (
-        e.key === "Tab" &&
-        !e.shiftKey &&
-        !e.altKey &&
-        e.target === $("answer") &&
-        session.mode === "game" &&
-        !session.paused &&
-        !session.resolved &&
-        !session.coaching &&
-        GuardianEquipment.ensure(store.guardian).hintCharge
-      )
-        action = useShipHint;
+      // WORDLAB_SINGLE_GAME_KEYS_V1: one unmodified key per game action.
+      if (session.mode === "game" && !e.altKey && !e.shiftKey && /^[1-4]$/.test(e.key)) {
+        action = () => {
+          if (e.key === "3") return activate("pause");
+          if (session.paused || session.resolved) return;
+          if (e.key === "1" && !session.coaching) return useShipHint();
+          if (e.key === "2" && !session.coaching) return studyWord();
+          if (e.key === "4" && session.coaching) return activate("coach-listen");
+        };
+      }
       else if (e.key === "Escape") action = () => activate("quit");
-      else if (shortcut === "Alt+4" && session.mode === "game")
-        action = () => activate("pause");
-      else if (shortcut === "Alt+1")
-        action = session.mode === "game" ? useShipHint : () => activate("hint");
-      else if (shortcut === "Alt+2")
-        action =
-          session.mode === "game"
-            ? () => studyWord()
-            : () => activate("reveal");
-      else if (shortcut === "Alt+3" && session.coaching)
-        action = () => activate("coach-listen");
+      else if (shortcut === "Alt+1" && session.mode !== "game")
+        action = () => activate("hint");
+      else if (shortcut === "Alt+2" && session.mode !== "game")
+        action = () => activate("reveal");
       else if (e.key === "Enter" && session.resolved && session.mode !== "game")
         action = () => activate("next");
       else if (e.key === "Enter" && !session.paused)

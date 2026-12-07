@@ -95,5 +95,66 @@
     counts[id] = (counts[id] || 0) + 1;
     return true;
   }
-  globalThis.VocabularyPractice = { queue, duration, retry, observe, validMemory };
+  // v3.33: scheduling and practice priority are separate signals. The record keys and
+  // existing intervals are unchanged; recall is an optional, backward-compatible field.
+  const intervals = [1, 1, 3, 7, 14, 30, 60];
+  const isIntroduced = r => !!r && (r.learned === true || (r.learned === undefined && r.stage > 0));
+  function validRecall(r) {
+    return r === undefined || (!!r && ["correct", "helped"].includes(r.last) && Number.isFinite(r.difficulty) && r.difficulty >= 0 && r.difficulty <= 1);
+  }
+  function schedule(old, {success, mode, now, today}) {
+    const next = {...old, learned:true, attempts:Math.min(Number.MAX_SAFE_INTEGER, (old.attempts || 0) + 1)};
+    const early = old.due > now;
+    // Fast typing, timing out or viewing a hint in the arcade is not proof of
+    // forgetting. Only an unassisted, typo-free recall of a due word may advance it.
+    if (mode === "game" && (!success || early)) return next;
+    if (mode !== "game") {
+      const previous = validRecall(old.recall) ? old.recall?.difficulty : undefined;
+      next.recall = {last:success ? "correct" : "helped", difficulty: success ? (previous || 0) * .6 : Math.max(.8, previous || 0)};
+    }
+    if (success && early) return next;
+    if (!success) {
+      next.stage = 0;
+      // Repeated practice must not keep moving an already scheduled short review away.
+      next.due = early ? Math.min(old.due, now + 600000) : now + 600000;
+      return next;
+    }
+    next.stage = old.lastSuccessDay === today ? Math.max(1,old.stage) : Math.min(6,old.stage+1);
+    next.lastSuccessDay = today;
+    next.due = now + intervals[next.stage] * 86400000;
+    return next;
+  }
+  function weakness(record, libraryEntry) {
+    const r=record || {}, l=libraryEntry || {};
+    // Library self-rating/quiz and game speed are auxiliary signals, not SRS promotions.
+    const lib = l.lastResult === "helped" ? .45 : [1,2].includes(l.rating) ? .3 : 0;
+    return Math.max(r.recall?.difficulty || 0, (r.arcade?.difficulty || 0)*.65, r.stage===0 ? .5 : 0, lib);
+  }
+  function dueBatch(words, records, old, now, today, limit=20) {
+    const due = words.map((w,i)=>({i,r:records[w.word]})).filter(x=>isIntroduced(x.r)&&x.r.due<=now).sort((a,b)=>a.r.due-b.r.due||weakness(b.r)-weakness(a.r)||a.i-b.i).map(x=>x.i);
+    const allowed = new Set(due), done = new Set(old?.done || []);
+    const unfinished = old?.date === today ? (old.ids || []).filter(i=>allowed.has(i)&&!done.has(i)) : [];
+    return [...new Set([...unfinished,...due])].slice(0,limit);
+  }
+  function infiniteQueue(ids, words, records, library={}, now=Date.now(), last=null, random=Math.random) {
+    const base=shuffle([...new Set(ids)],random);
+    const rec=id=>records[words[id].word] || {};
+    const strength=id=>weakness(rec(id),library[words[id].word]);
+    const rank=id=>rec(id).due<=now ? 0 : strength(id)>=.45 ? 1 : 2;
+    base.sort((a,b)=>rank(a)-rank(b)||strength(b)-strength(a));
+    if(base.length>1&&base[0]===last) [base[0],base[1]]=[base[1],base[0]];
+    // Every eligible word appears once. Give weak words at most one extra turn
+    // per round, after at least three distinct other words, with a global cap.
+    const result=base.slice();
+    if(base.length>=4){
+      let extras=0;
+      for(const id of base.filter(id=>strength(id)>=.6)){
+        if(extras>=Math.ceil(base.length/2))break;
+        const lastAt=result.lastIndexOf(id);
+        if(new Set(result.slice(lastAt+1)).size>=3){result.push(id);extras++;}
+      }
+    }
+    return result;
+  }
+  globalThis.VocabularyPractice = { queue, duration, retry, observe, validMemory, validRecall, schedule, weakness, dueBatch, infiniteQueue };
 })();

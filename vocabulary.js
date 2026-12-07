@@ -13,7 +13,7 @@
     DAY = 86400000;
   const fmt = (n) => Number(n || 0).toLocaleString("vi-VN");
   const date = () => new Date().toLocaleDateString("sv-SE");
-  const activityKinds = {newWord:"Từ mới",review:"Lượt ôn từ",meteor:"Lượt Vệ binh",flash:"Lượt đánh giá thẻ",quiz:"Lượt kiểm tra gõ",sentence:"Lượt kiểm tra câu",match:"Ván ghép cặp",scramble:"Ván giải mã"};
+  const activityKinds = {newWord:"Từ mới",review:"Lượt ôn từ",meteor:"Lượt Vệ binh",flash:"Lượt đánh giá thẻ",quiz:"Lượt kiểm tra gõ",sentence:"Lượt kiểm tra câu",match:"Ván ghép cặp",scramble:"Ván giải mã",listen:"Ván nghe – điền từ"};
   const goalOptions=[15,25,35,50];
   const empty = () => ({ version: 1, records: {}, daily: null });
   let database, store, recoveryRaw = null, storageBlocked = false, storageError = "", savedRaw, storageConflict=false;
@@ -51,7 +51,6 @@
   }
   let session = null,
     frame = 0,
-    sound = false,
     audio,
     reviewIds = [];
   function valid(x, words) {
@@ -76,6 +75,7 @@
           Number.isInteger(r.attempts) &&
           r.attempts >= 0 &&
           VocabularyPractice.validMemory(r.arcade) &&
+          VocabularyPractice.validRecall(r.recall) &&
           (r.learned === undefined || typeof r.learned === "boolean") &&
           (r.learningStep === undefined ||
             (Number.isInteger(r.learningStep) &&
@@ -122,9 +122,9 @@
       } catch { /* the next save reports the storage error */ }
     }
   });
-  function logActivity(kind, persist=true) {
+  function logActivity(kind, persist=true, scope=store) {
     if (!Object.hasOwn(activityKinds,kind)) return;
-    const today=date(), days=store.activity ||= {};
+    const today=date(), days=scope.activity ||= {};
     const row=days[today] ||= {};
     row[kind]=Math.min(Number.MAX_SAFE_INTEGER,(row[kind]||0)+1);
     const cutoff=new Date();cutoff.setDate(cutoff.getDate()-89);
@@ -134,6 +134,11 @@
     if(persist){save();renderActivity();}
   }
   globalThis.WordLabActivity = logActivity;
+  globalThis.WordLabSentenceActivity = unit=>{
+    const d=units.find(u=>u.unit===unit);
+    const scope=d ? ((database.cambridge ||= {})[d.id] ||= empty()) : store;
+    logActivity("sentence",true,scope);
+  };
   function renderActivity() {
     const days=store.activity||{}, today=date();
     const total=row=>Object.values(row||{}).reduce((a,b)=>a+b,0);
@@ -172,13 +177,8 @@
     );
   };
   function plan() {
-    const ids = words
-      .map((w, i) => ({ i, r: store.records[w.word] }))
-      .filter((x) => introduced(words[x.i]) && x.r.due <= Date.now())
-      .sort((a, b) => a.r.due - b.r.due)
-      .slice(0, 20)
-      .map((x) => x.i);
     const today=date(), old=store.daily;
+    const ids=VocabularyPractice.dueBatch(words,store.records,old,Date.now(),today);
     if(old?.date===today && !old.done.length && old.ids.length===ids.length && old.ids.every((id,i)=>id===ids[i])) return;
     store.daily = { date: today, ids, done: [] };
     save();
@@ -203,6 +203,8 @@
     showLearning();
   }
   function showLearning() {
+    WordLabAudio.stop("lesson");
+    $("pronounce").disabled=false;
     if (lesson.cursor >= lesson.queue.length) {
       lesson = null;
       delete store.lessonIds;save();
@@ -264,6 +266,13 @@
             button.disabled = true;
             return;
           }
+          if(lesson.recognitionCommitted)return;
+          const old=store.records[w.word] || {stage:0,attempts:0,due:0};
+          store.records[w.word]={...old,learningStep:2,learned:false};
+          lesson.recognitionCommitted=true;save();
+          const completed=lesson.ids.reduce((n,i)=>n+(introduced(words[i])?3:(store.records[words[i].word]?.learningStep||0)),0);
+          $("wl-learning-progress").value=completed;
+          $("learning-progress").textContent=`Nhóm ${lesson.ids.length} từ · ${completed}/${lesson.ids.length*3} bước đã xong`;
           button.classList.add("wl-choice-correct");
           $("learning-feedback").textContent =
             "Đúng rồi! " + w.word + " = " + w.meaning;
@@ -271,6 +280,7 @@
           $("learning-source").textContent = w.studyNote || "";
           for (const b of $("learning-choices").children) b.disabled = true;
           $("learning-next").hidden = false;
+          WordLabAudio.speak(w.word,{auto:true,owner:"lesson"});
           $("learning-next").focus({ preventScroll: true });
         };
         $("learning-choices").append(button);
@@ -282,6 +292,9 @@
       $("learning-choices").firstElementChild?.focus({ preventScroll: true });
   }
   function advanceLearning() {
+    if(!lesson)return;
+    if(lesson.recognitionCommitted){lesson.recognitionCommitted=false;lesson.cursor++;showLearning();return;}
+    if(lesson.copyCommitted){clearTimeout(lesson.copyTimer);lesson.copyCommitted=false;lesson.cursor++;showLearning();return;}
     const { id, step } = lesson.queue[lesson.cursor],
       w = words[id],
       old = store.records[w.word] || { stage: 0, attempts: 0, due: 0 };
@@ -295,6 +308,21 @@
     };
     if(step===2)logActivity("newWord",false);
     save();
+    if(step===2){
+      const finished=lesson, started=Date.now();
+      lesson.copyCommitted=true;
+      $("copy-form").hidden=true;$("learning-feedback").textContent="Đã hoàn thành. Nghe và nhẩm lại; Enter để chuyển ngay.";
+      $("learning-next").hidden=false;$("learning-next").focus({preventScroll:true});
+      $("pronounce").disabled=true;
+      const completed=lesson.ids.reduce((n,i)=>n+(introduced(words[i])?3:(store.records[words[i].word]?.learningStep||0)),0);
+      $("wl-learning-progress").value=completed;$("learning-progress").textContent=`Nhóm ${lesson.ids.length} từ · ${completed}/${lesson.ids.length*3} bước đã xong`;
+      const go=()=>{if(lesson===finished&&lesson.copyCommitted)advanceLearning();};
+      WordLabAudio.speak(w.word,{auto:true,owner:"lesson",done:status=>{
+        if(lesson!==finished||!lesson.copyCommitted)return;
+        lesson.copyTimer=setTimeout(go,status==="disabled"?0:Math.max(status==="ok"?120:0,1000-(Date.now()-started)));
+      }});
+      return;
+    }
     lesson.cursor++;
     showLearning();
   }
@@ -306,26 +334,18 @@
   };
   $("copy-form").onsubmit = (e) => {
     e.preventDefault();
+    if(!lesson||lesson.copyCommitted)return;
     const w = words[lesson.queue[lesson.cursor].id];
-    if (normalized($("copy-answer").value) === w.word.toLowerCase())
-      advanceLearning();
+    if (normalized($("copy-answer").value) === w.word.toLowerCase()) {
+      if(!lesson.copyCommitted)advanceLearning();
+    }
     else
       $("learning-feedback").textContent =
         "Cứ nhìn mẫu và sửa lại từng chữ. Bước này không tính đúng sai.";
   };
   $("pronounce").onclick = () => {
-    if (!("speechSynthesis" in window)) {
-      $("learning-feedback").textContent =
-        "Trình duyệt này chưa hỗ trợ đọc từ.";
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(
-      words[lesson.queue[lesson.cursor].id].word,
-    );
-    u.lang = "en-GB";
-    u.rate = 0.8;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+    if(!lesson)return;
+    WordLabAudio.speak(words[lesson.queue[lesson.cursor].id].word,{owner:"lesson",done:status=>{if(status!=="ok")$("learning-feedback").textContent="Không phát được giọng đọc.";}});
   };
   function progressStats() {
     const now = Date.now(), counts = Array(7).fill(0);
@@ -373,10 +393,10 @@
     const weekStart=new Date();weekStart.setDate(weekStart.getDate()-6);const weekKey=weekStart.toLocaleDateString("sv-SE");
     const weekly=words.filter(w=>introduced(w)&&store.records[w.word].introducedOn>=weekKey&&store.records[w.word].introducedOn<=date()).length;
     const r=learningRecommendation({remaining,fresh,newToday});
-    $("wl-focus-title").textContent=r.title;$("wl-focus-copy").textContent=r.copy;$("wl-focus-primary").textContent=r.button;
+    $("wl-focus-title").textContent=r.title;$("wl-focus-copy").textContent=`Bộ đang học: ${collection.title}. ${r.copy}`;$("wl-focus-primary").textContent=r.button;
     $("wl-focus-primary").onclick=()=>{document.querySelector('[data-wl-nav="learn"]').click();$("route-start").click();};
     $("wl-focus-secondary").onclick=()=>document.querySelector('[data-wl-nav="learn"]').click();
-    const goal=store.weekGoal||25;$("wl-week-target").value=String(goal);$("wl-week-goal").textContent=`${weekly}/${goal} từ mới trong 7 ngày · mục tiêu cá nhân`;
+    const goal=store.weekGoal||25;$("wl-week-target").value=String(goal);$("wl-week-goal").textContent=`${weekly}/${goal} từ mới trong 7 ngày · mục tiêu của bộ đang học`;
     $("wl-week-goal-bar").max=goal;$("wl-week-goal-bar").value=Math.min(weekly,goal);$("wl-week-goal-bar").setAttribute("aria-label",`Mục tiêu ${goal} từ mới trong 7 ngày`);
     const tasks=[[due===0,"Ôn đến hạn",due?`${due} từ cần ôn` : "Hiện không có từ đến hạn"],[newToday>=5||fresh===0,"Làm quen từ mới",fresh?`${newToday}/5 từ hôm nay`:"Đã làm quen toàn bộ bộ từ"]];
     $("wl-checklist-badge").textContent=`${tasks.filter(t=>t[0]).length}/2 mục`;
@@ -433,6 +453,9 @@
   }
 
   function home() {
+    miniGames.close();
+    WordLabAudio.stop();
+    stopReviewPronunciation();
     stopFlightPronunciation();
     cancelAnimationFrame(frame);
     Guardian.clear();
@@ -452,7 +475,7 @@
     const section=target||document.documentElement.dataset.wlSection;
     if(id===collection.id){if(target==='learn')document.querySelector('[data-wl-nav="learn"]').click();return;}
     if(storageError && !window.confirm("Tiến độ phiên này có thể chưa được lưu. Bạn có muốn đổi bộ từ không?")){$("wl-deck-select").value=collection.id;return;}
-    const url=new URL(location.href);url.searchParams.delete("view");url.searchParams.delete("exercise");
+    const url=new URL(location.href);for(const key of ["view","exercise","libQuery","libStatus"])url.searchParams.delete(key);
     if(id==="legacy")url.searchParams.delete("deck");else url.searchParams.set("deck",id);
     url.hash=["game","learn","progress"].includes(section)?section:"home";
     location.assign(url.href);
@@ -482,7 +505,10 @@
     $("wl-deck-status").textContent=`${current.unit?`Unit ${current.unit} · `:""}${current.title} · ${current.due} đến hạn ôn · ${current.fresh} từ mới`;
     $("wl330-current-count").textContent=`${current.seen}/${current.total}`;$("wl330-current-progress").max=current.total;$("wl330-current-progress").value=current.seen;
     const total=cam.reduce((n,r)=>n+r.total,0),seen=cam.reduce((n,r)=>n+r.seen,0),due=deckRows.reduce((n,r)=>n+r.due,0);
-    progress.textContent=`Cambridge: ${fmt(seen)}/${fmt(total)} đã làm quen · ${cam.filter(r=>r.fresh===0).length}/${cam.length} Unit · ${fmt(due)} đến hạn trong toàn kho (gồm bộ cá nhân).`;
+    progress.textContent=`Toàn kho: ${fmt(due)} mục từ đến hạn · tiến độ riêng từng Unit. Từ trùng giữa các Unit được tính riêng.`;
+    const personal=deckRows[0],camDue=cam.reduce((n,r)=>n+r.due,0),camStable=cam.reduce((n,r)=>n+r.stable,0),ankis=window.WordLabAnkis?.peek();
+    const metrics=[{title:"Cambridge · 25 Unit",value:`${fmt(seen)}/${fmt(total)}`,detail:`${camDue} đến hạn · ${camStable} ở mốc ≥ 7 ngày · ${cam.filter(r=>r.fresh===0).length}/${cam.length} Unit đã làm quen hết`,max:total,seen},{title:"Bộ từ cá nhân",value:`${personal.seen}/${personal.total}`,detail:`${personal.due} đến hạn · ${personal.stable} ở mốc ≥ 7 ngày`,max:personal.total,seen:personal.seen},{title:"Ankis · lịch riêng",value:ankis?fmt(ankis.cards)+" thẻ":"Chưa có dữ liệu",detail:ankis?`${fmt(ankis.due)} đang học / đến hạn · ${fmt(ankis.today)} lượt hôm nay`:"Mở Ankis để xem bộ thẻ"}];
+    $("wl335-scopes").replaceChildren(...metrics.map(m=>{const card=document.createElement("article"),title=document.createElement("h3"),v=document.createElement("strong"),detail=document.createElement("p");title.textContent=m.title;v.textContent=m.value;detail.textContent=m.detail;card.append(title,v,detail);if(m.max){const bar=document.createElement("progress");bar.max=m.max;bar.value=m.seen;bar.setAttribute("aria-label",m.title+" đã làm quen");card.append(bar);}return card;}));
     $("wl330-total-label").textContent=`${deckRows.length} bộ`;
     const rec=WordLabDeckGuide.recommend(deckRows,collection.id),button=$("wl330-recommend-start");
     if(rec){const r=rec.row;$("wl330-recommend-title").textContent=`${r.unit?`Unit ${r.unit} · `:""}${r.title}`;$("wl330-recommend-copy").textContent={due:`${r.due} từ đến hạn. Ưu tiên Unit có lịch ôn cũ nhất.`,partial:`${r.partial} từ trong nhóm đang học dở.`,continue:`Còn ${r.fresh} từ mới; tiếp tục theo tiến độ hiện có.`,new:`Bắt đầu Unit với ${r.total} từ và cụm từ.`,review:"Đã làm quen toàn bộ kho. Có thể chủ động luyện lại."}[rec.reason];button.disabled=false;button.textContent=r.id===collection.id?"Vào học →":"Mở bộ và học →";button.onclick=()=>switchDeck(r.id,"learn");}
@@ -535,10 +561,10 @@
     $("learn").disabled = !fresh;
     $("learn").textContent=(store.lessonIds||[]).some(i=>!introduced(words[i]))||words.some(w=>!introduced(w)&&store.records[w.word]?.learningStep>0)?"Tiếp tục nhóm đang học →":"Học từ mới →";
     $("infinite").disabled = !seen;
+    const weakCount=words.filter(w=>introduced(w)&&VocabularyPractice.weakness(store.records[w.word],store.library?.words?.[w.word])>=.45).length;
+    $("wl-infinite-description").textContent=`${weakCount} từ có tín hiệu cần củng cố trong ${seen} từ đã học. Ưu tiên từ đến hạn và từ yếu; vẫn ôn đủ toàn bộ từ mỗi vòng.`;
     $("game").disabled = !seen;
-    $("wl-match-start").disabled=new Set(words.filter(introduced).map(w=>w.meaning)).size<4;
-    $("wl-scramble-start").disabled=!words.some(w=>introduced(w)&&/^[a-z]{3,}$/i.test(w.word));
-    $("wl-mini-status").textContent=seen===0?"Chưa có từ đã làm quen. Hãy học nhóm 5 từ đầu tiên ở Học tập để mở trò chơi.":$("wl-match-start").disabled?"Ghép cặp cần ít nhất 4 từ có nghĩa khác nhau. Vệ binh có thể chơi ngay.":"Chọn thử thách phù hợp với mục tiêu luyện tập.";
+    miniGames.refresh();
     if ($("game-training")) $("game-training").disabled = !seen;
     if ($("game-rush")) $("game-rush").disabled = !seen;
     const recommendation=learningRecommendation({remaining,fresh,newToday});
@@ -546,17 +572,21 @@
     $("route-start").textContent=recommendation.button;$("route-start").onclick=()=>$(recommendation.id).click();
   }
   function start(mode, selectedIds) {
+    miniGames.close();
+    WordLabAudio.stop();
+    stopReviewPronunciation();
     stopFlightPronunciation();
     Guardian.clear();
     plan();
     const familiar = words.map((_, i) => i).filter((i) => introduced(words[i]));
+    const practiceQueue = ids => VocabularyPractice.infiniteQueue(ids,words,store.records,store.library?.words||{});
     const queue = selectedIds?.length
-      ? selectedIds.slice()
+      ? (mode === "infinite" ? practiceQueue(selectedIds) : selectedIds.slice())
       : mode === "daily"
         ? store.daily.ids.filter((i) => !store.daily.done.includes(i))
         : mode === "game"
           ? familiar.slice()
-          : shuffle(familiar);
+          : practiceQueue(familiar);
     if (!queue.length) return;
     session = {
       mode,
@@ -574,6 +604,8 @@
       streak: 0,
       weak: new Set(),
       fixedPool: selectedIds?.slice() || null,
+      cleanHits:0, typoEpisodes:0, timeouts:0, combatMs:0, combatCount:0, checkpoint:false, checkpointAt:0,
+      checkpointEnabled: mode==="game" && $("wl-flight-breaks").checked,
     };
     $("home").hidden = true;
     $("result").hidden = true;
@@ -635,6 +667,7 @@
     );
   }
   function renderReview() {
+    $("progress").textContent=`${session.mode === "daily" ? "Ôn hôm nay" : session.mode === "game" ? "Vệ binh" : "Vô hạn"} · ${session.completed} lượt · ${session.correct} đúng`;
     if (session.mode === "game") return;
     $("wl-review-count").textContent = session.completed;
     $("wl-review-correct").textContent = session.correct;
@@ -646,6 +679,10 @@
     }
   }
   function nextQuestion() {
+    $("wl-flight-checkpoint").hidden=true;
+    $("pause-overlay").textContent="ĐÃ TẠM DỪNG";
+    stopReviewPronunciation();
+    WordLabAudio.stop("coach");
     cancelAnimationFrame(frame);
     if (session.mode === "game") {
       const ids = session.fixedPool || words.map((_,i)=>i).filter(i=>introduced(words[i]));
@@ -659,9 +696,8 @@
       const ids =
         session.fixedPool ||
         words.map((_, i) => i).filter((i) => introduced(words[i]));
-      let q = shuffle(ids);
-      if (q[0] === session.queue.at(-1) && q.length > 1)
-        [q[0], q[1]] = [q[1], q[0]];
+      const q = VocabularyPractice.infiniteQueue(ids,words,store.records,store.library?.words||{},Date.now(),session.queue.at(-1));
+      if(!q.length)return finish(false);
       // Discard consumed rounds; preserve last-word avoidance and lifetime counters.
       session.queue = q;
       session.cursor = 0;
@@ -693,6 +729,7 @@
     $("feedback").textContent = "";
     $("context").textContent = "";
     $("next").hidden = true;
+    $("wl-review-listen").hidden=true;
     $("hint").disabled = false;
     $("reveal").disabled = false;
     $("pause").textContent = "Tạm dừng · 3";
@@ -701,8 +738,6 @@
     $("enemy-meaning").textContent = w.meaning;
     $("length").textContent =
       `${w.word.replace(/[^a-z]/gi, "").length} chữ cái${w.word.includes(" ") ? " · khoảng trắng được hiển thị bằng dấu chấm" : ""}${w.word.includes("-") ? " · có dấu gạch nối" : ""}${w.quizHint ? " · " + w.quizHint : ""}`;
-    $("progress").textContent =
-      `${session.mode === "daily" ? "Ôn hôm nay" : session.mode === "game" ? "Vệ binh" : "Vô hạn"} · ${session.completed} lượt · ${session.correct} đúng`;
     renderReview();
     $("enemy").classList.remove("meteor-destroyed");
     $("enemy").style.removeProperty("--label-shift");
@@ -740,85 +775,40 @@
     );
   }
   function record(success) {
-    const w = current(),
-      old = store.records[w.word] || { stage: 0, attempts: 0, due: 0 };
-    const early=success&&old.due>Date.now();
-    const stage = early ? old.stage : success
-      ? old.lastSuccessDay === date()
-        ? Math.max(1, old.stage)
-        : Math.min(6, old.stage + 1)
-      : 0;
-    const intervals = [1, 1, 3, 7, 14, 30, 60];
-    store.records[w.word] = {
-      ...old,
-      learned: true,
-      lastSuccessDay: success&&!early ? date() : old.lastSuccessDay,
-      stage,
-      attempts: old.attempts + 1,
-      due: early ? old.due : Date.now() + (success ? intervals[stage] * DAY : 10 * 60000),
-    };
+    const w=current(), old=store.records[w.word] || {stage:0,attempts:0,due:0};
+    const now=Date.now();
+    store.records[w.word]=VocabularyPractice.schedule(old,{success,mode:session.mode,now,today:date()});
     logActivity(session.mode==="game"?"meteor":"review",false);
     save();
   }
   // Word Lab: review pronunciation between meteor targets; not part of the combat timer.
   let flightPronunciationJob = null;
   function stopFlightPronunciation() {
-    const job = flightPronunciationJob;
-    if (!job) return;
-    flightPronunciationJob = null;
-    clearTimeout(job.timer);
-    clearTimeout(job.watchdog);
-    if (job.utterance) {
-      job.utterance.onend = job.utterance.onerror = null;
-      try { window.speechSynthesis.cancel(); } catch {}
-      job.utterance = null;
-    }
+    const job=flightPronunciationJob;if(!job)return;
+    flightPronunciationJob=null;clearTimeout(job.timer);WordLabAudio.stop("flight");
   }
-  function pronounceFlightWordAndAdvance(finished, word) {
+  function pronounceFlightWordAndAdvance(finished,word) {
     stopFlightPronunciation();
-    const job = { started: Date.now(), settled: false };
-    flightPronunciationJob = job;
-    const feedback = $("feedback"), base = feedback.textContent.replace(/ · (?:Không phát được giọng đọc\.|Nhẩm lại từ vừa đọc\.)$/u, "");
-    const advance = () => {
-      if (flightPronunciationJob !== job) return;
-      stopFlightPronunciation();
-      if (session === finished && session.resolved) {
-        session.cursor++;
-        nextQuestion();
-      }
-    };
-    job.advance = advance;
-    const settle = (ok) => {
-      if (flightPronunciationJob !== job || job.settled) return;
-      job.settled = true;
-      clearTimeout(job.watchdog);
-      if (job.utterance) {
-        job.utterance.onend = job.utterance.onerror = null;
-        if (!ok) { try { window.speechSynthesis.cancel(); } catch {} }
-        job.utterance = null;
-      }
-      if (!ok) feedback.textContent = base + " · Không phát được giọng đọc.";
-      else feedback.textContent = base + " · Nhẩm lại từ vừa đọc.";
-      job.timer = setTimeout(advance, Math.max(650, 1400 - (Date.now() - job.started)));
-    };
-    if (document.hidden) { advance(); return; }
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") {
-      settle(false);
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = "en-GB";
-      utterance.rate = 0.85;
-      utterance.onend = () => settle(true);
-      utterance.onerror = () => settle(false);
-      job.utterance = utterance;
-      // Guard against browser/voice implementations that never deliver end/error.
-      job.watchdog = setTimeout(() => settle(false), Math.min(10000, Math.max(5000, 2500 + word.length * 160)));
-      window.speechSynthesis.speak(utterance);
-    } catch { settle(false); }
+    const job={started:Date.now(),settled:false};flightPronunciationJob=job;
+    const feedback=$("feedback"),base=feedback.textContent.replace(/ · (?:Không phát được giọng đọc\.|Nhẩm lại từ vừa đọc\.)$/u,"");
+    const advance=()=>{if(flightPronunciationJob!==job)return;stopFlightPronunciation();if(session===finished&&session.resolved){
+      if(session.checkpointEnabled && session.completed>0 && session.completed%12===0 && session.checkpointAt!==session.completed){
+        session.checkpointAt=session.completed;session.checkpoint=true;session.paused=true;
+        $("answer").disabled=true;$("pause-overlay").textContent="MỐC NGHỈ";$("pause-overlay").hidden=false;$("pause").textContent="Tiếp tục · 3";
+        $("wl-flight-checkpoint").hidden=false;$("wl-flight-checkpoint-copy").textContent=`${session.completed} mục tiêu · ${session.cleanHits} tự nhớ đúng không lỗi · ${session.weak.size} từ cần củng cố. Tiến độ vòng đã được ghi nhận.`;
+        $("wl-flight-continue").focus({preventScroll:true});return;
+      }session.cursor++;nextQuestion();}};
+    job.advance=advance;
+    if(document.hidden){advance();return;}
+    WordLabAudio.speak(word,{auto:true,owner:"flight",done:status=>{
+      if(flightPronunciationJob!==job||job.settled)return;job.settled=true;
+      feedback.textContent=base+(status==="ok"?" · Nhẩm lại từ vừa đọc.":status==="disabled"?"":" · Không phát được giọng đọc.");
+      job.timer=setTimeout(advance,Math.max(status==="ok"?120:0,1000-(Date.now()-job.started)));
+    }});
   }
+  function stopReviewPronunciation(){WordLabAudio.stop("review");}
+  function pronounceReviewWord(word,manual=false){return WordLabAudio.speak(word,{auto:!manual,owner:"review"});}
+  $("wl-review-listen").onclick=()=>{if(session?.resolved&&session.mode!=="game"){pronounceReviewWord(current().word,true);$("next").focus({preventScroll:true});}};
   function resolve() {
     if (session.resolved) return;
     // In the arcade the final answer matters; corrected keystrokes are normal.
@@ -833,11 +823,14 @@
     let roundClean = false;
     if (session.mode === "game") {
       roundClean = clean && session.errorEpisodes === 0;
+      if(roundClean)session.cleanHits++;
+      session.typoEpisodes+=session.errorEpisodes;
+      if(!session.coaching){session.combatMs+=session.elapsed;session.combatCount++;}
       finishRoundWord(roundClean);
     }
-    if (!session.failureRecorded) record(clean);
+    if (!session.failureRecorded) record(session.mode === "game" ? roundClean : clean);
     else if (session.mode === "game") save();
-    if (!clean) session.weak.add(session.queue[session.cursor]);
+    if (session.mode === "game" ? !roundClean : !clean) session.weak.add(session.queue[session.cursor]);
     if (session.mode === "game") {
       session.streak = clean ? session.streak + 1 : 0;
       renderRound();
@@ -856,7 +849,8 @@
     $("reveal").disabled = true;
     $("feedback").textContent = clean
       ? "Chính xác! Bạn đã tự nhớ được từ này."
-      : "Đã xem lại. Nghỉ một chút; từ này sẽ đến hạn sau 10 phút.";
+      : "Đã xem lại. Từ này được hẹn ôn trong tối đa 10 phút.";
+    if(session.mode!=="game" && clean) $("feedback").textContent += wasDue ? " Đã cập nhật lịch ôn." : " Luyện trước hạn, giữ nguyên lịch ôn.";
     if (session.mode === "game") {
       const item = store.meteorRound.items[session.queue[session.cursor]];
       $("feedback").textContent = roundClean
@@ -865,6 +859,7 @@
     }
     $("context").textContent = current().context;
     $("next").hidden = session.mode === "game";
+    $("wl-review-listen").hidden=session.mode==="game";
     cancelAnimationFrame(frame);
     if (session.mode === "game") {
       tone(720);
@@ -874,7 +869,7 @@
       pronounceFlightWordAndAdvance(finished, current().word);
       return;
     }
-    tone(720);
+    if (!pronounceReviewWord(current().word)) tone(720);
     $("next").focus();
   }
   function finishRoundWord(correct) {
@@ -978,16 +973,8 @@
   }
   $("game-study").onclick = () => studyWord();
   $("coach-listen").onclick = () => {
-    if (!session?.coaching || session.paused) return;
-    if (!("speechSynthesis" in window)) {
-      $("feedback").textContent = "Trình duyệt này chưa hỗ trợ đọc từ.";
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(current().word);
-    utterance.lang = "en-GB";
-    utterance.rate = 0.8;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utterance);
+    if(!session?.coaching||session.paused||session.resolved)return;
+    WordLabAudio.speak(current().word,{owner:"coach",done:status=>{if(status!=="ok")$("feedback").textContent="Không phát được giọng đọc.";}});
   };
   function tick(now) {
     if (
@@ -1012,11 +999,14 @@
 
       if (ratio >= 1) {
         session.shields--;
+        session.timeouts++;
         updateFlight();
         if (!session.shields) {
           Guardian.mistake();
           session.weak.add(session.queue[session.cursor]);
           rememberArcade(true);
+          session.typoEpisodes+=session.errorEpisodes;
+          session.combatMs+=session.elapsed;session.combatCount++;
           finishRoundWord(false);
           record(false);
           return finish(true);
@@ -1029,6 +1019,7 @@
   }
   function pause() {
     if (!session) return;
+    if(session.checkpoint){session.checkpoint=false;session.paused=false;session.cursor++;nextQuestion();return;}
     // A pronunciation break is a real pauseable state, not combat time.
     if (session.resolved) {
       if (session.mode !== "game" || (!flightPronunciationJob && !session.paused)) return;
@@ -1049,6 +1040,7 @@
       return;
     }
     session.paused = !session.paused;
+    if(session.paused)WordLabAudio.stop("coach");
     session.last = 0;
     $("pause-overlay").hidden = !session.paused;
     $("pause").textContent = session.paused
@@ -1059,6 +1051,8 @@
     if (!session.paused) $("answer").focus();
   }
   function finish(lost) {
+    WordLabAudio.stop();
+    stopReviewPronunciation();
     stopFlightPronunciation();
     if (!session) return;
     cancelAnimationFrame(frame);
@@ -1072,11 +1066,15 @@
       : s.mode === "daily"
         ? (s.completed === s.queue.length ? "Hoàn thành lượt ôn." : "Đã lưu phần ôn vừa học.")
         : "Hẹn gặp lại.";
-    $("wl-result-stats").hidden = s.mode === "game";
+    $("wl-flight-checkpoint").hidden=true;
+    $("wl-result-stats").hidden = false;
     $("wl-result-stats").innerHTML = `<div><strong>${s.completed}</strong><span>Lượt luyện</span></div><div><strong>${s.correct}</strong><span>Tự nhớ đúng</span></div><div><strong>${s.completed - s.correct}</strong><span>Cần hỗ trợ</span></div>`;
     $("result-copy").textContent =
-      `${s.completed} lượt luyện · ${s.correct} lượt đúng không gợi ý.\n${lost ? `Từ vừa rơi: ${answer.word} — ${answer.meaning}\n${answer.context}` : `${storageError ? "Tiến độ đang ở bộ nhớ phiên. Hãy xuất bản sao trước khi đóng trang." : "Tiến độ đã lưu."} Từ cần hỗ trợ sẽ đến hạn sau 10 phút; từ ôn đúng hạn được hẹn theo bậc; luyện đúng trước hạn không dời lịch.`}`;
-    if (s.mode === "game") Guardian.finish();
+      `${s.completed} lượt luyện · ${s.correct} lượt đúng không gợi ý.\n${lost ? `Từ vừa rơi: ${answer.word} — ${answer.meaning}\n${answer.context}` : `${storageError ? "Tiến độ đang ở bộ nhớ phiên. Hãy xuất bản sao trước khi đóng trang." : "Tiến độ đã lưu."} ${s.mode==="game"?"Lỗi trong game không hạ bậc ôn; từ yếu được ưu tiên luyện lại. Chỉ từ đến hạn gõ đúng không lỗi mới cập nhật lịch ôn.":"Từ cần hỗ trợ được hẹn ôn trong tối đa 10 phút; từ ôn đúng hạn được hẹn theo bậc; luyện đúng trước hạn không dời lịch."}` }`;
+    if (s.mode === "game") {
+      $("wl-result-stats").innerHTML = [[s.completed,"Mục tiêu hoàn thành"],[s.cleanHits,"Tự nhớ đúng không lỗi"],[s.typoEpisodes,"Lượt gõ sai ký tự"],[s.timeouts,"Lần hết giờ"],[s.weak.size,"Từ cần củng cố"],[s.combatCount?`${(s.combatMs/s.combatCount/1000).toFixed(1)} s`:"—","Thời gian chiến đấu TB"]].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join("");
+      Guardian.finish();
+    }
     reviewIds = [...s.weak];
     $("weak-review").hidden = !reviewIds.length;
     $("weak-words").replaceChildren(
@@ -1093,7 +1091,7 @@
     session = null;
   }
   function tone(freq) {
-    if (!sound) return;
+    if (!WordLabAudio.settings().effects) return;
     try {
       audio = audio || new AudioContext();
       audio.resume();
@@ -1192,25 +1190,14 @@
     resolve();
   };
   $("next").onclick = () => {
+    if(!session||!session.resolved||session.mode==="game")return;
     session.cursor++;
     $("pause").disabled = false;
     nextQuestion();
   };
   $("wl-module-grid").addEventListener("click",e=>{const btn=e.target.closest("[data-module-nav]");if(btn)document.querySelector(`[data-wl-nav="${btn.dataset.moduleNav}"]`)?.click()});
-  const mini=$("wl-mini-game");
-  const miniButton=(text,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b;};
-  function miniHeading(title,copy){mini.hidden=false;mini.replaceChildren();const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=copy;mini.append(h,p,miniButton("Đóng trò chơi",()=>{mini.hidden=true;mini.replaceChildren();}));mini.scrollIntoView({block:"start",behavior:"instant"});}
-  $("wl-match-start").onclick=()=>{
-    const pool=shuffle(words.filter(introduced));const used=new Set();const chosen=pool.filter(w=>{if(used.has(w.meaning))return false;used.add(w.meaning);return true}).slice(0,4);if(chosen.length<4)return;
-    miniHeading("Ghép cặp từ","Chọn một từ tiếng Anh, sau đó chọn nghĩa tương ứng.");
-    const grid=document.createElement("div");grid.className="mini-match";const left=document.createElement("div"),right=document.createElement("div"),status=document.createElement("p");let selected=null,done=0,mistakes=0;status.setAttribute("role","status");
-    chosen.forEach(w=>{const b=miniButton(w.word,()=>{selected={w,b};left.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});b.setAttribute("aria-pressed","false");left.append(b)});
-    shuffle(chosen).forEach(w=>{const b=miniButton(w.meaning,()=>{if(!selected){status.textContent="Chọn từ tiếng Anh trước.";return;}if(selected.w===w){selected.b.disabled=b.disabled=true;selected.b.setAttribute("aria-pressed","false");selected=null;done++;if(done===4)logActivity("match");status.textContent=done===4?`Hoàn thành 4 cặp · ${mistakes} lượt nhầm.`:`Đúng · ${done}/4 cặp`;}else{mistakes++;status.textContent="Chưa khớp, thử lại.";}});right.append(b)});grid.append(left,right);mini.append(grid,status);
-  };
-  $("wl-scramble-start").onclick=()=>{
-    const pool=shuffle(words.filter(w=>introduced(w)&&/^[a-z]{3,}$/i.test(w.word))).slice(0,5);let index=0,correct=0;
-    function round(){if(index===pool.length){logActivity("scramble");miniHeading("Hoàn thành giải mã",`${correct}/${pool.length} từ giải mã đúng không xem đáp án.`);mini.append(miniButton("Chơi lại",()=>$("wl-scramble-start").click()));return;}const w=pool[index];miniHeading(`Giải mã · ${index+1}/${pool.length}`,w.meaning);const letters=document.createElement("div");letters.className="mini-letters";const answer=document.createElement("p"),status=document.createElement("p");status.setAttribute("role","status");let picked=[],revealed=false,arr=shuffle([...w.word.toLowerCase()]);if(arr.join("")===w.word.toLowerCase())arr.reverse();const render=()=>{answer.textContent=picked.map(x=>x.char).join("")||"Chọn chữ cái bên dưới"};arr.forEach(char=>{const b=miniButton(char,()=>{picked.push({char,b});b.disabled=true;render()});letters.append(b)});mini.append(answer,letters,miniButton("Xóa chữ cuối",()=>{const x=picked.pop();if(x)x.b.disabled=false;render()}),miniButton("Kiểm tra",()=>{if(revealed)return;if(picked.map(x=>x.char).join("")===w.word.toLowerCase()){correct++;index++;round()}else status.textContent="Chưa đúng, hãy đổi thứ tự chữ.";}),miniButton("Xem đáp án / bỏ qua",()=>{if(revealed)return;revealed=true;status.textContent=w.word;letters.querySelectorAll("button").forEach(b=>b.disabled=true);status.append(miniButton("Từ tiếp theo",()=>{index++;round()}));}),status);render();}round();
-  };
+  const miniGames=WordLabMiniGames.mount({words:()=>words,introduced,weakness:w=>VocabularyPractice.weakness(store.records[w.word],store.library?.words?.[w.word]),log:logActivity,englishKeys:()=>$("wl-english-keys").checked});
+  globalThis.WordLabCloseMini=()=>miniGames.close();
   $("daily").onclick = () => start("daily");
   $("infinite").onclick = () => start("infinite");
   const launchGame = (speed) => {
@@ -1222,10 +1209,12 @@
   $("game-training")?.addEventListener("click", () => launchGame("slow"));
   $("game-rush")?.addEventListener("click", () => launchGame("fast"));
   $("pause").onclick = pause;
+  $("wl-flight-continue").onclick=pause;
   $("quit").onclick = () => finish(false);
   $("back").onclick = home;
   $("review-weak").onclick = () => start("infinite", reviewIds);
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !flightPronunciationJob) {WordLabAudio.stop();if(lesson?.copyCommitted)advanceLearning();}
     if (document.hidden && flightPronunciationJob) {
       flightPronunciationJob.advance(); // Existing nextQuestion() pauses the next target while hidden.
       return;
@@ -1238,12 +1227,7 @@
     )
       pause();
   });
-  $("sound").onclick = () => {
-    sound = !sound;
-    $("sound").textContent = `Âm thanh: ${sound ? "bật" : "tắt"}`;
-    $("sound").setAttribute("aria-pressed", String(sound));
-    tone(600);
-  };
+  $("sound").onclick = () => {WordLabAudio.toggleEffects();tone(600);};
   function downloadBackup(payload, filename, raw = false) {
     const url = URL.createObjectURL(new Blob([raw ? payload : JSON.stringify(payload, null, 2)], {type:"application/json"}));
     const a = document.createElement("a");
@@ -1326,6 +1310,7 @@
   }
   document.addEventListener("keydown", (e) => {
     if (!$("guardian-dialog").hidden && !$("home").hidden) return;
+    if(e.repeat && (lesson||session||VocabularyLibrary.isOpen()) && (e.key==="Enter"||e.key===" "&&e.target.closest("button")||/^[1-4]$/.test(e.key))) {e.preventDefault();return;}
     if (
       e.defaultPrevented ||
       e.isComposing ||
@@ -1370,10 +1355,11 @@
         };
       }
       else if (e.key === "Escape") action = () => activate("quit");
-      else if (shortcut === "Alt+1" && session.mode !== "game")
+      else if ((shortcut === "Alt+1" || shortcut === "1" && !e.shiftKey) && session.mode !== "game")
         action = () => activate("hint");
-      else if (shortcut === "Alt+2" && session.mode !== "game")
+      else if ((shortcut === "Alt+2" || shortcut === "2" && !e.shiftKey) && session.mode !== "game")
         action = () => activate("reveal");
+      else if ((shortcut === "Alt+3" || shortcut === "3" && !e.shiftKey) && session.mode !== "game" && session.resolved) action=()=>activate("wl-review-listen");
       else if (e.key === "Enter" && session.resolved && session.mode !== "game")
         action = () => activate("next");
       else if (e.key === "Enter" && !session.paused)
@@ -1419,15 +1405,16 @@
   // Capture before existing input handlers so accented or composing text never reaches game/check logic.
   for(const field of wordFields){
     const sanitize=()=>{const value=field.value,clean=englishText(value);if(clean!==value){const caret=englishText(value.slice(0,field.selectionStart??value.length)).length;field.value=clean;field.setSelectionRange(caret,caret);}};
-    field.addEventListener("input",sanitize,true);
+    field.addEventListener("input",e=>{if(e.isComposing&&!field.readOnly){e.stopImmediatePropagation();return;}sanitize();},true);
     field.addEventListener("compositionend",()=>{sanitize();field.dispatchEvent(new Event("input",{bubbles:true}));});
     field.addEventListener("paste",e=>{if(field.id==="answer"&&session?.mode==="game"&&!session.coaching){e.preventDefault();return;}if(field.readOnly&&e.clipboardData){e.preventDefault();englishInsert(field,englishText(e.clipboardData.getData("text")));}});
     field.addEventListener("drop",e=>{if(field.id==="answer"&&session?.mode==="game"&&!session.coaching)e.preventDefault();});
   }
+  WordLabAudio.init();
   mountCollections();
   Guardian.mount({ getStore: () => database, save });
   VocabularyLibrary.mount({
-    words,
+    words, collections, currentId:collection.id, getScope:id=>id==="legacy"?database:database.cambridge?.[id],
     getStore: () => store,
     save,
     onClose: home,
@@ -1440,6 +1427,18 @@
   globalThis.WordLabHome = home;
   globalThis.WordLabRefreshHome = refreshHome;
   globalThis.WordLabStorageOK = () => !storageError;
+  function refreshLocalStatus(){
+    const status=$("wl-local-status"),size=$("wl-local-size");
+    try {
+      const main=localStorage.getItem(KEY),ankis=localStorage.getItem("the-nho-data-v1");
+      let drafts=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith("letsstudy-sentence-draft-v1:"))drafts+=new Blob([localStorage.getItem(key)||""]).size;}
+      const kb=n=>(n/1024).toLocaleString("vi-VN",{maximumFractionDigits:1})+" KiB";
+      status.textContent=(storageError|| (main===null?"Chưa có bản lưu Word Lab.":"Word Lab: không có lỗi lưu được ghi nhận."))+" · Ankis: "+(globalThis.WordLabAnkis?.status?.()||"chưa kiểm tra")+(ankis===null?" (chưa có bản lưu)":"");
+      size.textContent=`Word Lab ${kb(new Blob([main||""]).size)} · Ankis ${kb(new Blob([ankis||""]).size)} · Bản nháp ${kb(drafts)}`;
+    } catch {status.textContent="Không đọc được bộ nhớ trình duyệt. Hãy giữ trang đang học và xuất bản sao nếu có thể.";size.textContent="";}
+  }
+  $("wl-local-refresh").onclick=refreshLocalStatus;
+  globalThis.WordLabLocalStatus=refreshLocalStatus;
   if (params.get("view") === "sentences") {
     VocabularySentences.open(params.get("exercise"));
   } else {

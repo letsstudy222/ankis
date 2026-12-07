@@ -113,6 +113,17 @@
       .replace(/đ/g, "d")
       .replace(/Đ/g, "D")
       .toLowerCase();
+  // Authored vocabulary objects are immutable for the lifetime of the page.
+  // Cache only their normalized text; never cache learner progress or status.
+  const searchCache = new WeakMap();
+  function searchText(w) {
+    let text = searchCache.get(w);
+    if (text === undefined) {
+      text = fold([w.word,w.meaning,w.context,w.ipa,w.studyNote,w.usageNote,...(w.partsOfSpeech||[])].filter(Boolean).join(" "));
+      searchCache.set(w, text);
+    }
+    return text;
+  }
   function filter(
     words,
     s,
@@ -121,20 +132,27 @@
     status = "all",
     now = Date.now(),
   ) {
-    const q = fold(query.trim());
+    const tokens = fold(query.trim()).split(/\s+/).filter(Boolean);
     return words.filter(
       (w) =>
-        (!q || fold(w.word + " " + w.meaning + " " + w.context).includes(q)) &&
+        (!tokens.length || tokens.every(q=>searchText(w).includes(q))) &&
         (status === "all" ||
-          (status === "weak" && weak(s, w.word)) ||
+          (status === "weak" && (weak(s, w.word) || (introduced(records[w.word]) && (globalThis.VocabularyPractice?.weakness(records[w.word],s.words[w.word])||0)>=.45))) ||
           (status === "foundation" && introduced(records[w.word]) && records[w.word].stage===0) ||
-          (status === "new" && !introduced(records[w.word])) ||
+          (status === "new" && !introduced(records[w.word])) || (status === "learned" && introduced(records[w.word])) ||
           (status === "due" &&
             introduced(records[w.word]) &&
             records[w.word].due <= now)),
     );
   }
-  globalThis.VocabularyLibraryModel = {
+  function unitHref(base,id,query,status){
+    const url=new URL(base);
+    if(id==="legacy")url.searchParams.delete("deck");else url.searchParams.set("deck",id);
+    url.searchParams.set("view","library");url.searchParams.set("libQuery",String(query).slice(0,250));
+    url.searchParams.set("libStatus",status);url.searchParams.delete("exercise");url.hash="library";
+    return url.href;
+  }
+  globalThis.VocabularyLibraryModel = {unitHref,
     create,
     valid,
     decks,

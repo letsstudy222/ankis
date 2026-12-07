@@ -44,7 +44,7 @@
     Object.assign(item, specs[item.id] || {});
     item.description =
       item.slot === "ship"
-        ? `Tích 1 lượt mở chữ sau ${item.hintEvery} từ tự nhớ đúng. Giữ tối đa 1 lượt; dùng bằng Tab trong ô nhập.`
+        ? `Tích 1 lượt mở chữ sau ${item.hintEvery} từ tự nhớ đúng. Giữ tối đa 1 lượt; dùng bằng phím 1 trong ô nhập.`
         : item.slot === "target"
           ? `Cộng ${Math.round((item.ticketBonus || 0) * 100)} điểm % vào tỷ lệ vé, tối đa 100%. Bảo hiểm 20 từ giữ nguyên.`
           : item.slot === "sky"
@@ -93,7 +93,7 @@
       if (!gear.hintCharge && ++gear.hintProgress >= (power.hintEvery || 18)) {
         gear.hintCharge = 1;
         gear.hintProgress = 0;
-        result.notices.push("Tàu đã nạp 1 lượt mở chữ · Tab");
+        result.notices.push("Tàu đã nạp 1 lượt mở chữ · 1");
       }
       if (first && power.coinBonus) {
         s.coins += power.coinBonus;

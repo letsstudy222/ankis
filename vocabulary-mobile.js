@@ -29,7 +29,7 @@
   const labels = {
     home:['Tổng quan','Bảng điều phối chung: trạng thái hiện tại, việc nên làm tiếp và lộ trình học từ vựng.'],
     learn:['Học tập','Làm quen từ mới, ôn đúng lịch và luyện tự nhớ theo luồng học chính.'],
-    game:['Trò chơi','Ba chế độ luyện trí nhớ và chính tả từ những từ đã làm quen.'],
+    game:['Trò chơi','Bốn chế độ luyện trí nhớ, chính tả và nghe từ những từ đã làm quen.'],
     pet:['Trạm Sao','Linh thú đồng hành, bộ sưu tập và phần thưởng giúp tăng động lực học.'],
     progress:['Tiến độ','Thống kê từ dữ liệu học tập đã lưu để theo dõi độ bền trí nhớ.'],
     settings:['Cài đặt','Quản lý dữ liệu, sao lưu và phục hồi Word Lab.'],
@@ -49,7 +49,7 @@
       $('wl-section-copy').textContent=labels[key][1];
       $('wl-date').hidden=key!=='home';
     }
-    if(key==='settings') $('wl-settings').open=true;
+    if(key==='settings') { $('wl-settings').open=true; WordLabLocalStatus?.(); }
     if(key==='ankis') WordLabAnkis.open();
   }
   function navigate(key, focus=true) {
@@ -62,6 +62,7 @@
       if(key==='sentence') return;
       VocabularySentences.close();
     }
+    if(key!==current) {WordLabAudio.stop();WordLabCloseMini?.();}
     mark(key);
     if(key==='library') VocabularyLibrary.open();
     else if(key==='sentence') VocabularySentences.open();

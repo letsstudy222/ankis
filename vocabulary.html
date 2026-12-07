@@ -3,32 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content" />
-    <title>Word Lab 3.2 · LetsStudy</title>
+    <title>Word Lab 3.38 · LetsStudy</title>
     <meta name="description" content="Học từ vựng, ôn tập, flashcard và luyện câu cùng LetsStudy Word Lab." />
-    <link rel="stylesheet" href="vocabulary.css?v=20261028-collection-9" />
-    <link
-      rel="stylesheet"
-      href="./pet-art-tone.css?v=20261027-typo-tickets-7"
-    />
-    <link rel="stylesheet" href="./pet-roaming.css?v=20261027-typo-tickets-7" />
-    <link rel="stylesheet" href="vocabulary-flight.css?v=20261028-arena-8" />
-    <link
-      rel="stylesheet"
-      href="guardian-gear-art.css?v=20261027-typo-tickets-7"
-    />
-    <link rel="stylesheet" href="vocabulary-library.css?v=20261111-library-1" />
-    <link rel="stylesheet" href="vocabulary-mobile.css?v=20261116-mobile-1" />
-    <link rel="stylesheet" href="vocabulary-sentences.css?v=4" />
-      <link rel="stylesheet" href="wordlab.css?v=3.31.0" />
+    <link rel="stylesheet" href="wordlab-bundle.css?v=3.38.0" />
+
+
+
+
+
+
+
+  
+      <link rel="preload" as="script" href="cambridge-vocabulary-data.js?v=3.38.0" />
   </head>
   <body>
     <div id="wl-storage-warning" role="alert" hidden></div>
     <main>
       <header>
-        <span>✦ WORD LAB <small>3.31</small></span
+        <span>✦ WORD LAB <small>3.38</small></span
         ><button id="sound" aria-pressed="false">Âm thanh: tắt</button><button id="wl-header-settings" type="button" aria-label="Cài đặt và sao lưu" title="Cài đặt và sao lưu">⚙</button>
       </header>
-      <nav class="wl-nav" aria-label="Điều hướng Word Lab"><div class="wl-nav-brand"><span class="wl-logo">✦</span><div><strong>Word Lab</strong><small>LET'S STUDY · 3.31</small></div></div><div class="wl-nav-links"><button type="button" data-wl-target="home" data-wl-nav="home" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Tổng quan</span></button><button type="button" data-wl-target="study-modes" data-wl-nav="learn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3 5 3 2 5v15c3-2 7-2 10 1 3-3 7-3 10-1V5c-3-2-7-2-10 1v15"/></svg><span>Học tập</span></button><button type="button" data-wl-target="library-open" data-wl-nav="library"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="15" height="15" rx="2"/><path d="M3 7v14h14M9 8h7m-7 4h5"/></svg><span>Thư viện</span></button><button type="button" data-wl-target="sentence-open" data-wl-nav="sentence"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14zM4 20h16"/></svg><span>Luyện câu</span></button><button type="button" data-wl-target="game-card" data-wl-nav="game"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12c3 0 5 6 4 9s-4 3-7-1H9c-3 4-6 4-7 1S3 8 6 8zM7 10v5m-2-2h4m8-2h.01m3 3h.01"/></svg><span>Trò chơi</span></button><button type="button" data-wl-target="g-open" data-wl-nav="pet"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15c-3-5-8-2-8 2s5 4 8 2c3 2 8 2 8-2s-5-7-8-2z"/><circle cx="5" cy="8" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="20" cy="8" r="2"/></svg><span>Trạm Sao</span></button><button type="button" data-wl-target="wl-progress" data-wl-nav="progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11m5 9V7m5 13v-5m5 5V3"/></svg><span>Tiến độ</span></button><button type="button" data-wl-target="wl-ankis" data-wl-nav="ankis"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="15" height="12" rx="2"/><path d="M3 8v12h14M9 8h7m-7 4h4"/></svg><span>Ankis</span></button><button type="button" data-wl-target="wl-settings" data-wl-nav="settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Cài đặt</span></button></div></nav>
+      <nav class="wl-nav" aria-label="Điều hướng Word Lab"><div class="wl-nav-brand"><span class="wl-logo">✦</span><div><strong>Word Lab</strong><small>LET'S STUDY · 3.38</small></div></div><div class="wl-nav-links"><button type="button" data-wl-target="home" data-wl-nav="home" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Tổng quan</span></button><button type="button" data-wl-target="study-modes" data-wl-nav="learn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3 5 3 2 5v15c3-2 7-2 10 1 3-3 7-3 10-1V5c-3-2-7-2-10 1v15"/></svg><span>Học tập</span></button><button type="button" data-wl-target="library-open" data-wl-nav="library"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="15" height="15" rx="2"/><path d="M3 7v14h14M9 8h7m-7 4h5"/></svg><span>Thư viện</span></button><button type="button" data-wl-target="sentence-open" data-wl-nav="sentence"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14zM4 20h16"/></svg><span>Luyện câu</span></button><button type="button" data-wl-target="game-card" data-wl-nav="game"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12c3 0 5 6 4 9s-4 3-7-1H9c-3 4-6 4-7 1S3 8 6 8zM7 10v5m-2-2h4m8-2h.01m3 3h.01"/></svg><span>Trò chơi</span></button><button type="button" data-wl-target="g-open" data-wl-nav="pet"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15c-3-5-8-2-8 2s5 4 8 2c3 2 8 2 8-2s-5-7-8-2z"/><circle cx="5" cy="8" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="20" cy="8" r="2"/></svg><span>Trạm Sao</span></button><button type="button" data-wl-target="wl-progress" data-wl-nav="progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11m5 9V7m5 13v-5m5 5V3"/></svg><span>Tiến độ</span></button><button type="button" data-wl-target="wl-ankis" data-wl-nav="ankis"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="15" height="12" rx="2"/><path d="M3 8v12h14M9 8h7m-7 4h4"/></svg><span>Ankis</span></button><button type="button" data-wl-target="wl-settings" data-wl-nav="settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Cài đặt</span></button></div></nav>
       <section id="home">
 <div class="wl-dashboard">
           <div class="wl-heading"><div><p class="eyebrow" id="wl-section-kicker">WORD LAB</p><h1 id="wl-section-title" tabindex="-1">Tổng quan</h1><p id="wl-section-copy">Theo dõi hành trình của bạn.</p></div><time id="wl-date"></time></div>
@@ -38,16 +33,16 @@
           <div class="wl330-guide" data-wl-panel="home learn"><div><small>GỢI Ý HỌC TIẾP</small><strong id="wl330-recommend-title"></strong><p id="wl330-recommend-copy"></p></div><button type="button" id="wl330-recommend-start">Mở bộ và học →</button></div>
           <div class="wl330-select-row"><label for="wl-deck-select">Chọn nhanh Unit</label><select id="wl-deck-select"><option value="legacy">Bộ từ cá nhân (cũ)</option><optgroup id="wl-deck-group" label="Cambridge Vocabulary for IELTS · 25 Unit"></optgroup></select></div>
           <details id="wl330-deck-browser"><summary>Khám phá tất cả Unit <span id="wl330-total-label"></span></summary><div class="wl330-filters"><label for="wl330-deck-search">Tìm theo số Unit hoặc tên<input id="wl330-deck-search" type="search" placeholder="Ví dụ: 7, business, law…" autocomplete="off"></label><label for="wl330-deck-filter">Trạng thái<select id="wl330-deck-filter"><option value="all">Tất cả</option><option value="due">Đến hạn ôn</option><option value="progress">Đang học</option><option value="new">Chưa học</option><option value="complete">Đã làm quen hết</option></select></label></div><p id="wl330-filter-count" aria-live="polite"></p><div id="wl330-deck-list" class="wl330-deck-list"></div></details>
-          <p id="wl-cambridge-progress"></p><details class="wl330-source"><summary>Thông tin nguồn và tiến độ</summary><small>Wordlist Unit 1–20 (tr. 167–172), từ trọng tâm trong bài học và từ bổ trợ AI có nhãn riêng. Tiến độ riêng từng Unit; Trạm Sao dùng chung. Đã làm quen không đồng nghĩa đã thuộc.</small></details>
+          <p id="wl-cambridge-progress"></p><div class="wl335-scopes" id="wl335-scopes" aria-label="Tiến độ theo phạm vi"></div><details class="wl330-source"><summary>Thông tin nguồn và tiến độ</summary><small>Wordlist Unit 1–20 (tr. 167–172), từ trọng tâm trong bài học và từ bổ trợ AI có nhãn riêng. Tiến độ riêng từng Unit; Trạm Sao dùng chung. Đã làm quen không đồng nghĩa đã thuộc.</small></details>
         </section>
         <div class="wl-overview-grid wl29-overview" data-wl-panel="home">
           <article class="wl-focus-card"><p class="eyebrow">VIỆC NÊN LÀM TIẾP</p><h2 id="wl-focus-title"></h2><p id="wl-focus-copy"></p><div class="wl-focus-actions"><button id="wl-focus-primary" type="button">Bắt đầu</button><button id="wl-focus-secondary" type="button">Xem kế hoạch học</button></div><div class="wl-week-goal"><p id="wl-week-goal"></p><progress id="wl-week-goal-bar" value="0" max="25" aria-label="Mục tiêu từ mới"></progress></div></article>
-          <article class="wl-summary-card"><div class="wl-summary-heading"><h3>Hôm nay</h3><span id="wl-checklist-badge"></span></div><div id="wl-checklist" class="wl-checklist"></div><p class="wl-stat-note">Mục tiêu gợi ý, không phải giới hạn bắt buộc.</p></article>
+          <article class="wl-summary-card"><div class="wl-summary-heading"><h3>Hôm nay · bộ đang học</h3><span id="wl-checklist-badge"></span></div><div id="wl-checklist" class="wl-checklist"></div><p class="wl-stat-note">Mục tiêu gợi ý, không phải giới hạn bắt buộc.</p></article>
         </div>
         <div id="stats" class="stats" data-wl-panel="home"></div>
         <details class="wl330-extra" data-wl-panel="home"><summary>Thống kê mở rộng và công cụ bổ trợ</summary>
         <section class="wl-roadmap" data-wl-panel="home" aria-labelledby="wl-roadmap-title"><div class="wl-summary-heading"><h2 id="wl-roadmap-title">Lộ trình vốn từ</h2><span id="wl-roadmap-status"></span></div><p class="wl-stat-note">Các mốc số từ đã làm quen, không tương đương trình độ hay số từ thuộc.</p><div id="wl-roadmap" class="wl-roadmap-grid"></div></section>
-        <div class="wl-overview-columns" data-wl-panel="home"><section class="wl-summary-card"><div class="wl-summary-heading"><h3>Ôn bổ trợ</h3><span>Tùy nhu cầu</span></div><div id="wl-module-grid" class="wl-module-grid"></div></section><section class="wl-summary-card wl-activity-card"><div class="wl-summary-heading"><h3>Nhịp học 7 ngày</h3><button type="button" id="wl-activity-link">Chi tiết →</button></div><div id="wl-activity-home"></div></section></div>
+        <div class="wl-overview-columns" data-wl-panel="home"><section class="wl-summary-card"><div class="wl-summary-heading"><h3>Ôn bổ trợ</h3><span>Tùy nhu cầu</span></div><div id="wl-module-grid" class="wl-module-grid"></div></section><section class="wl-summary-card wl-activity-card"><div class="wl-summary-heading"><h3>Nhịp học 7 ngày · bộ đang học</h3><button type="button" id="wl-activity-link">Chi tiết →</button></div><div id="wl-activity-home"></div></section></div>
         </details>
         <div class="wl-quick-progress" data-wl-panel="home"><button id="wl-progress-shortcut" type="button">Xem tiến độ chi tiết →</button></div>
         <section class="wl-section-intro-card" data-wl-panel="learn" hidden><div><p class="eyebrow">KHÔNG GIAN HỌC TẬP</p><h2>Kế hoạch học của bạn</h2><p>Ôn đến hạn trước, tiếp tục nhóm đang học rồi làm quen thêm từ mới. Mỗi nhóm tối đa 5 từ; mỗi lượt ôn tối đa 20 từ.</p></div><div id="wl-learn-snapshot" class="wl-intro-stats"></div></section><section
@@ -122,10 +117,7 @@
               /></svg
             ><span>03 / LUYỆN THÊM</span>
             <h2>Luyện vô hạn</h2>
-            <p>
-              Chỉ dùng từ đã làm quen. Xáo trộn hết nhóm trước khi sang vòng
-              mới.
-            </p>
+            <p id="wl-infinite-description">Ưu tiên từ đến hạn và từ yếu, vẫn ôn đủ mỗi vòng.</p>
             <button id="infinite">Luyện điền chữ →</button>
           </article>
 <article class="arcade" data-wl-panel="game" hidden id="game-card" tabindex="-1">
@@ -153,24 +145,25 @@
                 <option value="slow">Làm quen</option>
                 <option value="normal" selected>Vừa sức · tự điều chỉnh</option>
                 <option value="fast">Thử thách</option>
-              </select></label><p class="wl-game-note">3 lá chắn · thời gian theo độ dài từ và mức độ quen. Mỗi chữ đúng bắn một lần; chữ sai không làm mất phần đã gõ đúng. Từ vừa học xuất hiện trước; mỗi vòng cần 3–5 lần tự gõ đúng mỗi từ. Từ đạt mục tiêu nghỉ đến vòng sau.</p><button id="game">Vào trận →</button>
+              </select></label><p class="wl-game-note">3 lá chắn · thời gian theo độ dài từ và mức độ quen. Mỗi chữ đúng bắn một lần; chữ sai không làm mất phần đã gõ đúng. Từ vừa học xuất hiện trước; mỗi vòng cần 3–5 lần tự gõ đúng mỗi từ. Từ đạt mục tiêu nghỉ đến vòng sau.</p><label class="wl-flight-break-toggle"><input id="wl-flight-breaks" type="checkbox" /> Nghỉ tùy chọn sau mỗi 12 mục tiêu</label><button id="game">Vào trận →</button>
           </article>
-          <article data-wl-panel="game" hidden class="wl-game-quick"><span>NHẬN DIỆN NGHĨA</span><h2>Ghép cặp từ</h2><p>Ghép 4 từ tiếng Anh với nghĩa tương ứng, không giới hạn thời gian.</p><button id="wl-match-start">Chơi ghép cặp →</button></article>
-          <article data-wl-panel="game" hidden class="wl-game-quick"><span>CHÍNH TẢ</span><h2>Giải mã chữ cái</h2><p>Sắp xếp các chữ để tìm từ đúng. Luyện tối đa 5 từ đơn mỗi ván.</p><button id="wl-scramble-start">Chơi giải mã →</button></article>
+          <article data-wl-panel="game" hidden class="wl-game-quick"><span>NHẬN DIỆN NGHĨA</span><h2>Ghép cặp từ</h2><p>Ghép 4 từ với nghĩa tương ứng. Ưu tiên từ yếu, đọc sau khi ghép đúng.</p><button id="wl-match-start">Chơi ghép cặp →</button></article>
+          <article data-wl-panel="game" hidden class="wl-game-quick"><span>CHÍNH TẢ</span><h2>Giải mã chữ cái</h2><p>Sắp xếp chữ cái để tìm từ hoặc cụm từ. Tối đa 5 mục mỗi ván.</p><button id="wl-scramble-start">Chơi giải mã →</button></article>
+          <article data-wl-panel="game" hidden class="wl-game-quick"><span>NGHE &amp; CHÍNH TẢ</span><h2>Nghe – Điền từ</h2><p>Nghe phát âm rồi gõ từ hoặc cụm từ. Nghe lại tùy ý, tối đa 5 mục mỗi ván.</p><button id="wl-listen-start">Luyện nghe →</button></article>
           <article class="wl-library-card" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="15" height="15" rx="2"/><path d="M3 7v14h14M9 8h7m-7 4h5"/></svg><span>05 / THEO BỘ</span><h2>Thư viện & flashcard</h2><p>Học theo bộ 12 hoặc 24 từ, lật thẻ và kiểm tra gõ từ.</p><button id="library-open">Mở thư viện →</button></article>
           <article class="wl-sentence-card" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14zM4 20h16"/></svg><span>06 / VẬN DỤNG</span><h2>Luyện câu</h2><p>Viết câu Việt → Anh, so sánh với câu mẫu IELTS.</p><form class="sentence-entry" action="./vocabulary.html" method="get"><button id="sentence-open" name="view" value="sentences">Luyện câu →</button></form></article>
         </div>
-        <section class="wl-mini-workspace" data-wl-panel="game" hidden><p id="wl-mini-status" class="wl-stat-note"></p><div id="wl-mini-game" hidden></div><p class="wl-stat-note">Ghép cặp và Giải mã không thay đổi lịch ôn, xu, vé hay XP. Vệ binh vẫn giữ cơ chế phần thưởng hiện có.</p></section>
-        <section class="wl-summary-card" data-wl-panel="learn" hidden><div class="wl-summary-heading"><h2>Lịch ôn sắp tới</h2><span>Chỉ từ đã làm quen</span></div><div id="wl-upcoming" class="wl-upcoming"></div><p id="wl-next-due" class="wl-stat-note"></p><p class="wl-stat-note">Ôn đúng hạn có thể tăng bậc. Luyện đúng trước hạn không dời lịch; sai hoặc dùng gợi ý hẹn lại sau 10 phút.</p></section><details class="wl-panel" data-wl-panel="learn" hidden><summary>Hướng dẫn học & ôn tập</summary>          <p>
+        <section class="wl-mini-workspace" data-wl-panel="game" hidden><p id="wl-mini-status" class="wl-stat-note"></p><div id="wl-mini-game" hidden></div><p class="wl-stat-note">Ghép cặp, Giải mã và Nghe – Điền từ không thay đổi lịch ôn, xu, vé hay XP. Vệ binh vẫn giữ cơ chế phần thưởng hiện có.</p></section>
+        <section class="wl-summary-card" data-wl-panel="learn" hidden><div class="wl-summary-heading"><h2>Lịch ôn sắp tới</h2><span>Chỉ từ đã làm quen</span></div><div id="wl-upcoming" class="wl-upcoming"></div><p id="wl-next-due" class="wl-stat-note"></p><p class="wl-stat-note">Ôn đúng hạn có thể tăng bậc. Luyện đúng trước hạn giữ lịch; cần hỗ trợ trong bài ôn được hẹn lại trong tối đa 10 phút. Lỗi game không hạ bậc ôn.</p></section><details class="wl-panel" data-wl-panel="learn" hidden><summary>Hướng dẫn học & ôn tập</summary>          <p>
             Mặc định học 5 từ mỗi lượt, có thể chủ động học thêm. Ba bước: xem
             từ + câu ví dụ → chọn nghĩa → gõ theo mẫu, xen kẽ cả nhóm. Đây là
             làm quen, chưa tính là đã thuộc. Bài điền từ chỉ lấy từ đã học: lần
             đầu sau 10 phút, sau đó 1, 3, 7, 14, 30 và 60 ngày. Mỗi lượt ôn tối
-            đa 20 từ đến hạn; sai hoặc dùng gợi ý sẽ được xem lại sau 10 phút,
+            đa 20 từ đến hạn; sai hoặc dùng gợi ý trong bài ôn sẽ được xem lại trong tối đa 10 phút,
             không bắt lặp vô hạn trong phiên. Muốn nhẹ hơn, dừng bất cứ lúc nào;
             các bước học đã hoàn thành được giữ lại. Luyện vô hạn và trò chơi
-            cũng chỉ lấy từ đã học.
-          </p><p>Phím tắt: Enter để tiếp tục hoặc kiểm tra; 1–4 để chọn nghĩa; Alt+1 gợi ý, Alt+2 đáp án, Alt+3 nghe từ; Esc để thoát lượt học.</p></details>
+            cũng chỉ lấy từ đã học. Luyện vô hạn ưu tiên từ đến hạn và từ yếu, không bỏ qua các từ đã nhớ. Trong game, chỉ gõ đúng không lỗi khi đến hạn mới cập nhật lịch; lỗi hoặc học lại chỉ ảnh hưởng đến tín hiệu luyện tập, không hạ bậc ghi nhớ.
+          </p><p>Phím tắt: Enter để tiếp tục hoặc kiểm tra; 1–4 để chọn nghĩa; khi ôn từ: 1 gợi ý, 2 đáp án, 3 nghe lại; Esc để thoát lượt học.</p></details>
                 <section id="guardian-home"  hidden class="g-station" aria-label="Trạm Sao">
           <div id="g-home-art" class="g-home-art"></div>
           <div class="g-home-copy">
@@ -213,7 +206,7 @@
         <div id="wl-station-summary" class="wl-station-summary"></div><div id="g-dialog-body"></div>
       </section>
 
-        <section id="wl-progress" data-wl-panel="progress" hidden class="wl-panel" tabindex="-1" aria-labelledby="wl-progress-title"><div class="wl-section-heading"><h2 id="wl-progress-title">Tiến độ của bạn</h2><span id="wl-progress-percent"></span></div><progress id="wl-vocab-progress" max="1" value="0" aria-label="Tỷ lệ từ đã làm quen"></progress><p id="wl-progress-copy"></p><div class="wl-progress-breakdown" id="wl-progress-breakdown"></div>
+        <section id="wl-progress" data-wl-panel="progress" hidden class="wl-panel" tabindex="-1" aria-labelledby="wl-progress-title"><div class="wl-section-heading"><h2 id="wl-progress-title">Tiến độ bộ đang học</h2><span id="wl-progress-percent"></span></div><progress id="wl-vocab-progress" max="1" value="0" aria-label="Tỷ lệ từ đã làm quen"></progress><p id="wl-progress-copy"></p><div class="wl-progress-breakdown" id="wl-progress-breakdown"></div>
           <div class="wl-stage-bar" id="wl-stage-bar" aria-hidden="true"></div>
           <div class="wl-progress-metrics" id="wl-progress-metrics"></div>
           <div class="wl-progress-columns">
@@ -222,9 +215,16 @@
           </div>
           <div class="wl-progress-block"><h3>Flashcard và kiểm tra gõ từ</h3><div id="wl-library-metrics" class="wl-progress-metrics"></div><p class="wl-stat-note">Tự đánh giá và kiểm tra gõ từ được tính riêng; không cộng vào số từ đã làm quen. Từ 2.9, lượt kiểm tra gõ chỉ tính đúng nếu đúng ngay lần gửi đầu tiên. Kết quả cũ giữ nguyên cách tính.</p></div>
         </section>
-        <section class="wl-summary-card wl-activity-card" data-wl-panel="progress" hidden><div class="wl-summary-heading"><h2>Nhật ký hoạt động</h2><label>Khoảng thời gian <select id="wl-activity-range"><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option></select></label></div><div id="wl-activity-detail"></div></section>
+        <section class="wl-summary-card wl-activity-card" data-wl-panel="progress" hidden><div class="wl-summary-heading"><h2>Nhật ký hoạt động · bộ đang học</h2><label>Khoảng thời gian <select id="wl-activity-range"><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option></select></label></div><div id="wl-activity-detail"></div></section>
         <details id="wl-settings" data-wl-panel="settings" hidden open>
-          <summary>Cài đặt cá nhân & dữ liệu</summary><section class="wl-setting-group"><h2>Mục tiêu học</h2><div class="wl-goal-setting"><label for="wl-week-target">Mục tiêu từ mới trong 7 ngày</label><select id="wl-week-target"><option value="15">15 từ</option><option value="25" selected>25 từ</option><option value="35">35 từ</option><option value="50">50 từ</option></select><p class="wl-stat-note">Mục tiêu cá nhân, không thay đổi thuật toán ôn.</p></div></section><section class="wl-setting-group"><h2>Nhập liệu</h2><p><label><input id="wl-english-keys" type="checkbox" checked> Phím tiếng Anh trực tiếp (ô điền từ)</label></p><p class="wl-stat-note">Mặc định nhận phím vật lý QWERTY trực tiếp, chỉ giữ ký tự tiếng Anh. Tắt tùy chọn này nếu dùng bố cục bàn phím khác. Trên điện thoại vẫn dùng bàn phím hệ thống. Website không điều khiển được UniKey; nếu bộ gõ chặn phím trước trình duyệt, một số lần gõ có thể không được nhận.</p></section><section class="wl-setting-group"><h2>Sao lưu Word Lab</h2>
+          <summary>Cài đặt cá nhân & dữ liệu</summary><section class="wl-setting-group"><h2>Mục tiêu học</h2><div class="wl-goal-setting"><label for="wl-week-target">Mục tiêu từ mới trong 7 ngày</label><select id="wl-week-target"><option value="15">15 từ</option><option value="25" selected>25 từ</option><option value="35">35 từ</option><option value="50">50 từ</option></select><p class="wl-stat-note">Mục tiêu cá nhân, không thay đổi thuật toán ôn.</p></div></section><section class="wl-setting-group"><h2>Âm thanh và phát âm</h2>
+ <p><label><input type="checkbox" id="wl-audio-auto" checked> Tự động đọc từ sau khi hoàn thành</label></p>
+ <p><label for="wl-audio-lang">Giọng tiếng Anh</label> <select id="wl-audio-lang"><option value="en-GB">Anh – Anh (UK)</option><option value="en-US">Anh – Mỹ (US)</option></select></p>
+ <p><label for="wl-audio-rate">Tốc độ đọc: <output id="wl-audio-rate-value">0.85×</output></label><br><input id="wl-audio-rate" type="range" min="0.65" max="1.2" step="0.05" value="0.85"></p>
+ <p><label><input type="checkbox" id="wl-audio-effects"> Hiệu ứng âm thanh trò chơi</label></p>
+ <button id="wl-audio-test" type="button">Nghe thử</button><p id="wl-audio-status" role="status"></p>
+ <p class="wl-stat-note">Phát âm tự động độc lập với hiệu ứng. Giọng thực tế tùy trình duyệt và thiết bị. Tùy chọn lưu trên máy này.</p>
+ </section><section class="wl-setting-group"><h2>Nhập liệu</h2><p><label><input id="wl-english-keys" type="checkbox" checked> Phím tiếng Anh trực tiếp (ô điền từ)</label></p><p class="wl-stat-note">Mặc định nhận phím vật lý QWERTY trực tiếp, chỉ giữ ký tự tiếng Anh. Tắt tùy chọn này nếu dùng bố cục bàn phím khác. Trên điện thoại vẫn dùng bàn phím hệ thống. Website không điều khiển được UniKey; nếu bộ gõ chặn phím trước trình duyệt, một số lần gõ có thể không được nhận.</p></section><section class="wl-setting-group"><h2>Sao lưu Word Lab</h2>
           
 
           <p>
@@ -239,7 +239,7 @@
           /></label>
           <button id="wl-recovery-export" type="button" hidden>Tải dữ liệu gốc chưa đọc được</button>
           <p id="wl-backup-status" role="status" aria-live="polite"></p>
-          <p class="wl-stat-note">Bản sao gồm tiến độ, Trạm Sao, thư viện, nhật ký hoạt động, mục tiêu và các bản nháp đọc được. Khi nhập, tiến độ chính được thay thế; chỉ các bản nháp có trong file được ghi đè. Nên xuất bản sao hiện tại trước khi nhập. Không bao gồm dữ liệu Ankis. Dữ liệu Ankis vẫn được lưu riêng trong trình duyệt.</p></section><section class="wl-setting-group"><h2>Sao lưu Ankis</h2><p>Xuất và nhập JSON để giữ toàn bộ bộ thẻ, lịch ôn, hạn mức thẻ mới và nhật ký. Không dùng bản sao Word Lab để nhập Ankis.</p><button type="button" id="wl-ankis-backup">Mở sao lưu Ankis →</button></section><section class="wl-setting-group"><h2>Lưu trữ & quyền riêng tư</h2><p>Không có tài khoản trực tuyến. Dữ liệu chỉ lưu trên trình duyệt hiện tại. Không nên chỉnh cùng lúc trên nhiều tab; hãy sao lưu trước khi đổi thiết bị hoặc xóa dữ liệu trình duyệt.</p></section>
+          <p class="wl-stat-note">Bản sao gồm tiến độ, Trạm Sao, thư viện, nhật ký hoạt động, mục tiêu và các bản nháp đọc được. Khi nhập, tiến độ chính được thay thế; chỉ các bản nháp có trong file được ghi đè. Nên xuất bản sao hiện tại trước khi nhập. Không bao gồm dữ liệu Ankis. Dữ liệu Ankis vẫn được lưu riêng trong trình duyệt.</p></section><section class="wl-setting-group"><h2>Sao lưu Ankis</h2><p>Xuất và nhập JSON để giữ toàn bộ bộ thẻ, lịch ôn, hạn mức thẻ mới và nhật ký. Không dùng bản sao Word Lab để nhập Ankis.</p><button type="button" id="wl-ankis-backup">Mở sao lưu Ankis →</button></section><section class="wl-setting-group"><h2>Trạng thái lưu trên thiết bị</h2><p id="wl-local-status" role="status">Chưa kiểm tra.</p><p id="wl-local-size" class="wl-stat-note"></p><button type="button" id="wl-local-refresh">Kiểm tra lại</button><p class="wl-stat-note">Dung lượng là ước tính theo dữ liệu JSON đang lưu, không phải dung lượng còn trống của trình duyệt. Không xóa dữ liệu để kiểm tra.</p></section><section class="wl-setting-group"><h2>Lưu trữ & quyền riêng tư</h2><p>Không có tài khoản trực tuyến. Dữ liệu chỉ lưu trên trình duyệt hiện tại. Không nên chỉnh cùng lúc trên nhiều tab; hãy sao lưu trước khi đổi thiết bị hoặc xóa dữ liệu trình duyệt.</p></section>
         </details>
         <section id="wl-ankis" data-wl-panel="ankis" hidden aria-label="Ankis"><p>Đang chuẩn bị bộ thẻ…</p></section>
         <p id="notice" data-wl-panel="learn" hidden role="status"></p>
@@ -254,11 +254,11 @@
           <span id="sentence-topic"></span>
           <span id="sentence-style"></span>
         </p>
-        <section class="wl-summary-card wl-sentence-plan"><div class="wl-summary-heading"><h2>Chọn bài luyện</h2><span id="wl-sentence-draft-count"></span></div><p>Đọc đề → tự viết → đối chiếu câu mẫu. Bản nháp được giữ riêng theo từng bài.</p></section><label class="wl29-topic-label" for="wl-sentence-topic-filter">Chủ đề</label><select id="wl-sentence-topic-filter"></select><nav id="sentence-picker" aria-label="Chọn câu luyện"></nav>
+        <section class="wl-summary-card wl-sentence-plan"><div class="wl-summary-heading"><h2>Chọn bài luyện</h2><span id="wl-sentence-draft-count"></span></div><p>Đọc đề → tự viết → đối chiếu câu mẫu. Bản nháp được giữ riêng theo từng bài.</p></section><label class="wl29-topic-label" for="wl-sentence-topic-filter">Chủ đề</label><select id="wl-sentence-topic-filter"></select><p class="wl-stat-note" id="wl335-sentence-scope"></p><button type="button" id="wl335-sentence-current" hidden>Luyện theo Unit đang học →</button><nav id="sentence-picker" aria-label="Chọn câu luyện"></nav>
         <div class="wl-sentence-workspace"><div class="wl-sentence-source">
         <div class="sentence-panel">
           <p class="wl-kicker">01 · ĐỀ BÀI TIẾNG VIỆT</p><h2 id="sentence-purpose"></h2>
-          <p id="sentence-source"></p><div class="wl29-sentence-objective"><strong>Mục tiêu bài luyện</strong><p id="wl-sentence-objective"></p></div>
+          <p id="sentence-source"></p><div id="wl335-sentence-words" class="wl335-sentence-words" hidden></div><div class="wl29-sentence-objective"><strong>Mục tiêu bài luyện</strong><p id="wl-sentence-objective"></p></div>
         </div><p class="wl-sentence-tip">Viết theo cách của bạn. Kiểm tra từng từ chỉ đối chiếu với câu mẫu, không phải chấm ngữ pháp hay điểm IELTS.</p></div>
         <div class="sentence-panel wl-sentence-writing"><p class="wl-kicker">02 · BÀI VIẾT CỦA BẠN</p>
           <fieldset class="sentence-levels">
@@ -292,7 +292,7 @@
         </div>
         </div><div id="sentence-reference" class="sentence-panel" hidden>
           <h2 id="sentence-reference-title" tabindex="-1">Câu tiếng Anh mẫu</h2>
-          <p id="sentence-reference-copy" lang="en"></p>
+          <p id="sentence-reference-copy" lang="en"></p><button type="button" id="wl335-sentence-speak">Nghe câu mẫu</button>
           <div id="sentence-comparison" hidden>
             <h3>Bài viết của bạn</h3>
             <p id="sentence-comparison-copy" lang="en"></p>
@@ -319,9 +319,9 @@
           <h1 id="lib-title" tabindex="-1">Thư viện <em>& flashcard</em></h1>
           <p id="lib-summary" class="lib-summary"></p>
           <div class="wl-library-stats" id="wl-library-stats" aria-label="Thống kê thư viện"></div>
-          <section class="wl-summary-card wl-library-focus"><div><h2>Chọn nhóm cần luyện</h2><p id="wl-library-recommendation"></p></div><div class="wl-focus-actions"><button type="button" id="wl-lib-weak">Từ cần củng cố</button><button type="button" id="wl-lib-due">Từ đến hạn</button><button type="button" id="wl-lib-all">Tất cả bộ từ</button></div></section><div class="lib-toolbar">
+          <section class="wl-summary-card wl-library-focus"><div><h2>Chọn nhóm cần luyện</h2><p id="wl-library-recommendation"></p></div><div class="wl-focus-actions"><button type="button" id="wl-lib-weak">Từ cần củng cố</button><button type="button" id="wl-lib-due">Từ đến hạn</button><button type="button" id="wl-lib-all">Tất cả bộ từ</button></div></section><div class="lib-toolbar"><label>Phạm vi<select id="wl-lib-scope"><option value="current">Bộ đang học</option><option value="all">Toàn bộ kho từ</option></select></label>
             <label
-              >Tìm từ, nghĩa hoặc câu ví dụ<input
+              >Tìm từ, nghĩa, IPA hoặc ví dụ<input
                 id="lib-search"
                 type="search"
                 placeholder="Ví dụ: adoption, ma sat…"
@@ -329,9 +329,9 @@
             ><label
               >Trạng thái<select id="lib-filter">
                 <option value="all">Tất cả từ</option>
-                <option value="weak">Cần củng cố (thư viện)</option><option value="foundation">Mức ôn 10 phút (Word Lab)</option>
+                <option value="weak">Cần củng cố (tổng hợp)</option><option value="foundation">Mức ôn 10 phút (Word Lab)</option>
                 <option value="new">Chưa làm quen</option>
-                <option value="due">Đến hạn ôn</option>
+                <option value="due">Đến hạn ôn</option><option value="learned">Đã làm quen</option>
               </select></label
             ><label
               >Cỡ bộ<select id="lib-size">
@@ -348,11 +348,11 @@
           </div>
           <div id="lib-decks" class="lib-decks"></div>
           <div id="lib-list-wrap" hidden><div class="wl29-filter-actions"><button type="button" id="wl-lib-filter-cards">Lật thẻ nhóm này</button><button type="button" id="wl-lib-filter-quiz">Kiểm tra nhóm này</button><p id="wl-lib-filter-note" class="wl-stat-note"></p></div>
-            <p id="lib-list-count"></p>
+            <p id="wl-lib-global-note" class="wl-stat-note" hidden>Chọn một Unit trong kết quả để luyện nhóm từ của Unit đó. Không gộp tiến độ giữa các Unit.</p><p id="lib-list-count" aria-live="polite" tabindex="-1"></p>
             <p id="lib-empty" hidden>
               Chưa có từ phù hợp. Thử đổi từ khóa hoặc trạng thái.
             </p>
-            <div id="lib-word-list"></div>
+            <div id="lib-word-list"></div><div class="wl335-pager" id="wl-lib-pager" hidden><button type="button" id="wl-lib-prev">← Trang trước</button><span id="wl-lib-page" aria-live="polite"></span><button type="button" id="wl-lib-next">Trang sau →</button></div>
           </div>
         </div>
         <div id="lib-detail" hidden>
@@ -539,6 +539,7 @@
           ></progress>
         </div>
         <div id="meteor-round-progress" class="meteor-round-progress" hidden><span id="meteor-word-target"></span><progress id="meteor-round-meter" value="0" max="1" aria-label="Số từ đạt mục tiêu trong vòng"></progress></div>
+        <section id="wl-flight-checkpoint" class="wl-flight-checkpoint" hidden><strong>Mốc nghỉ giữa chuyến bay</strong><p id="wl-flight-checkpoint-copy"></p><button id="wl-flight-continue" type="button">Tiếp tục · 3</button></section>
         <div id="arena" hidden>
           <div class="stars"></div>
           <div class="gear-weather" aria-hidden="true">
@@ -605,11 +606,11 @@
             Chưa nhớ? Học lại từ · 2
           </button>
           <div class="actions">
-            <button id="hint" aria-keyshortcuts="Alt+1">
-              Gợi ý chữ tiếp · Alt+1</button
-            ><button id="reveal" aria-keyshortcuts="Alt+2">
-              Xem đáp án · Alt+2</button
-            ><button id="next" aria-keyshortcuts="Enter" hidden>
+            <button id="hint" aria-keyshortcuts="1 Alt+1">
+              Gợi ý chữ tiếp · 1</button
+            ><button id="reveal" aria-keyshortcuts="2 Alt+2">
+              Xem đáp án · 2</button
+            ><button id="wl-review-listen" type="button" aria-keyshortcuts="3 Alt+3" hidden>Nghe lại · 3</button><button id="next" aria-keyshortcuts="Enter" hidden>
               Tiếp tục · Enter
             </button>
           </div>
@@ -632,30 +633,33 @@
       <footer>
         <p>
           Vệ binh: 1 = mở một chữ (khi đã nạp), 2 = học lại từ, 3 = tạm dừng / tiếp tục, 4 = nghe từ trong phần học lại. Esc = kết thúc. Không cần giữ Alt, Shift hoặc Fn.
-          Ngoài game: Tab / Shift+Tab = chuyển nút, Enter / Space = bấm nút; Enter = tiếp tục / kiểm tra, 1–4 = chọn nghĩa, Alt+1 = gợi ý, Alt+2 = đáp án, Alt+3 = nghe từ, Esc = quay lại.
+          Ôn từ: 1 = gợi ý, 2 = xem đáp án, 3 = nghe lại sau khi hoàn thành, Enter = kiểm tra / tiếp tục. Học mới: 1–4 = chọn nghĩa, Alt+3 = nghe từ. Tab / Shift+Tab chuyển nút; Esc kết thúc phiên.
           <!-- WORDLAB_SINGLE_GAME_KEYS_V1 -->
         </p>
         Học chậm mà chắc. Mỗi lần tự nhớ là một lần tiến bộ.
       </footer>
     </main>
+    <script src="wordlab-audio.js?v=3.32.0"></script>
     <script src="vocabulary-data.js?v=20261125-vocab-226"></script>
-    <script src="cambridge-vocabulary-data.js?v=3.29.0"></script>
+    <script src="cambridge-vocabulary-data.js?v=3.38.0"></script>
     <script src="guardian-model.js?v=20261027-typo-tickets-7"></script>
     <script src="guardian-nursery.js?v=20261028-collection-9"></script>
-    <script src="guardian-equipment.js?v=20261027-typo-tickets-7"></script>
+    <script src="guardian-equipment.js?v=3.36.0"></script>
     <script src="guardian-art.js?v=2.0.0"></script>
     <script src="guardian-gear-art.js?v=20261027-typo-tickets-7"></script>
-    <script src="guardian.js?v=3.1.0&keys=20261205-1"></script>
+    <script src="guardian.js?v=3.36.0"></script>
     <script src="pet-roaming.js?v=20261027-typo-tickets-7"></script>
     <script src="flight-clock.js?v=20261027-typo-tickets-7"></script>
-    <script src="vocabulary-practice.js?v=20261028-adaptive-10"></script>
-    <script src="vocabulary-library-model.js?v=2.9.0"></script>
-    <script src="vocabulary-library.js?v=3.14.0"></script>
-    <script src="vocabulary-sentences.js?v=2.9.0"></script>
-    <script src="ankis-native.js?v=3.1.0"></script>
+    <script src="vocabulary-practice.js?v=3.33.0"></script>
+    <script src="vocabulary-library-model.js?v=3.38.0"></script>
+    <script src="vocabulary-library.js?v=3.35.0"></script>
+    <script src="wordlab-unit-sentences.js?v=3.35.0"></script>
+    <script src="vocabulary-sentences.js?v=3.35.0"></script>
+    <script src="ankis-native.js?v=3.36.0"></script>
     <script src="wordlab-deck-guide.js?v=3.30.0"></script>
     <script src="meteor-round.js?v=3.31.0"></script>
-    <script src="vocabulary.js?v=3.31.0&keys=20261205-1"></script>
-    <script src="vocabulary-mobile.js?v=3.1.0"></script>
+    <script src="wordlab-minigames.js?v=3.34.0"></script>
+    <script src="vocabulary.js?v=3.36.0"></script>
+    <script src="vocabulary-mobile.js?v=3.36.0"></script>
   </body>
 </html>

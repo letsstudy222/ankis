@@ -916,7 +916,7 @@
   }
   function start() {
     document.body.classList.add("g-playing");
-    run = { score: 0, combo: 0, bestCombo: 0, xp: 0, coins: 0, clears: 0 };
+    run = { score: 0, combo: 0, bestCombo: 0, xp: 0, coins: 0, tickets: 0, unsavedRewards: 0, clears: 0 };
     $("guardian-hud").hidden = false;
     $("guardian-reward").textContent = "Gõ đúng để thắp sáng quỹ đạo.";
     applyArena();
@@ -962,17 +962,19 @@
       multiplier = clean ? M.comboMultiplier(run.combo) : 1;
     const points = Math.round(base * multiplier);
     run.score += points;
-    const gain = M.reward(state(), {
-      word,
-      clean,
-      due,
-      score: run.score,
-      combo: run.combo,
-      date: localDate(),
-    });
+    const result = transact(() => ({ok:true,gain:M.reward(state(), {
+      word, clean, due, score: run.score, combo: run.combo, date: localDate(),
+    })}));
+    if (!result.ok) {
+      run.unsavedRewards++;
+      renderHUD();
+      $("guardian-reward").textContent = `+${points} điểm trận · Không lưu được phần thưởng; xu, XP, vé và nhiệm vụ chưa thay đổi.`;
+      return;
+    }
+    const gain = result.gain;
     run.xp += gain.xp;
     run.coins += gain.coins;
-    options.save();
+    run.tickets += gain.tickets || 0;
     renderHUD();
     const message = `+${points} điểm${gain.xp ? ` · +${gain.xp} XP` : ""}${gain.coins ? ` · +${gain.coins} xu` : ""}${gain.tickets ? ` · +${gain.tickets} vé` : ""}${gain.notices.length ? " · " + gain.notices.join(" · ") : ""}`;
     $("guardian-reward").textContent = message;
@@ -1006,7 +1008,7 @@
     if (!run) return;
     const summary = node("div", "g-run-summary");
     const stats = node("div", "wl-flight-results");
-    for (const [value, label] of [[number(run.score), "Điểm trận"], [run.bestCombo, "Combo tốt nhất"], [`+${run.xp}`, "XP nhận được"], [`+${run.coins}`, "Xu nhận được"]]) {
+    for (const [value, label] of [[number(run.score), "Điểm trận"], [run.bestCombo, "Combo tốt nhất"], [`+${run.xp}`, "XP đã lưu"], [`+${run.coins}`, "Xu đã lưu"], [`+${run.tickets}`, "Vé đã lưu"]]) {
       const cell = node("div"); cell.append(node("strong", "", String(value)), node("small", "", label)); stats.append(cell);
     }
     summary.append(
@@ -1014,9 +1016,10 @@
       node(
         "p",
         "g-muted",
-        `Kỷ lục ${number(state().bestScore)} điểm. ${globalThis.WordLabStorageOK?.() === false ? "Chưa lưu được toàn bộ tiến độ. Xuất bản sao trong Cài đặt trước khi đóng trang." : "Phần thưởng đã lưu, kể cả khi chuyến bay kết thúc."}`,
+        `Kỷ lục ${number(state().bestScore)} điểm. ${globalThis.WordLabStorageOK?.() === false ? "Chưa lưu được toàn bộ tiến độ. Xuất bản sao trong Cài đặt trước khi đóng trang." : "Các phần thưởng đã xác nhận được lưu, kể cả khi chuyến bay kết thúc."}`,
       ),
     );
+    if(run.unsavedRewards)summary.append(node("p","g-muted",`${run.unsavedRewards} lượt không lưu được phần thưởng. Các phần thưởng đó đã được hoàn tác; không tự cấp lại để tránh trùng.`));
     $("result-copy").after(summary);
     run = null;
     $("guardian-hud").hidden = true;
@@ -1045,10 +1048,11 @@
     renderHome();
   }
   function useHint() {
-    if (!run || !GuardianEquipment.useHint(state())) return false;
-    options.save();
+    if (!run) return false;
+    const result=transact(()=>({ok:GuardianEquipment.useHint(state())}));
     renderHUD();
-    return true;
+    if(!result.ok && result.message) $("guardian-reward").textContent="Không lưu được lượt gợi ý. Chưa tiêu hao lượt, chưa mở chữ.";
+    return !!result.ok;
   }
   globalThis.Guardian = {
     useHint,

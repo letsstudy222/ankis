@@ -61,7 +61,9 @@ const VocabularySentences = (() => {
     {id:"work-feedback",topic:"Công việc & học tập",title:"Nêu lợi ích",style:"Kết quả · allow + O + to V",source:"Phản hồi cụ thể cho phép nhân viên xác định những kỹ năng mà họ cần cải thiện.",reference:"Specific feedback allows employees to identify the skills they need to improve.",structures:[["allow + O + to V","cho phép ai làm gì"],["the skills (that) they need to improve","mệnh đề quan hệ xác định"]],vocabulary:[["specific feedback","phản hồi cụ thể"],["identify skills","xác định kỹ năng"]]},
     {id:"work-balance",topic:"Công việc & học tập",title:"Trình bày đánh đổi",style:"Đối lập · although",source:"Mặc dù các công cụ số có thể tiết kiệm thời gian, người dùng vẫn cần kiểm tra độ chính xác của thông tin mà họ nhận được.",reference:"Although digital tools can save time, users still need to check the accuracy of the information they receive.",structures:[["Although + clause, clause","nêu sự nhượng bộ"],["need to + V","cần làm gì"]],vocabulary:[["digital tools","công cụ số"],["accuracy of information","độ chính xác của thông tin"]]},
   ];
+  exercises.push(...WordLabUnitSentences);
   const $ = (id) => document.getElementById(id);
+  const activeUnit=()=>window.CAMBRIDGE_UNITS.find(u=>u.id===new URLSearchParams(location.search).get("deck"));
 
   function tokenize(text) {
     return Array.from(text.matchAll(/[\p{L}\p{N}]+(?:[-‐‑’'][\p{L}\p{N}]+)*/gu), (match) => ({
@@ -94,6 +96,7 @@ const VocabularySentences = (() => {
 
   let handlers, draftObserver;
   function close() {
+    WordLabAudio.stop("sentences");
     handlers?.abort();
     draftObserver?.disconnect();
     $("sentences").hidden = true;
@@ -102,7 +105,13 @@ const VocabularySentences = (() => {
     close();
     handlers = new AbortController();
     const options = {signal: handlers.signal};
-    const exercise = exercises.find((item) => item.id === id) ?? exercises[0];
+    const unit=activeUnit();
+    const exercise = exercises.find((item) => item.id === id) ?? exercises.find(e=>e.unit===unit?.unit&&unit) ?? exercises[0];
+    $("wl335-sentence-scope").textContent=exercise.unit?"Bài bổ trợ tự biên soạn theo Unit Cambridge; không phải bài tập nguyên gốc của giáo trình.":"Bài luyện chung. Có thể chọn bài vận dụng từ vựng của một Unit ở danh sách trên.";
+    const jump=$("wl335-sentence-current");jump.hidden=!unit||exercise.unit===unit.unit;jump.onclick=()=>open(exercises.find(e=>e.unit===unit.unit).id);
+    const target=$("wl335-sentence-words");target.hidden=!exercise.unit;target.replaceChildren();
+    if(exercise.unit){const heading=document.createElement("strong");heading.textContent="Từ mục tiêu (tùy chọn)";const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Xem từ gợi ý";details.append(summary);for(const [word,meaning] of exercise.vocabulary){const line=document.createElement("p");line.textContent=`${word} — ${meaning}`;details.append(line);}target.append(heading,details);}
+    $("wl335-sentence-speak").onclick=()=>WordLabAudio.speak(exercise.reference,{owner:"sentences",done:status=>{if(status!=="ok"&&status!=="cancelled")$("sentence-save").textContent="Không phát được câu mẫu.";}});
     const topicFilter=$("wl-sentence-topic-filter");
     topicFilter.replaceChildren(...[...new Set(exercises.map(e=>e.topic))].map(topic=>{const opt=document.createElement("option");opt.value=opt.textContent=topic;return opt;}));
     topicFilter.value=exercise.topic;
@@ -131,7 +140,7 @@ const VocabularySentences = (() => {
 
     $("sentence-picker").replaceChildren(...exercises.filter(item=>item.topic===exercise.topic).map((item, index) => {
       const link = document.createElement("a");
-      const query = new URLSearchParams({ view: "sentences", exercise: item.id });
+      const query = new URLSearchParams(location.search);query.set("view","sentences");query.set("exercise",item.id);query.delete("libQuery");query.delete("libStatus");
       link.href = `?${query}`;
       link.addEventListener("click", (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -197,6 +206,7 @@ const VocabularySentences = (() => {
     }
 
     function showReference(show, comparing = false) {
+      if(!show)WordLabAudio.stop("sentences");
       reference.hidden = !show;
       referenceCopy.textContent = show ? exercise.reference : "";
       comparison.hidden = !comparing;
@@ -226,7 +236,7 @@ const VocabularySentences = (() => {
     function checkDraft() {
       const typed = tokenize(draft.value);
       if (!typed.length) return;
-      globalThis.WordLabActivity?.("sentence");
+      globalThis.WordLabSentenceActivity?.(exercise.unit);
       showReference(false);
 
       let index = 0;

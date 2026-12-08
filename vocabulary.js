@@ -11,6 +11,7 @@
     $ = (id) => document.getElementById(id),
     KEY = "letsstudy-vocabulary-v1",
     DAY = 86400000;
+  const METEOR_TYPO_LIMIT = 2; // Count a completed, unassisted word despite up to two typos.
   const fmt = (n) => Number(n || 0).toLocaleString("vi-VN");
   const date = () => new Date().toLocaleDateString("sv-SE");
   const activityKinds = {newWord:"Từ mới",review:"Lượt ôn từ",meteor:"Lượt Vệ binh",flash:"Lượt đánh giá thẻ",quiz:"Lượt kiểm tra gõ",sentence:"Lượt kiểm tra câu",match:"Ván ghép cặp",scramble:"Ván giải mã",listen:"Ván nghe – điền từ"};
@@ -617,7 +618,7 @@
       streak: 0,
       weak: new Set(),
       fixedPool: selectedIds?.slice() || null,
-      cleanHits:0, typoEpisodes:0, timeouts:0, combatMs:0, combatCount:0, checkpoint:false, checkpointAt:0,
+      rememberedHits:0, typoEpisodes:0, timeouts:0, combatMs:0, combatCount:0, checkpoint:false, checkpointAt:0,
       checkpointEnabled: mode==="game" && $("wl-flight-breaks").checked,
     };
     $("home").hidden = true;
@@ -815,7 +816,7 @@
       if(session.checkpointEnabled && session.completed>0 && session.completed%12===0 && session.checkpointAt!==session.completed){
         session.checkpointAt=session.completed;session.checkpoint=true;session.paused=true;
         $("answer").disabled=true;$("pause-overlay").textContent="MỐC NGHỈ";$("pause-overlay").hidden=false;$("pause").textContent="Tiếp tục · 3";
-        $("wl-flight-checkpoint").hidden=false;$("wl-flight-checkpoint-copy").textContent=`${session.completed} mục tiêu · ${session.cleanHits} tự nhớ đúng không lỗi · ${session.weak.size} từ cần củng cố. ${session.freeFlight?"Luyện tự do, không đổi lịch.":"Tiến độ đã được ghi nhận."}`;
+        $("wl-flight-checkpoint").hidden=false;$("wl-flight-checkpoint-copy").textContent=`${session.completed} mục tiêu · ${session.rememberedHits} tự nhớ đạt yêu cầu · ${session.weak.size} từ cần củng cố. ${session.freeFlight?"Luyện tự do, không đổi lịch.":"Tiến độ đã được ghi nhận."}`;
         $("wl-flight-continue").focus({preventScroll:true});return;
       }session.cursor++;nextQuestion();}};
     job.advance=advance;
@@ -836,19 +837,19 @@
       !session.helped && (session.mode === "game" || !session.mistake);
     session.resolved = true;
     session.completed++;
-    if (clean) session.correct++;
+    const roundClean = session.mode === "game" && clean && session.errorEpisodes <= METEOR_TYPO_LIMIT;
+    if (session.mode === "game" ? roundClean : clean) session.correct++;
     renderReview();
     const wasDue = store.records[current().word]?.due <= Date.now();
-    rememberArcade(!clean);
-    let roundClean = false;
+    rememberArcade(!roundClean);
     if (session.mode === "game") {
-      roundClean = clean && session.errorEpisodes === 0;
-      if(roundClean)session.cleanHits++;
+      if(roundClean)session.rememberedHits++;
       session.typoEpisodes+=session.errorEpisodes;
       if(!session.coaching){session.combatMs+=session.elapsed;session.combatCount++;}
       finishRoundWord(roundClean);
     }
-    if (!session.failureRecorded) record(session.mode === "game" ? roundClean : clean);
+    // Keep the main SRS stricter than the game mastery counter; rewards remain unchanged.
+    if (!session.failureRecorded) record(session.mode === "game" ? clean && session.errorEpisodes === 0 : clean);
     else if (session.mode === "game") save();
     if (session.mode === "game" ? !roundClean : !clean) session.weak.add(session.queue[session.cursor]);
     if (session.mode === "game") {
@@ -876,6 +877,11 @@
       $("feedback").textContent = session.freeFlight ? (roundClean?"Tự nhớ đúng · luyện tự do, không đổi lịch.":"Đã củng cố · luyện tự do.") : roundClean
         ? (item.hits === 3 ? `Đạt 3/3! Nghỉ đến ${meteorDate(MeteorRound.dateOf(item.nextLoss))}.` : `Tự nhớ đúng · ${item.hits}/3 lần.`)
         : "Chưa cộng lượt đúng; từ này sẽ xuất hiện lại.";
+      if (!session.helped && session.errorEpisodes > METEOR_TYPO_LIMIT) {
+        $("feedback").textContent = `${session.errorEpisodes} lần gõ nhầm · ${session.freeFlight ? "Chưa đạt yêu cầu tự nhớ." : "Không cộng lượt; từ này sẽ xuất hiện lại."}`;
+      } else if (roundClean && session.errorEpisodes > 0) {
+        $("feedback").textContent += ` (${session.errorEpisodes} lần gõ nhầm vẫn được chấp nhận.)`;
+      }
     }
     $("context").textContent = current().context;
     $("next").hidden = session.mode === "game";
@@ -910,7 +916,7 @@
     $("flight-goal").textContent = `${stat.done}/${stat.total} từ đạt`;
     $("meteor-round-meter").max = Math.max(1,stat.total);
     $("meteor-round-meter").value = stat.done;
-    $("meteor-word-target").textContent = `Từ này: ${item.hits}/3 lần đúng`;
+    $("meteor-word-target").textContent = `Từ này: ${item.hits}/3 · Sai ${session.errorEpisodes}/${METEOR_TYPO_LIMIT}${session.errorEpisodes > METEOR_TYPO_LIMIT ? " · Không tính lượt" : ""}`;
   }
   function updateFlight() {
     if (!session || session.mode !== "game") return;
@@ -1097,11 +1103,11 @@
     $("wl-result-stats").hidden = false;
     $("wl-result-stats").innerHTML = `<div><strong>${s.completed}</strong><span>Lượt luyện</span></div><div><strong>${s.correct}</strong><span>Tự nhớ đúng</span></div><div><strong>${s.completed - s.correct}</strong><span>Cần hỗ trợ</span></div>`;
     $("result-copy").textContent =
-      `${s.completed} lượt luyện · ${s.correct} lượt đúng không gợi ý.\n${lost ? `Từ vừa rơi: ${answer.word} — ${answer.meaning}\n${answer.context}` : `${storageError ? "Tiến độ đang ở bộ nhớ phiên. Hãy xuất bản sao trước khi đóng trang." : "Tiến độ đã lưu."} ${s.mode==="game"?"Lỗi trong game không hạ bậc ôn; từ yếu được ưu tiên luyện lại. Chỉ từ đến hạn gõ đúng không lỗi mới cập nhật lịch ôn.":"Từ cần hỗ trợ được hẹn ôn trong tối đa 10 phút; từ ôn đúng hạn được hẹn theo bậc; luyện đúng trước hạn không dời lịch."}` }`;
+      `${s.completed} lượt luyện · ${s.correct} lượt ${s.mode==="game"?"tự nhớ đạt yêu cầu":"đúng không gợi ý"}.\n${lost ? `Từ vừa rơi: ${answer.word} — ${answer.meaning}\n${answer.context}` : `${storageError ? "Tiến độ đang ở bộ nhớ phiên. Hãy xuất bản sao trước khi đóng trang." : "Tiến độ đã lưu."} ${s.mode==="game"?"Lỗi trong game không hạ bậc ôn; từ yếu được ưu tiên luyện lại. Chỉ từ đến hạn gõ đúng không lỗi mới cập nhật lịch ôn.":"Từ cần hỗ trợ được hẹn ôn trong tối đa 10 phút; từ ôn đúng hạn được hẹn theo bậc; luyện đúng trước hạn không dời lịch."}` }`;
     if(masteryComplete){const stat=syncMeteor();$("result-copy").textContent=`${stat.done}/${stat.total} từ đã đạt 3/3 trong bộ hiện tại. ${stat.nextDate?`Mốc cần ôn gần nhất: ${meteorDate(stat.nextDate)}. `:""}${storageError?"Chưa lưu được tiến độ; hãy xuất bản sao.":"Tiến độ đã lưu."} Bạn có thể học thêm từ mới hoặc luyện tự do.`;}
     else if(s.freeFlight&&!lost)$("result-copy").textContent=`${s.completed} lượt luyện tự do. Không thay đổi số lượt 3/3 hoặc lịch ôn chính. ${storageError?"Kiểm tra lỗi lưu trong Cài đặt.":"Nhật ký và phần thưởng đã lưu theo cơ chế hiện có."}`;
     if (s.mode === "game") {
-      $("wl-result-stats").innerHTML = [[s.completed,"Mục tiêu hoàn thành"],[s.cleanHits,"Tự nhớ đúng không lỗi"],[s.typoEpisodes,"Lượt gõ sai ký tự"],[s.timeouts,"Lần hết giờ"],[s.weak.size,"Từ cần củng cố"],[s.combatCount?`${(s.combatMs/s.combatCount/1000).toFixed(1)} s`:"—","Thời gian chiến đấu TB"]].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join("");
+      $("wl-result-stats").innerHTML = [[s.completed,"Mục tiêu hoàn thành"],[s.rememberedHits,"Tự nhớ đạt yêu cầu"],[s.typoEpisodes,"Lượt gõ sai ký tự"],[s.timeouts,"Lần hết giờ"],[s.weak.size,"Từ cần củng cố"],[s.combatCount?`${(s.combatMs/s.combatCount/1000).toFixed(1)} s`:"—","Thời gian chiến đấu TB"]].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join("");
       Guardian.finish();
     }
     reviewIds = [...s.weak];
@@ -1170,11 +1176,14 @@
     if(wrong) {
       session.errorEpisodes++; session.mistake=true;
       field.setAttribute("aria-invalid","true");
-      $("feedback").textContent="Chưa đúng ký tự tiếp theo. Các chữ đã bắn vẫn được giữ.";
+      $("feedback").textContent = session.errorEpisodes <= METEOR_TYPO_LIMIT
+        ? `Gõ nhầm ${session.errorEpisodes}/${METEOR_TYPO_LIMIT} · vẫn được tính nếu hoàn thành không cần gợi ý.`
+        : `Gõ nhầm ${session.errorEpisodes} lần · không tính lượt nhớ. Gõ hết để nghe lại từ.`;
+      renderRound();
       tone(180);
     } else {
       field.removeAttribute("aria-invalid");
-      if(hits || next!==previous) $("feedback").textContent="";
+      if(hits || next!==previous) $("feedback").textContent=session.errorEpisodes>METEOR_TYPO_LIMIT?"Không tính lượt nhớ; hoàn thành để củng cố từ.":"";
     }
     draw();
     if(hits) {
@@ -1430,7 +1439,10 @@
     field.dispatchEvent(new Event("input",{bubbles:true}));
   }
   document.addEventListener("keydown",e=>{
-    const field=e.target;if(!wordFields.includes(field)||field.disabled||e.ctrlKey||e.altKey||e.metaKey||!englishToggle.checked)return;
+    const field=e.target;if(!wordFields.includes(field)||field.disabled||e.ctrlKey||e.altKey||e.metaKey)return;
+    // Holding a letter must not create multiple typo attempts (or auto-fire correct letters).
+    if(e.repeat && field.id==="answer" && session?.mode==="game" && !session.coaching && (e.key.length===1 || /^Key[A-Z]$/.test(e.code))){e.preventDefault();return;}
+    if(!englishToggle.checked)return;
     const char=/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.code==="Space"?" ":e.code==="Minus"?"-":e.code==="Quote"?"'":field.readOnly&&["Backspace","Delete"].includes(e.key)?e.key:null;
     if(char===null)return;e.preventDefault();englishInsert(field,char);
   },true);

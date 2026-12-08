@@ -203,8 +203,27 @@
     window.scrollTo(0, 0);
     showLearning();
   }
+  // Keep the same audio settings in all three learning stages. Each callback
+  // belongs to its current task and cannot change feedback on a later task.
+  function playLessonWord(auto = false, done) {
+    const owner = lesson, task = owner?.queue[owner.cursor];
+    if (!task) return false;
+    const notice = $("learning-audio-status");
+    notice.hidden = true;
+    notice.textContent = "";
+    return WordLabAudio.speak(words[task.id].word, {auto, owner:"lesson", done: status => {
+      if (lesson !== owner || owner.queue[owner.cursor] !== task) return;
+      if (status !== "ok" && status !== "disabled") {
+        notice.textContent = "Không phát được giọng đọc. Bấm 5 hoặc Nghe từ để thử lại; kiểm tra âm lượng và cài đặt phát âm.";
+        notice.hidden = false;
+      }
+      if (done) done(status);
+    }});
+  }
   function showLearning() {
     WordLabAudio.stop("lesson");
+    $("learning-audio-status").hidden = true;
+    $("learning-audio-status").textContent = "";
     $("pronounce").disabled=false;
     if (lesson.cursor >= lesson.queue.length) {
       lesson = null;
@@ -281,14 +300,19 @@
           $("learning-source").textContent = w.studyNote || "";
           for (const b of $("learning-choices").children) b.disabled = true;
           $("learning-next").hidden = false;
-          WordLabAudio.speak(w.word,{auto:true,owner:"lesson"});
+          playLessonWord(true);
           $("learning-next").focus({ preventScroll: true });
         };
         $("learning-choices").append(button);
       }
     }
     if (task.step === 2) $("copy-answer").focus();
-    else if (task.step === 0) $("learning-next").focus({ preventScroll: true });
+    else if (task.step === 0) {
+      $("learning-next").focus({ preventScroll: true });
+      // Discovery is the first presentation of a word, not a graded answer.
+      // Read immediately on entry, including the first word and resumed lessons.
+      playLessonWord(true);
+    }
     else
       $("learning-choices").firstElementChild?.focus({ preventScroll: true });
   }
@@ -318,10 +342,10 @@
       const completed=lesson.ids.reduce((n,i)=>n+(introduced(words[i])?3:(store.records[words[i].word]?.learningStep||0)),0);
       $("wl-learning-progress").value=completed;$("learning-progress").textContent=`Nhóm ${lesson.ids.length} từ · ${completed}/${lesson.ids.length*3} bước đã xong`;
       const go=()=>{if(lesson===finished&&lesson.copyCommitted)advanceLearning();};
-      WordLabAudio.speak(w.word,{auto:true,owner:"lesson",done:status=>{
+      playLessonWord(true, status=>{
         if(lesson!==finished||!lesson.copyCommitted)return;
         lesson.copyTimer=setTimeout(go,status==="disabled"?0:Math.max(status==="ok"?120:0,1000-(Date.now()-started)));
-      }});
+      });
       return;
     }
     lesson.cursor++;
@@ -346,7 +370,7 @@
   };
   $("pronounce").onclick = () => {
     if(!lesson)return;
-    WordLabAudio.speak(words[lesson.queue[lesson.cursor].id].word,{owner:"lesson",done:status=>{if(status!=="ok")$("learning-feedback").textContent="Không phát được giọng đọc.";}});
+    playLessonWord();
   };
   function progressStats() {
     const now = Date.now(), counts = Array(7).fill(0);
@@ -1351,7 +1375,7 @@
   }
   document.addEventListener("keydown", (e) => {
     if (!$("guardian-dialog").hidden && !$("home").hidden) return;
-    if(e.repeat && (lesson||session||VocabularyLibrary.isOpen()) && (e.key==="Enter"||e.key===" "&&e.target.closest("button")||/^[1-4]$/.test(e.key))) {e.preventDefault();return;}
+    if(e.repeat && (lesson||session||VocabularyLibrary.isOpen()) && (e.key==="Enter"||e.key===" "&&e.target.closest("button")||/^[1-4]$/.test(e.key)||lesson&&e.key==="5")) {e.preventDefault();return;}
     if (
       e.defaultPrevented ||
       e.isComposing ||
@@ -1371,10 +1395,10 @@
       return;
     let action = null;
     if (lesson) {
-      if (shortcut === "Alt+3") action = () => activate("pronounce");
+      if (shortcut === "Alt+3" || (shortcut === "5" && !e.shiftKey)) action = () => activate("pronounce");
       else if (e.key === "Escape") action = () => activate("leave-learning");
       else if (
-        !e.altKey &&
+        !e.altKey && !e.shiftKey &&
         /^[1-4]$/.test(e.key) &&
         !e.target.matches("input,textarea,select")
       )

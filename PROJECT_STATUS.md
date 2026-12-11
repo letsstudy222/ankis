@@ -310,3 +310,17 @@ LetsStudy Word Lab: học từ vựng và luyện câu, thư viện flashcard, g
 - Hiệu năng: tái sử dụng cây SVG tàu, mục tiêu, tia đạn và hình linh thú khi ID/trạng thái hình thái không đổi, chỉ dựng lại khi cần; cache khoảng cách di chuyển và vô hiệu hóa khi ResizeObserver, resize hoặc chuyển mục tiêu. Fallback đo mỗi frame nếu ResizeObserver không hỗ trợ. Không thay đổi công thức thời gian, quỹ đạo, lịch học, phần thưởng, âm thanh hoặc khóa dữ liệu. Tham khảo https://web.dev/articles/animations-guide và https://developer.mozilla.org/en-US/docs/Web/API/Resize_Observer_API.
 - Kiểm thử Chromium nội tuyến với bộ nhớ/TTS mô phỏng: 9 cấu hình bản đồ (4 bản đồ x 2 viewport, thêm reduced motion); ảnh SVG đóng gói được nhúng data URL để render đúng tài nguyên; kiểm tra tên/ảnh nền, vị trí, chuyển cảnh và tái sử dụng DOM, đổi viewport; 17 cấu hình trang bị (16 tổ hợp + 1 reduced motion), 3 lượt hồi quy chiến đấu/hoàn thành/luyện tự do, 16 assertion MeteorRound; tất cả đạt. Kiểm tra cú pháp toàn bộ JS, XML cảnh. Chưa đo FPS hoặc profiling trên thiết bị thật, chưa xác nhận TTS thật hay GitHub Pages sau triển khai.
 - Bản vá 9 file: vocabulary.js, vocabulary.html, wordlab-bundle.css, guardian.js, PROJECT_STATUS.md, assets/scenes/gear-midnight.svg, gear-ocean.svg, gear-aurora.svg, gear-solar.svg. Giữ nguyên cấu trúc assets/scenes. Full 99 file, index.html gốc. Có thể dùng bản 3.48.0 làm mốc chốt nâng cấp Vệ binh, ưu tiên dùng thực tế và sửa lỗi phát sinh trước khi thêm tính năng.
+
+
+## 3.49.0 - Đạn và va chạm rõ hơn
+- Tăng độ rõ của đường đạn trong Vệ binh: dài hơn, sáng hơn, bay lâu hơn để nhìn thấy rõ khi gõ nhanh.
+- Tăng độ rõ va chạm: vòng chạm lớn hơn, sáng hơn, đồng bộ màu theo loại tia bắn.
+- Tăng lớp hiển thị của hiệu ứng chiến đấu để tránh bị chìm dưới cảnh nền.
+- Giữ nguyên cơ chế học, tốc độ game và âm thanh; chỉ chỉnh phần nhìn để người học nhận ra rõ.
+
+
+## 3.50.0 — Vệ binh: nhìn rõ đường đạn và tiếp xúc
+- Tích lũy 3.49.0, cập nhật cache HTML/CSS/JS. GitHub ở 3.48.0 khi đối chiếu.
+- Đạn dài, đầu đạn đến bề mặt mục tiêu, tia lửa nhỏ khi trúng; rung cục bộ giảm dần 250 ms.
+- Chế độ giảm chuyển động: vệt bắn và vòng trúng tĩnh thay vì tắt hoàn toàn hiệu ứng.
+- Không đổi âm thanh, lịch 3/3, phần thưởng, kho từ, thời gian trả lời.

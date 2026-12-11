@@ -4579,3 +4579,40 @@ body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-wi
 .g-playing #arena:has(#pause-overlay:not([hidden])) #enemy-art{animation-play-state:paused}
 @media(max-width:720px){.g-playing #arena[data-sky="midnight"],.g-playing #arena[data-sky="solar"]{background-position:70% center}.g-playing #arena[data-sky="ocean"]{background-position:26% center}.g-playing #arena[data-sky="aurora"]{background-position:55% center}.g-playing #arena .gear-meteor{display:none}.g-playing #arena .stars{animation-duration:26s;opacity:.09}}
 @media(prefers-reduced-motion:reduce){.g-playing #arena .gear-weather *,.g-playing #arena .gear-weather::before,.g-playing #arena .stars,.g-playing #enemy.meteor-arriving:not(.meteor-destroyed) #enemy-art{animation:none!important}}
+
+
+/* 3.49 — clearer projectiles and impacts for Guardian. */
+.g-playing #flight-effects{z-index:9;overflow:visible}
+.g-playing .meteor-projectile{z-index:9;width:52px;height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,0),color-mix(in srgb, var(--beam,#9ce6c0) 58%, white) 26%,var(--beam,#9ce6c0) 58%,#f7fffc 100%);box-shadow:0 0 8px color-mix(in srgb, var(--beam,#9ce6c0) 62%, white),0 0 18px color-mix(in srgb, var(--beam,#9ce6c0) 38%, transparent);opacity:.98}
+.g-playing .meteor-projectile::before{content:"";position:absolute;left:10px;right:10px;top:-7px;bottom:-7px;border-radius:999px;background:radial-gradient(circle at 78% 50%,color-mix(in srgb, var(--beam,#9ce6c0) 60%, white) 0 16%,transparent 56%);opacity:.82;filter:blur(4px)}
+.g-playing .meteor-projectile::after{right:-1px;top:-2px;width:10px;height:10px;border-radius:50%;background:#fbfffe;box-shadow:0 0 10px color-mix(in srgb, var(--beam,#9ce6c0) 64%, white),0 0 20px color-mix(in srgb, var(--beam,#9ce6c0) 45%, transparent)}
+.g-playing .meteor-projectile[data-trail="trail-rose"]{width:56px;height:6px;background:linear-gradient(90deg,rgba(255,255,255,0),#ffc6e2 24%,#ffa5d2 56%,#fff7fb 100%)}
+.g-playing .meteor-projectile[data-trail="trail-gold"]{width:60px;height:6px;background:linear-gradient(90deg,rgba(255,255,255,0),#ffd99d 20%,#ffbd68 52%,#fff5ca 100%);box-shadow:0 0 9px #ffda84aa,0 0 20px #ffda8448}
+.g-playing .meteor-projectile[data-trail="trail-sapphire"]{width:56px;height:7px;background:linear-gradient(90deg,rgba(255,255,255,0),#b8dbef 20%,#86bbdd 56%,#eefbff 100%);border-radius:70% 35% 35% 70%;box-shadow:0 0 9px #86bbddaa,0 0 19px #86bbdd50}
+.g-playing .meteor-projectile[data-trail="trail-sapphire"]::after{width:11px;height:11px;top:-2px;border-radius:3px;transform:rotate(45deg)}
+.g-playing .wl-muzzle-flash{z-index:9;width:18px;height:18px;animation:wl349-muzzle .16s ease-out forwards}
+@keyframes wl349-muzzle{0%{opacity:.94;transform:translate(-50%,-50%) scale(.42)}60%{opacity:.76;transform:translate(-50%,-50%) scale(1.18)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.62)}}
+.g-playing .flight-impact,.g-playing .meteor-debris{z-index:10}
+.g-playing .flight-impact::before{width:28px;height:28px;background:radial-gradient(circle,#ffffffd8 0 12%,color-mix(in srgb, var(--beam,#9ce6c0) 62%, white) 34%,color-mix(in srgb, var(--beam,#9ce6c0) 20%, transparent) 68%,transparent 78%);animation-duration:.38s}
+.g-playing .flight-impact::after{width:40px;height:40px;border:2px solid color-mix(in srgb, var(--beam,#9ce6c0) 65%, white);box-shadow:0 0 14px color-mix(in srgb, var(--beam,#9ce6c0) 36%, transparent);animation-duration:.42s}
+.g-playing .flight-impact.impact-hit::before{box-shadow:0 0 18px color-mix(in srgb, var(--beam,#9ce6c0) 44%, transparent)}
+.g-playing .impact-clear::before{width:72px;height:72px;animation-duration:.55s}
+.g-playing .impact-clear::after{width:78px;height:78px;animation-duration:.6s}
+.g-playing .meteor-debris i{animation-duration:.62s}
+@media(prefers-reduced-motion:reduce){.g-playing #flight-effects{overflow:hidden}.g-playing .meteor-projectile,.g-playing .flight-impact,.g-playing .meteor-debris,.g-playing .wl-muzzle-flash{display:none!important}}
+
+/* 3.50 — legible contact feedback, compatible with reduced motion. */
+.g-playing #flight-effects{z-index:9;overflow:hidden}
+.g-playing #flight-effects .meteor-projectile{width:clamp(38px,7vw,76px);height:5px;background:linear-gradient(90deg,transparent,var(--beam,#9ce6c0) 45%,#f7fffc 92%);box-shadow:0 0 9px var(--beam,#9ce6c0);}
+.g-playing #flight-effects .meteor-projectile[data-trail="trail-rose"]{height:6px;border-top:1px solid #ffdbef;border-bottom:1px solid #ffdbef}
+.g-playing #flight-effects .meteor-projectile[data-trail="trail-gold"]{width:clamp(44px,8vw,86px);height:5px}
+.g-playing #flight-effects .meteor-projectile[data-trail="trail-sapphire"]{height:7px;border-radius:70% 35% 35% 70%}
+.g-playing #enemy-art.meteor-hit .gear-art{animation:wl350-recoil .25s ease-out;transform-origin:50% 50%}
+@keyframes wl350-recoil{0%{transform:translate(0,-5px) rotate(calc(var(--wl-impact-r,4deg)*.5))}26%{transform:translate(var(--wl-impact-x,8px),-3px) rotate(var(--wl-impact-r,4deg))}52%{transform:translate(calc(var(--wl-impact-x,8px)*-.55),2px) rotate(calc(var(--wl-impact-r,4deg)*-.45))}76%{transform:translate(calc(var(--wl-impact-x,8px)*.2),-1px) rotate(calc(var(--wl-impact-r,4deg)*.2))}100%{transform:none}}
+.wl-hit-sparks{position:absolute;width:0;height:0;pointer-events:none;z-index:10}
+.wl-hit-sparks i{position:absolute;left:0;top:0;width:11px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--beam,#9ce6c0),#fff);animation:wl350-spark .34s ease-out forwards;transform-origin:0 50%}
+@keyframes wl350-spark{0%{opacity:.9;transform:rotate(var(--spin)) scale(.65)}65%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.4)}}
+.wl-static-beam{position:absolute;pointer-events:none;height:3px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,var(--beam,#9ce6c0) 40%,#eafff7);opacity:.8;z-index:9;box-shadow:0 0 4px var(--beam,#9ce6c0);border-radius:4px}
+.wl-static-impact{position:absolute;pointer-events:none;z-index:10;width:25px;height:25px;transform:translate(-50%,-50%);border:2px solid var(--beam,#9ce6c0);border-radius:50%;background:radial-gradient(circle,#e6fff5aa,transparent 65%);box-shadow:0 0 5px var(--beam,#9ce6c0)}
+.wl-static-impact.is-clear{width:54px;height:54px;background:transparent}
+@media(prefers-reduced-motion:reduce){.g-playing #enemy-art.meteor-hit .gear-art{animation:none!important}.wl-hit-sparks{display:none!important}}

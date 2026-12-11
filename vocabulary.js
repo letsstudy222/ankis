@@ -1017,27 +1017,38 @@
   // Visual effects only. One RAF for all flying tracers; no delayed callback can hit the next word.
   const flightMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const flightMobile = matchMedia("(max-width:720px)");
-  const flightQualityKey="wl-flight-quality-v1";
-  const qualitySelect=$("wl-flight-quality"), qualityStatus=$("wl-flight-quality-status");
-  let flightQuality="full";
-  try { const q=localStorage.getItem(flightQualityKey); if(["full","lite","static"].includes(q)) flightQuality=q; } catch {}
-  function effectiveFlightQuality(){return flightMotion.matches?"static":flightQuality;}
+  const flightQualityKey="wl-flight-quality-v2";
+  const qualitySelect=$("wl-flight-quality"), qualityStatus=$("wl-flight-quality-status"), enableFlight=$("wl-flight-enable");
+  let flightQuality="auto";
+  const qualityOptions=["auto","full","lite","static"];
+  try {
+    const q=localStorage.getItem(flightQualityKey), old=localStorage.getItem("wl-flight-quality-v1");
+    if(qualityOptions.includes(q)) flightQuality=q;
+    else if(["lite","static"].includes(old)) flightQuality=old;
+  } catch {}
+  // Auto respects the OS. An explicit Full/Lite selection enables gameplay movement,
+  // without forcing decorative background animation against the OS preference.
+  function effectiveFlightQuality(){return flightQuality==="auto"?(flightMotion.matches?"static":"full"):flightQuality;}
   function flightIsStatic(){return effectiveFlightQuality()==="static";}
   function flightIsLite(){return effectiveFlightQuality()==="lite";}
   function refreshFlightQuality(){
-    $("arena").dataset.fxQuality=effectiveFlightQuality();
+    const mode=effectiveFlightQuality();
+    $("arena").dataset.fxQuality=mode;
     qualitySelect.value=flightQuality;
-    qualityStatus.textContent=flightMotion.matches?"Thiết bị yêu cầu giảm chuyển động: đang dùng hiệu ứng tĩnh.":({full:"Đầy đủ: đạn, phản lực, bụi đá và mảnh vỡ.",lite:"Nhẹ: giữ đạn và va chạm, giảm hạt và chuyển động nền.",static:"Tĩnh: dấu sáng và dấu trúng, không có đạn bay hoặc rung."})[flightQuality];
+    enableFlight.hidden=mode!=="static";
+    qualityStatus.textContent=mode==="static"?(flightQuality==="auto"?"Tự động: thiết bị đang yêu cầu giảm chuyển động. Đạn bay đang tắt. Bấm Bật đạn bay trong trận hoặc chọn Nhẹ/Đầy đủ.":"Tĩnh: dấu sáng tại nòng và điểm trúng, không có đạn bay."):({full:"Đầy đủ: đạn bay, phản lực, bụi đá và mảnh vỡ.",lite:"Nhẹ: giữ đạn bay và phản lực, giảm hạt và chuyển động nền."})[mode]+(flightMotion.matches?" Đã bật chuyển động chiến đấu theo lựa chọn của bạn; nền vẫn giảm chuyển động.":"");
   }
-  qualitySelect.onchange=()=>{
-    if(!["full","lite","static"].includes(qualitySelect.value))return;
-    flightQuality=qualitySelect.value;refreshFlightQuality();
+  function setFlightQuality(value){
+    if(!qualityOptions.includes(value))return;
+    flightQuality=value;refreshFlightQuality();
     try{localStorage.setItem(flightQualityKey,flightQuality);}catch{qualityStatus.textContent+=" Không lưu được lựa chọn cho lần mở sau.";}
-    if(session?.mode==="game") reconcileFlightQuality();
-  };
+    if(session?.mode==="game")reconcileFlightQuality();
+  }
+  qualitySelect.onchange=()=>setFlightQuality(qualitySelect.value);
+  enableFlight.onclick=()=>{setFlightQuality(flightMotion.matches?"lite":"full");if(session?.mode==="game")$("answer").focus({preventScroll:true});};
   flightMotion.addEventListener?.("change",()=>{refreshFlightQuality();if(session?.mode==="game")reconcileFlightQuality();});
   refreshFlightQuality();
-  let flightShots = [], flightFxFrame = 0, flightBurst = null, flightMuzzleIndex = 0;
+  let flightShots = [], flightFxFrame = 0, flightBurst = null;
   let flightLaunchAnimations = [], flightImpactAnimation = null;
   // One expiration scheduler for temporary effects; no per-particle timers survive a reset.
   const flightExpiry=new Map();let flightExpiryTimer=0;
@@ -1059,7 +1070,7 @@
     if(!flightIsStatic())return;
     const burst=flightBurst,g=flightGeometry(),wasDestroyed=$("enemy").classList.contains("meteor-destroyed");
     // Preserve completed damage even when an OS preference changes mid-flight.
-    for(const shot of flightShots)addImpactMark(flightContact(g,shot.offset));
+    for(const shot of flightShots)addImpactMark(flightContact(g));
     resetFlightFx(true);
     if(burst && session?.resolved)completeFlightFx(burst,g);
     else if(wasDestroyed)$("enemy").classList.add("meteor-destroyed","wl-pause-settled");
@@ -1077,7 +1088,7 @@
     stopLaunchMotion();
     stopImpactMotion();
     cancelAnimationFrame(flightFxFrame); flightFxFrame = 0;
-    flightShots = []; flightBurst = null; flightMuzzleIndex = 0;
+    flightShots = []; flightBurst = null;
     invalidateFlightTravel();
     $("enemy").classList.remove("meteor-arriving");
     clearFxExpiry();
@@ -1095,7 +1106,7 @@
   function settleFlightFxForPause() {
     if(session?.mode!=="game")return;
     const enemy=$("enemy"), wasDestroyed=enemy.classList.contains("meteor-destroyed"), burst=flightBurst;
-    if(flightShots.length){const g=flightGeometry();for(const shot of flightShots)addImpactMark(flightContact(g,shot.offset));}
+    if(flightShots.length){const g=flightGeometry();for(const shot of flightShots)addImpactMark(flightContact(g));}
     resetFlightFx(true);
     if(wasDestroyed || (burst && session.resolved))enemy.classList.add("meteor-destroyed","wl-pause-settled");
   }
@@ -1113,22 +1124,21 @@
       sx:ship.left+ship.width/2-layer.left,sy:ship.top+ship.height*.26-layer.top,
       layer, targetMatrix:svg?.getScreenCTM(),targetId:art.querySelector("[data-gear-art]")?.dataset.gearArt};
   }
-  function flightContact(g,offset=0) {
+  function flightContact(g) {
     const matrix=g.targetMatrix;
     if(!matrix)return {x:g.x,y:g.contactY};
     const id=g.targetId;
-    // Follow the lower silhouette as the point of contact varies across the hull.
-    const lx=80+offset;
-    const ly=id==="target-meteor"?(lx<66?96+(lx-43)*9/23:lx<=96?105+(lx-66)*3/30:108-(lx-96)*17/25):id==="target-jelly"?74-9*Math.pow(offset/48,2):66+22*Math.sqrt(Math.max(0,1-Math.pow(offset/67,2)));
+    // Fixed centerline contact on the lower silhouette; no per-letter aim spread.
+    const lx=80;
+    const ly=id==="target-meteor"?106.4:id==="target-jelly"?74:88;
     const pt=new DOMPoint(lx,ly).matrixTransform(matrix),layer=g.layer;
-    return {x:pt.x-layer.left,y:pt.y-layer.top,lx,ly};
+    return {x:g.x,y:pt.y-layer.top,lx,ly};
   }
   // Decals live inside the moving SVG, never in the arena overlay or saved learning data.
   const MAX_IMPACT_MARKS=10;
   function clearImpactMarks(){
     $("enemy-art").querySelectorAll(".wl-impact-marks").forEach(el=>el.remove());
   }
-  function flightHitOffset(index){return [0,-10,10,-19,19,-5,5,-25,25][index%9];}
   function svgPart(tag,attrs){
     const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
     for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
@@ -1156,21 +1166,20 @@
     if(rock){
       mark.append(svgPart("path",{class:"wl-mark-rim",d:"M-5 -1 -3 -4 1 -5 5 -2 4 2 0 4 -4 2Z"}),svgPart("path",{class:"wl-mark-pit",d:"M-3.5 -1 -1.5 -3 2 -2.6 3.2 0 1 2.5 -2 1.8Z"}),svgPart("path",{class:"wl-mark-edge",d:"M-4 1 -1 3 3 2 M3 -2 5 -4"}));
     }else if(jelly){
-      mark.append(svgPart("ellipse",{class:"wl-mark-glow",rx:4.5,ry:3}),svgPart("path",{class:"wl-mark-energy-line",d:"M-2.8 0 0 -2.5 2.8 0 0 2.5Z"}));
+      mark.append(svgPart("path",{class:"wl-mark-glow",d:"M-4 1 -1 -3 1 -1 4 -2 2 1 0 3Z"}),svgPart("path",{class:"wl-mark-energy-line",d:"M-2 1 0 -2 1 0 3 -1"}));
     }else{
-      mark.append(svgPart("ellipse",{class:"wl-mark-scorch",rx:5,ry:3.5}),svgPart("path",{class:"wl-mark-metal-edge",d:"M-3 -1 1 -2.3 3 0 1 1.5"}));
+      mark.append(svgPart("path",{class:"wl-mark-scorch",d:"M-5 0 -2 -3 2 -2 5 0 1 3 -2 2Z"}),svgPart("path",{class:"wl-mark-metal-edge",d:"M-3 -1 1 -2.3 3 0"}));
     }
     layer.append(mark);
   }
-  // Visual-only muzzle positions in the existing ship SVG viewBox. One shot per accepted letter.
+  // Fixed centerline muzzle for every ship; recoil remains visual only.
   function flightMuzzle(g) {
     const ship=$("guardian-ship"), svg=ship.querySelector("svg"), art=ship.querySelector("[data-gear-art]");
-    const points={"ship-scout":[[80,8]],"ship-kite":[[43,57],[117,57]],"ship-manta":[[30,61],[130,61]],"ship-phoenix":[[22,15],[138,15]]}[art?.dataset.gearArt] || [[80,8]];
-    if(!svg) return {x:g.sx,y:g.sy};
-    const point=points[flightMuzzleIndex++%points.length], matrix=svg.getScreenCTM();
+    const noseY={"ship-scout":8,"ship-kite":10,"ship-manta":18,"ship-phoenix":17}[art?.dataset.gearArt] ?? 8;
+    const matrix=svg?.getScreenCTM();
     if(!matrix) return {x:g.sx,y:g.sy};
-    const layer=g.layer, p=new DOMPoint(...point).matrixTransform(matrix);
-    return {x:p.x-layer.left,y:p.y-layer.top};
+    const p=new DOMPoint(80,noseY).matrixTransform(matrix);
+    return {x:g.sx,y:p.y-g.layer.top};
   }
   function placeFx(node, x, y) {
     node.style.left = `${x}px`; node.style.top = `${y}px`;
@@ -1201,26 +1210,32 @@
     const flash=document.createElement("span");flash.className="wl-muzzle-flash";
     flash.style.setProperty("--beam",flightBeamColor());
     flash.style.setProperty("--launch-angle",`${angle}rad`);
-    placeFx(flash,muzzle.x,muzzle.y);addFlightFx(flash,112);
+    // Tiny spent energy flecks, not physical shell casings. Full quality only.
+    if(!flightIsLite())for(let i=0;i<2;i++){
+      const fleck=document.createElement("i");fleck.className="wl-launch-fleck";
+      fleck.style.setProperty("--fleck-y",`${i===0?-8:9}px`);
+      fleck.style.setProperty("--fleck-x",`${i===0?-13:-18}px`);flash.append(fleck);
+    }
+    placeFx(flash,muzzle.x,muzzle.y);addFlightFx(flash,flightIsLite()?110:175);
     if(!hull || typeof hull.animate!=="function") return;
     // Continue from the previous kick, bounded to one kick even on bulk input.
     const previous=getComputedStyle(hull).translate;
     const [px,py]=previous==="none"?[0,0]:previous.split(/\s+/).map(parseFloat);
-    const clamp=n=>Math.max(-5,Math.min(5,Number.isFinite(n)?n:0));
-    const magnitude=flightMobile.matches?3.4:4.8;
+    const magnitude=flightMobile.matches?4.2:6;
+    const clamp=n=>Math.max(-magnitude,Math.min(magnitude,Number.isFinite(n)?n:0));
     const dx=-Math.cos(angle)*magnitude,dy=-Math.sin(angle)*magnitude;
     const shift=(x,y)=>`${x.toFixed(2)}px ${y.toFixed(2)}px`;
     stopLaunchMotion();
     flightLaunchAnimations.push(hull.animate([
-      {translate:shift(clamp(px),clamp(py)),offset:0,easing:"cubic-bezier(.15,.65,.25,1)"},
-      {translate:shift(dx,dy),offset:.18,easing:"ease-out"},
+      {translate:shift(clamp(px),clamp(py)),offset:0,easing:"cubic-bezier(.08,.78,.23,1)"},
+      {translate:shift(dx,dy),offset:.13,easing:"ease-out"},
       {translate:shift(dx*.20,dy*.20),offset:.62,easing:"ease-out"},
       {translate:"0px 0px",offset:1}
-    ],{duration:142,fill:"none"}));
+    ],{duration:150,fill:"none"}));
     for(const plume of flightIsLite()?[]:hull.querySelectorAll(".wl-engine-plume")){
       // Individual CSS scale combines with the existing idle transform.
       flightLaunchAnimations.push(plume.animate([
-        {scale:"1 1",offset:0},{scale:".88 1.24",offset:.24},
+        {scale:"1 1",offset:0},{scale:".90 1.32",offset:.16},
         {scale:".98 1.06",offset:.65},{scale:"1 1",offset:1}
       ],{duration:145,fill:"none",easing:"ease-out"}));
     }
@@ -1240,7 +1255,7 @@
     const hit=document.createElement("span");
     hit.className=`wl-static-impact${kind==="clear"?" is-clear":""}`;
     hit.style.setProperty("--beam",flightBeamColor());
-    const contact=kind==="hit"?flightContact(g,flightHitOffset(flightMuzzleIndex)):g;placeFx(hit,contact.x,contact.y);
+    const contact=kind==="hit"?flightContact(g):g;placeFx(hit,contact.x,contact.y);
     if(kind==="hit" && muzzle)addImpactMark(contact);
     addFlightFx(hit,kind==="hit"?320:650);
   }
@@ -1253,7 +1268,7 @@
     const art=$("enemy-art"), hull=art.querySelector(".gear-art");
     if(!hull || typeof hull.animate!=="function" || flightIsStatic() || session?.paused)return;
     const boss=$("arena").classList.contains("g-boss"), mobile=flightMobile.matches;
-    const magnitude=(mobile?6:9)*(boss?.57:1)*Math.min(1.10,1+(count-1)*.035);
+    const magnitude=(mobile?8:12)*(boss?.57:1)*Math.min(1.08,1+(count-1)*.025);
     const dx=Math.cos(contact.angle)*magnitude,dy=Math.sin(contact.angle)*magnitude;
     const torque=Math.max(-1,Math.min(1,((contact.x-g.x)*Math.sin(contact.angle)-(contact.y-g.y)*Math.cos(contact.angle))/18));
     const rot=torque*(boss?2.4:4.5);
@@ -1263,17 +1278,18 @@
     const pose=(k,offset,easing)=>({translate:shift(dx*k,dy*k),rotate:`${(rot*k).toFixed(2)}deg`,offset,easing});
     stopImpactMotion(); art.classList.add("meteor-hit");
     const anim=hull.animate([
-      {translate:shift(cap(prev[0],10),cap(prev[1],10)),rotate:`${cap(prevRot,5)}deg`,offset:0,easing:"cubic-bezier(.12,.78,.22,1)"},
-      pose(1,.14,"ease-out"),pose(-.23,.48,"ease-in-out"),pose(.11,.73,"ease-out"),pose(0,1,"linear")
+      {translate:shift(cap(prev[0],13),cap(prev[1],13)),rotate:`${cap(prevRot,5)}deg`,offset:0,easing:"cubic-bezier(.12,.78,.22,1)"},
+      pose(1,.10,"ease-out"),pose(-.18,.46,"ease-in-out"),pose(.065,.72,"ease-out"),pose(0,1,"linear")
     ],{duration:boss?230:205,fill:"none"});
     flightImpactAnimation=anim;
     anim.onfinish=()=>{if(flightImpactAnimation===anim){flightImpactAnimation=null;art.classList.remove("meteor-hit");}};
   }
   function spawnFlightImpact(x,y,kind,angle=-Math.PI/2) {
     const impact = document.createElement("span");
-    impact.className = `flight-impact impact-${kind}`;
+    impact.className = `wl-contact-flash wl-contact-${kind}`;
     impact.style.setProperty("--beam", flightBeamColor());
-    placeFx(impact,x,y); addFlightFx(impact,kind==="hit"?310:760);
+    impact.style.setProperty("--contact-angle",`${angle}rad`);
+    placeFx(impact,x,y); addFlightFx(impact,kind==="hit"?175:300);
     if(kind==="hit") {
       const rock=!!$("enemy-art").querySelector(".wl-rock-body");
       const sparks=document.createElement("span");sparks.className="wl-hit-sparks";
@@ -1283,14 +1299,17 @@
       const count=Math.min(flightIsLite()?3:(rock?7:5),Math.max(0,particleLimit-existing));
       for(let i=0;i<count;i++) {
         const bit=document.createElement("i"),dust=rock&&i>=4;
-        const spread=[-.95,-.42,.43,1.05,-.7,.22,1.26][i];
-        const a=angle+Math.PI+spread, radius=dust?13+(i%3)*5:19+(i%3)*9;
+        const spread=[-1.16,-.42,.52,1.20,-.83,.24,1.40][i];
+        const a=angle+Math.PI+spread, radius=dust?17+(i%3)*7:23+(i%3)*10;
         if(dust)bit.className="wl-rock-chip";
         bit.style.setProperty("--dx",`${Math.cos(a)*radius}px`);
         bit.style.setProperty("--dy",`${Math.sin(a)*radius}px`);
-        bit.style.setProperty("--spin",`${a}rad`);sparks.append(bit);
+        bit.style.setProperty("--spin",`${a}rad`);
+        bit.style.setProperty("--spark-len",`${(flightMobile.matches?.8:1)*[13,9,16,11,5,4,6][i]}px`);
+        bit.style.setProperty("--spark-ms",`${dust?290+(i%3)*20:190+(i%3)*35}ms`);
+        sparks.append(bit);
       }
-      if(count)addFlightFx(sparks,350);
+      if(count)addFlightFx(sparks,360);
     }
   }
   // Final contact is resolved visually, never used to delay pronunciation or learning.
@@ -1299,21 +1318,25 @@
     const material=rock?"rock":jelly?"energy":"metal";
     const mobile=flightMobile.matches;
     const angle=contact?.angle??-Math.PI/2, ux=Math.cos(angle),uy=Math.sin(angle);
-    const hit=document.createElement("span");hit.className="flight-impact impact-clear wl-final-impact";
-    hit.style.setProperty("--beam",flightBeamColor());placeFx(hit,contact?.x??g.x,contact?.y??g.y);addFlightFx(hit,450);
+    const hit=document.createElement("span");hit.className="wl-contact-flash wl-contact-final";
+    hit.style.setProperty("--beam",flightBeamColor());
+    hit.style.setProperty("--contact-angle",`${angle}rad`);
+    placeFx(hit,contact?.x??g.x,contact?.y??g.y);addFlightFx(hit,265);
     const debris=document.createElement("span");debris.className="meteor-debris wl-final-debris";debris.dataset.material=material;
     debris.style.setProperty("--beam",flightBeamColor());placeFx(debris,g.x,g.y);
     const count=flightIsLite()?(mobile?4:5):(mobile?7:9), sizeScale=mobile?.82:1;
     for(let i=0;i<count;i++){
-      const bit=document.createElement("i"),a=angle+i*Math.PI*2/count+(i%2?.12:-.12),r=(31+(i%3)*10)*sizeScale;
-      const dx=Math.cos(a)*r+ux*13*sizeScale,dy=Math.sin(a)*r+uy*13*sizeScale;
+      const bit=document.createElement("i"),a=angle+i*Math.PI*2/count+(i%2?.12:-.12),r=(40+(i%3)*11)*sizeScale;
+      const dx=Math.cos(a)*r+ux*15*sizeScale,dy=Math.sin(a)*r+uy*15*sizeScale;
       bit.style.setProperty("--dx",`${dx.toFixed(2)}px`);bit.style.setProperty("--dy",`${dy.toFixed(2)}px`);
-      bit.style.setProperty("--start-x",`${(Math.cos(a)*8*sizeScale).toFixed(2)}px`);bit.style.setProperty("--start-y",`${(Math.sin(a)*8*sizeScale).toFixed(2)}px`);
-      bit.style.setProperty("--spin",`${(i%2?1:-1)*(55+i*19)}deg`);bit.style.setProperty("--size",`${(9+i%3*3)*sizeScale}px`);
-      bit.style.setProperty("--fragment-ms",`${440+(i%3)*45}ms`);debris.append(bit);
+      const startRadius=(13+(i%3)*3)*sizeScale;
+      bit.style.setProperty("--start-x",`${(Math.cos(a)*startRadius).toFixed(2)}px`);bit.style.setProperty("--start-y",`${(Math.sin(a)*startRadius).toFixed(2)}px`);
+      bit.style.setProperty("--start-rot",`${i*37-80}deg`);
+      bit.style.setProperty("--spin",`${(i%2?1:-1)*(55+i*19)}deg`);bit.style.setProperty("--size",`${(12+i%3*3)*sizeScale}px`);
+      bit.style.setProperty("--fragment-ms",`${395+(i%3)*55}ms`);debris.append(bit);
     }
-    addFlightFx(debris,590);
-    art.style.setProperty("--final-x",`${ux*5}px`);art.style.setProperty("--final-y",`${uy*5}px`);
+    addFlightFx(debris,545);
+    art.style.setProperty("--final-x",`${ux*7}px`);art.style.setProperty("--final-y",`${uy*7}px`);
     art.style.setProperty("--final-rot",`${ux*5}deg`);
   }
   function completeFlightFx(kind, geometry, contact=null) {
@@ -1324,7 +1347,7 @@
       if(flightIsStatic() || session?.paused) staticFlightFeedback(geometry,null,kind);
       else if(kind==="clear") {
         // Replace ordinary hit flashes with one readable final burst.
-        layer.querySelectorAll(".impact-hit,.wl-hit-sparks").forEach(el=>el.remove());
+        layer.querySelectorAll(".impact-hit,.wl-contact-hit,.wl-hit-sparks").forEach(el=>el.remove());
         spawnFinalBurst(geometry,contact);enemy.classList.add("wl-final-break");
       }
       else spawnFlightImpact(geometry.x,geometry.y,kind);
@@ -1340,10 +1363,11 @@
     }
     const g=flightGeometry(); const contacts=[];
     flightShots=flightShots.filter(shot=>{
-      const target=flightContact(g,shot.offset);
+      const target=flightContact(g);
       const t=Math.min(1,Math.max(0,(now-shot.start)/shot.duration));
+      shot.node.style.visibility=now<shot.start?"hidden":"visible";
       if(t>=1){shot.node.remove();contacts.push({...target,angle:Math.atan2(target.y-shot.y,target.x-shot.x),final:!!shot.final});return false;}
-      // Near-linear flight. The head follows the moving surface; the short tail never reaches the muzzle.
+      // Straight centerline flight; only vertical target movement is tracked. Short tail stays detached.
       const dx=target.x-shot.x,dy=target.y-shot.y;
       const x=shot.x+dx*t,y=shot.y+dy*t,angle=Math.atan2(dy,dx);
       const emergence=Math.max(.035,Math.min(1,Math.hypot(x-shot.x,y-shot.y)/shot.length));
@@ -1383,23 +1407,25 @@
       let lastMuzzle=null,lastAngle=0;
       // Resolve the same target and layer geometry once for the whole accepted input batch.
       for(let i=0;i<count;i++){
-        const muzzle=flightMuzzle(g), index=flightMuzzleIndex;
-        const offset=flightHitOffset(index),target=flightContact(g,offset);
+        const muzzle=flightMuzzle(g),target=flightContact(g);
         const angle=Math.atan2(target.y-muzzle.y,target.x-muzzle.x), distance=Math.hypot(target.x-muzzle.x,target.y-muzzle.y);
         if(flightShots.length+fresh.length>=48){addImpactMark(target);continue;}
-        const shot=document.createElement("span");shot.className="meteor-projectile";
+        const shot=document.createElement("span");shot.className="wl-flight-bolt";
+        const length=Math.min(flightMobile.matches?44:56,Math.max(14,distance*.30));
+        shot.style.width=`${length}px`;
+        const tail=document.createElement("i"),head=document.createElement("b");
+        tail.className="wl-bolt-tail";head.className="wl-bolt-head";shot.append(tail,head);
         shot.dataset.trail=$("arena").dataset.trail || "trail-mint";
         shot.style.setProperty("--beam",flightBeamColor());
         shot.style.transform=`translate(${muzzle.x}px,${muzzle.y}px) rotate(${angle}rad) scaleX(.035) translate(-100%,-50%)`;
         batch.append(shot);
-        const variation=[1,.94,1.06,.91,1.09][index%5];
-        fresh.push({node:shot,x:muzzle.x,y:muzzle.y,offset,length:38,start:0,duration:Math.max(140,Math.min(260,distance/1.65*variation))});
+        fresh.push({node:shot,x:muzzle.x,y:muzzle.y,length,start:0,duration:Math.max(flightMobile.matches?210:250,Math.min(flightMobile.matches?350:430,distance/1.08))});
         lastMuzzle=muzzle;lastAngle=angle;
       }
       if(fresh.length){
         $("flight-effects").append(batch);
-        const length=fresh[0].node.offsetWidth||38, start=performance.now();
-        for(const shot of fresh){shot.length=length;shot.start=start;flightShots.push(shot);}
+        const start=performance.now();
+        fresh.forEach((shot,i)=>{shot.start=start+Math.min(i*13,78);flightShots.push(shot);});
         // One recoil per input event. Individual letter input still gives one launch per letter.
         launchFeedback(lastMuzzle,lastAngle);
       }

@@ -4693,3 +4693,58 @@ body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-wi
 /* 3.58 — settled contacts stay still while paused; do not replay destruction on resume. */
 .g-playing #enemy.wl-pause-settled.meteor-destroyed #enemy-art{animation:none!important;opacity:0;transition:none!important}
 .g-playing #arena:has(#pause-overlay:not([hidden])) #enemy-art .wl-rock-crack{transition:none}
+
+
+/* 3.59 — finite high-contrast projectiles; no circular contact markers. */
+#wl-flight-enable[hidden],#session:not(:has(#arena:not([hidden]))) #wl-flight-enable{display:none!important}
+#wl-flight-enable{display:block;margin:0 0 6px auto;flex:none;font-size:12px;padding:5px 10px;min-height:32px;color:#f2f5e6;background:#25483f;border:1px solid #91d9bb;border-radius:7px;white-space:nowrap}
+.g-playing #flight-effects{z-index:10;overflow:hidden}
+.g-playing #flight-effects>.wl-flight-bolt{position:absolute;display:block;left:0;top:0;z-index:11;height:10px;pointer-events:none;transform-origin:0 0;will-change:transform;filter:drop-shadow(0 0 3px #ffe9b577);}
+.g-playing #flight-effects>.wl-flight-bolt .wl-bolt-head{position:absolute;right:0;top:0;width:36%;height:100%;clip-path:polygon(0 15%,69% 0,100% 50%,69% 100%,0 85%,13% 50%);background:linear-gradient(180deg,#fffbed 0 24%,#fff3bc 30% 63%,#b89456 72%,#eacb90 100%);}
+.g-playing #flight-effects>.wl-flight-bolt .wl-bolt-tail{position:absolute;left:0;right:30%;top:2px;bottom:2px;clip-path:polygon(0 50%,78% 10%,100% 0,100% 100%,78% 90%);background:linear-gradient(90deg,transparent 0%,var(--beam,#9ce6c0) 34%,#ffe5a2 85%,#fff5cc 100%);}
+.g-playing #flight-effects>.wl-flight-bolt[data-trail="trail-sapphire"] .wl-bolt-head{background:linear-gradient(180deg,#f1faff 0 25%,#c5e9f4 30% 63%,#6d94ad 72%,#bbdeeb 100%)}
+.g-playing #flight-effects>.wl-flight-bolt.wl-finisher-shot .wl-bolt-head{background:linear-gradient(180deg,#fff 0 38%,#fff4ce 42% 73%,#e6ba73 100%)}
+.g-playing #flight-effects>.wl-flight-bolt.wl-finisher-shot{filter:drop-shadow(0 0 5px #ffe3a0a0)}
+.g-playing #arena[data-fx-quality=lite] .wl-flight-bolt{filter:none}
+/* Impact is an irregular, short-lived flash, not a reticle, halo, or expanding ring. */
+.g-playing #flight-effects>.wl-contact-flash,.g-playing #flight-effects>.wl-static-impact{position:absolute;z-index:12;pointer-events:none;width:28px;height:24px;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(135deg,#fffdf3 0%,#fff2c7 34%,#f3b968 68%,transparent 94%)!important;clip-path:polygon(0 54%,34% 39%,22% 0,48% 31%,83% 6%,68% 42%,100% 52%,63% 60%,77% 100%,46% 72%,21% 93%,29% 65%);transform:translate(-50%,-50%);animation:wl359-flash 150ms ease-out forwards}
+.g-playing #flight-effects>.wl-contact-final{width:64px;height:55px;animation-duration:220ms}
+.g-playing #flight-effects>.wl-contact-learn{width:17px;height:14px;opacity:.75}
+.g-playing #flight-effects>.wl-static-impact{width:17px;height:15px;animation:none!important;opacity:.85}
+.g-playing #flight-effects>.wl-static-impact.is-clear{width:33px;height:28px;animation:none!important}
+.g-playing #flight-effects>.wl-static-muzzle{width:13px;height:10px;border-radius:0;clip-path:polygon(0 50%,36% 30%,50% 0,64% 30%,100% 50%,64% 70%,50% 100%,36% 70%);background:#fff2c4}
+@keyframes wl359-flash{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
+.g-playing #enemy-art .wl-mark-rim{fill:#575966;stroke:none}
+.g-playing #enemy-art .wl-mark-pit{fill:#192333;stroke:none}
+.g-playing #enemy-art .wl-mark-edge{stroke:#a99f8e;stroke-width:.65;opacity:.6}
+.g-playing #enemy-art .wl-mark-glow,.g-playing #enemy-art .wl-mark-scorch{stroke:none}
+.g-playing #flight-effects>.wl-hit-sparks i:not(.wl-rock-chip){background:linear-gradient(90deg,#fff9df 0%,#f2c685 55%,transparent 100%)}
+@media(max-width:720px){.g-playing #flight-effects>.wl-flight-bolt{height:8px}.g-playing #flight-effects>.wl-contact-flash{width:23px;height:19px}.g-playing #flight-effects>.wl-contact-final{width:50px;height:42px}.g-playing #meteor-round-progress{flex-wrap:wrap}}
+/* Explicit opt-in to gameplay motion overrides only old VFX visibility rules. OS background preference remains honored. */
+@media(prefers-reduced-motion:reduce){
+ .g-playing #arena:is([data-fx-quality=full],[data-fx-quality=lite]) #flight-effects>:is(.wl-muzzle-flash,.wl-hit-sparks,.wl-final-debris){display:block!important}
+ .g-playing #arena:is([data-fx-quality=full],[data-fx-quality=lite]) #enemy.wl-final-break.meteor-destroyed #enemy-art{animation:wl356-break .31s ease-out forwards!important}
+}
+
+/* 3.60 — compact directional feedback; retain 3.59 bolt geometry and timing. */
+.g-playing #flight-effects>.wl-muzzle-flash{z-index:12;width:30px;height:22px;animation:none;overflow:visible}
+.g-playing #flight-effects>.wl-muzzle-flash::before{left:13px;top:1px;width:23px;height:20px;background:linear-gradient(90deg,#fffde9 0%,#ffdb8e 32%,#ed9953 69%,transparent 100%);clip-path:polygon(0 42%,36% 11%,29% 40%,100% 49%,31% 61%,45% 91%,0 58%);animation:wl360-launch-flare 86ms ease-out forwards;transform-origin:0 50%}
+.g-playing #flight-effects>.wl-muzzle-flash::after{left:9px;top:3px;width:15px;height:16px;border-radius:0;clip-path:polygon(0 50%,36% 25%,48% 0,64% 28%,100% 50%,64% 70%,48% 100%,36% 74%);background:radial-gradient(ellipse,#fff 0 25%,#fff0b8 52%,#eeb264 90%);animation:wl360-launch-core 62ms ease-out forwards}
+@keyframes wl360-launch-flare{0%{opacity:1;transform:scale(.80,.86)}30%{opacity:.92;transform:scale(1.1,1)}100%{opacity:0;transform:scale(.45,.4)}}
+@keyframes wl360-launch-core{0%{opacity:1;transform:scale(1)}35%{opacity:.93;transform:scale(.95)}100%{opacity:0;transform:scale(.42)}}
+.g-playing #flight-effects>.wl-muzzle-flash .wl-launch-fleck{position:absolute;left:15px;top:10px;width:4px;height:2px;background:#ffc981;box-shadow:0 0 3px #fbc27366;animation:wl360-fleck 155ms ease-out forwards;pointer-events:none}
+@keyframes wl360-fleck{0%{opacity:.8;transform:translate(0,0) rotate(0deg)}55%{opacity:.58}100%{opacity:0;transform:translate(var(--fleck-x),var(--fleck-y)) rotate(90deg) scale(.5)}}
+/* No circles, expanding outlines or targeting markers. */
+.g-playing #flight-effects>.wl-contact-flash{width:25px;height:20px;background:linear-gradient(90deg,#ffe5a2 0%,#fff 36%,#fff8d9 51%,#eab273 82%,transparent 100%)!important;clip-path:polygon(0 43%,33% 31%,13% 0,51% 24%,87% 9%,70% 37%,100% 52%,66% 61%,79% 91%,41% 71%,8% 98%,24% 61%);animation:wl360-contact 125ms ease-out forwards}
+@keyframes wl360-contact{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--contact-angle,0rad)) scale(.72)}20%{opacity:1;transform:translate(-50%,-50%) rotate(var(--contact-angle,0rad)) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--contact-angle,0rad)) scale(.35)}}
+.g-playing #flight-effects>.wl-contact-learn{width:15px;height:12px;animation-duration:110ms}
+.g-playing #flight-effects>.wl-contact-final{width:39px;height:33px;animation-duration:180ms}
+.g-playing #flight-effects>.wl-hit-sparks i:not(.wl-rock-chip){width:var(--spark-len,12px);height:2px;animation:wl360-spark var(--spark-ms,225ms) cubic-bezier(.12,.65,.25,1) forwards;background:linear-gradient(90deg,#fff8dd 0%,#ffd28f 30%,#efaa6a 62%,transparent 100%)}
+.g-playing #flight-effects>.wl-hit-sparks i.wl-rock-chip{width:var(--spark-len,5px);height:4px;animation:wl360-spark var(--spark-ms,310ms) cubic-bezier(.12,.65,.25,1) forwards}
+@keyframes wl360-spark{0%{opacity:.96;transform:rotate(var(--spin)) scale(.8)}25%{opacity:.92;transform:translate(calc(var(--dx)*.37),calc(var(--dy)*.37)) rotate(var(--spin)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.38)}}
+/* Reuse animation names for the existing explicit-motion opt-in. */
+@keyframes wl356-break{0%{opacity:1;translate:0 0;rotate:0deg;scale:1}13%{opacity:.80;translate:var(--final-x,0px) var(--final-y,-5px);rotate:var(--final-rot,0deg);scale:1.035}48%{opacity:.12;translate:var(--final-x,0px) var(--final-y,-5px);rotate:var(--final-rot,0deg);scale:1.02}78%,100%{opacity:0;translate:var(--final-x,0px) var(--final-y,-5px);rotate:var(--final-rot,0deg);scale:1}}
+@keyframes wl356-fragment{0%{opacity:.98;transform:translate(calc(var(--start-x) - 50%),calc(var(--start-y) - 50%)) rotate(var(--start-rot,0deg)) scale(1)}20%{opacity:.97}68%{opacity:.6}100%{opacity:0;transform:translate(calc(var(--dx) - 50%),calc(var(--dy) - 50%)) rotate(var(--spin)) scale(.50)}}
+.g-playing #flight-effects>.wl-final-debris[data-material="rock"] i:nth-child(3n+2){clip-path:polygon(0 30%,44% 0,91% 17%,100% 55%,73% 100%,18% 79%);background:linear-gradient(145deg,#c6baac,#828da0 48%,#3c4a60 50%,#69768c)}
+.g-playing #flight-effects>.wl-final-debris[data-material="rock"] i:nth-child(3n){clip-path:polygon(20% 0,95% 19%,100% 70%,52% 100%,0 60%)}
+@media(max-width:720px){.g-playing #flight-effects>.wl-contact-flash{width:21px;height:17px}.g-playing #flight-effects>.wl-contact-learn{width:14px;height:12px}.g-playing #flight-effects>.wl-contact-final{width:31px;height:26px}}

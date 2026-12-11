@@ -324,3 +324,129 @@ LetsStudy Word Lab: học từ vựng và luyện câu, thư viện flashcard, g
 - Đạn dài, đầu đạn đến bề mặt mục tiêu, tia lửa nhỏ khi trúng; rung cục bộ giảm dần 250 ms.
 - Chế độ giảm chuyển động: vệt bắn và vòng trúng tĩnh thay vì tắt hoàn toàn hiệu ứng.
 - Không đổi âm thanh, lịch 3/3, phần thưởng, kho từ, thời gian trả lời.
+
+
+## 3.51.0 - Đạn có lực hơn, bỏ cảm giác tia laser
+- Chuyển hiệu ứng bắn từ dạng tia kéo dài sang đầu đạn + vệt sáng ngắn.
+- Thêm quỹ đạo cong nhẹ để tạo cảm giác bắn có lực, không thẳng đơ như laser.
+- Tăng tia lửa tại điểm chạm và giữ rung lắc cục bộ của thiên thạch.
+- Cập nhật mã phiên bản trong HTML để tránh bị dính cache CSS/JS cũ trên GitHub Pages.
+
+
+---
+
+# Word Lab — Lộ trình tái thiết kế cảm giác chiến đấu Vệ binh
+
+Ngày ghi nhận: 2026-12-11. Trạng thái: kế hoạch, 0/7 giai đoạn triển khai mới. Nền mã nguồn: bộ triển khai 3.51.0 (99 file, ZIP đã kiểm tra toàn vẹn). Không tự sửa repository hoặc triển khai trong lượt lập kế hoạch.
+
+## Nguồn tham chiếu
+- Video người dùng gửi `shoot.mp4`, dài 40 giây, 576×1024, 30 fps. Đã đọc bằng ffprobe và xem các khung hình cách nhau 2 giây, xem riêng khung hình 34 giây chứa bảng thông số. Chưa nghe/đánh giá track âm thanh.
+- Nội dung video: 05–09s muzzle flash (1–2 frame); 10–14s bullet spread (±2–4°, tốc độ ±10%, vệt ngắn); 15–19s recoil (lùi nhân vật/camera); 20–23s shell ejection (vỏ xoay, nảy, lưu tối đa 100); 24–28s decals (vết trúng lưu lại); 29–31s slow motion phát kết liễu (0,3 giây); 32–37s bảng tổng hợp và điều chỉnh hiệu ứng.
+- Các thông số dưới đây là mục tiêu thiết kế đề xuất, không phải kết quả kiểm thử hay chuẩn vật lý bắt buộc.
+
+## Mục tiêu và nguyên tắc không thay đổi
+Cảm giác bắn có lực phải đến từ chuỗi khai hỏa → viên đạn hữu hình bay rời nòng → tiếp xúc đúng bề mặt → phản lực và dấu trúng → mảnh vỡ ở phát cuối. Không dùng tia kéo dài từ tàu tới mục tiêu trong bất kỳ chế độ nào. Không làm nhiễu phần học. Một chữ cái đúng được chấp nhận = một phát bắn; không bắn thêm khi sai, xóa, giữ phím gây lặp hoặc dùng gợi ý. Không thay đổi cơ chế ghi nhớ 3/3, dung sai 2 lỗi, lịch ôn, thời gian chiến đấu, phần thưởng, dữ liệu, bộ từ, trang bị và 4 bản đồ. Không tăng tiếng bắn; không thêm tiếng nổ che phát âm. Giữ GitHub Pages, JS/CSS/SVG thuần, không thêm dịch vụ trả phí.
+
+## Hiện trạng đã xác nhận từ 3.51.0
+- `vocabulary.js`: `flightEffect`, `flightFxTick`, `staticFlightFeedback`, `spawnFlightImpact`, `completeFlightFx`, `resetFlightFx`, `flightMuzzle` là vùng cần sửa. Static feedback tạo `.wl-static-beam` với chiều rộng bằng khoảng cách tàu–mục tiêu; đây là đường nối liên tục còn tồn tại khi prefers-reduced-motion bật. Chưa xác định cài đặt thực tế của máy người dùng.
+- CSS có nhiều lớp ghi đè projectile/impact từ 3.44–3.51. Nên hợp nhất riêng cụm VFX, giữ nguyên phần CSS khác; không chỉ nối thêm rule để tăng độ sáng. Recoil tàu hiện 2px, thời gian 110ms; hình thiên thạch đã có recoil và vết nứt theo tiến độ. Các decal tại vị trí trúng chưa có.
+- `vocabulary.html` dùng cache CSS/JS 3.51.0 nhưng title vẫn 3.50. Cần đồng nhất version, kiểm tra cả cache sau triển khai. Chưa xác nhận GitHub đang chạy 3.51.0 tại lượt này; phải đối chiếu SHA trước khi sửa.
+- Không suy ra từ ảnh tĩnh rằng mọi cấu hình đều lỗi; cần kiểm chứng thực tế bằng chuỗi khung hình/video, không chỉ class DOM.
+
+## 7 giai đoạn triển khai tuần tự
+
+### 1 — Chuẩn hóa đường đạn và loại bỏ tia nối (dự kiến 3.52.0)
+- Bỏ toàn bộ đường nối từ tàu tới thiên thạch, kể cả reduced motion. Reduced motion chỉ hiện dấu khai hỏa và dấu trúng tĩnh, không rung, không tia nối.
+- Tách đầu đạn có hình thể và đuôi ngắn. Mục tiêu thử: thân 12–20px, đuôi 12–28px, bề ngang 4–8px, thu tỷ lệ trên mobile. Thử tốc độ 140–260ms tùy khoảng cách, không kéo thành tia. Giữ quỹ đạo nhất quán với hướng bắn; không dùng cong ngẫu nhiên thiếu lý do.
+- Gắn đầu đạn đúng nòng SVG, chạm biên mục tiêu chứ không xuyên tâm; hướng thay đổi nhẹ và tốc độ ±10% như tinh thần video nhưng mọi phát chữ đúng đều trúng. Chọn điểm trúng lệch nhẹ trong bề mặt, tránh làm đạn trượt khỏi đích.
+- Hợp nhất CSS VFX trùng lặp, đồng nhất version title/cache. Kiểm tra bằng video/chuỗi khung hình từ đầu nòng đến va chạm trên desktop, mobile, reduced motion; xác nhận không có đường nối toàn chiều dài, không đạn xuất hiện phía sau tàu, không lỗi khi gõ nhanh. Đây là điều kiện qua giai đoạn 1, không làm tiếp hiệu ứng nếu chưa đạt.
+
+### 2 — Chớp đầu nòng và phản lực tàu
+- Flash lõi nhỏ 1–2 frame tương đương khoảng 30–65ms ở video 30fps, tàn sáng ngắn 60–100ms; không chớp toàn màn hình.
+- Recoil ngược hướng khai hỏa, thử 3–5px, hồi về 100–150ms; động cơ phản ứng nhẹ. Không thay vị trí hitbox hay nòng logic. Nhiều phát liên tiếp không tích lũy lệch tàu. Reduced motion chỉ dấu tĩnh.
+- Kiểm tra đúng thứ tự (flash tại thời điểm bắn, không đợi đạn chạm), 4 tàu × 4 tia, gõ nhanh không nhảy chữ, tạm dừng và đổi mục tiêu.
+
+### 3 — Va chạm có lực, rung và phản hồi tại bề mặt
+- Đạn chạm bề mặt mới tạo lõe nhỏ, 3–5 tia lửa định hướng, bụi đá, rung mục tiêu ngược lực bắn. Thử 5–10px, 3–5° và hồi 160–240ms; tùy kích thước, thủ lĩnh phản lực có thể nhỏ hơn để cảm giác nặng. Chỉ hình mục tiêu rung, không rung nghĩa/chữ/HUD/camera.
+- Đồng bộ hiệu ứng theo thời điểm đạn chạm. Không thay đổi tiến độ nhập liệu hoặc tính điểm; nếu thêm hold hình ảnh cục bộ chỉ 20–35ms, không dừng đồng hồ hay khóa phím. Mỗi phát đúng có phản hồi, không phát sinh sát thương thêm.
+- Kiểm thử ảnh/clip trước–lúc chạm–sau chạm, cả mục tiêu đá/UFO/sinh vật và reduced motion.
+
+### 4 — Dấu trúng và hạt vật liệu tích lũy
+- Thay vỏ đạn trên sàn của video bằng hạt năng lượng hoặc bụi/mảnh đá nhỏ bay ra rồi mờ; không có sàn giả, không vỏ đạn vật lý bắt buộc. Với tàu năng lượng có thể bỏ hẳn hạt ở đầu nòng nếu rối.
+- Dấu trúng là điểm cháy/vết sứt nhỏ bám theo tọa độ cục bộ hình mục tiêu, tồn tại cho đến khi mục tiêu bị phá hủy hoặc đổi từ. Vết nứt theo HP vẫn giữ. UFO có dấu cháy nhẹ, sinh vật có dấu năng lượng, không dùng vết máu.
+- Giới hạn thử 8–12 dấu/mục tiêu; tối đa 32 hạt động cùng lúc, giảm trên mobile; dọn mọi node khi thoát/chuyển mục tiêu. Kiểm thử từ dài, 100 mục tiêu liên tiếp, không tăng số node vô hạn.
+
+### 5 — Cú bắn kết liễu và vụ nổ
+- Phát cuối tới nơi mới nổ. Tạo nhịp nhấn thị giác cục bộ khoảng 200–300ms, không slow motion toàn game, không làm chậm TTS/đồng hồ. Mảnh vỡ theo lực, 7–10 mảnh, vòng xung kích mờ, biến mất 400–600ms; không che chữ.
+- Giữ khoảng nghỉ phát âm hiện có, không thêm thời gian chờ riêng trừ khi kiểm thử chứng minh cần thiết và người dùng chấp thuận. Học lại hoặc có trợ giúp vẫn theo đúng luật tính nhớ; không làm phát sinh phần thưởng.
+- Kiểm thử phát cuối khi nhiều đạn còn bay, pause, exit, tắt TTS, lỗi giọng đọc, reduced motion; không nổ sớm hoặc sang từ mới khi hiệu ứng cũ còn bám.
+
+### 6 — Bộ điều khiển hiệu ứng và tối ưu
+- Một cấu hình VFX dùng chung, cường độ Nhẹ/Tiêu chuẩn (mặc định Tiêu chuẩn, tôn trọng reduced motion); lựa chọn chi tiết flash, recoil, dấu trúng, mảnh vỡ nếu hữu ích. Không tăng số nút lúc chiến đấu. Không cần thêm âm thanh, tách khỏi cài đặt phát âm.
+- Giới hạn node, tránh ép layout mỗi phát nếu có thể; dọn RAF/timer, kiểm tra resize/zoom, tab ẩn, pause và finish. Không lưu hạt/hiệu ứng vào dữ liệu học. Kiểm tra 4 bản đồ, 16 tổ hợp tàu–tia, kích thước 390/1280px, reduced motion, gõ nhanh, máy yếu (mô phỏng CPU nếu có).
+
+### 7 — Nghiệm thu bằng hình ảnh động và đóng gói
+- Ghi clip ngắn hoặc chuỗi khung hình từ chính website build, không dùng ảnh minh họa thay bằng chứng. So sánh với video nguồn về nhịp bắn, độ rõ đầu đạn, phản lực, dấu trúng, cú cuối; không sao chép tài sản của video.
+- Chạy lại kiểm thử 3/3, dung sai, lịch ôn, phím tắt, phát âm, phần thưởng, lá chắn, thủ lĩnh, luyện tự do, lỗi lưu và tương thích dữ liệu. Đo frame time/DOM nếu môi trường hỗ trợ; không tuyên bố FPS thật nếu chưa đo.
+- Đối chiếu SHA GitHub; ZIP bản cập nhật tích lũy từ phiên bản đang triển khai + full <=100 file, index.html gốc, <25MiB/file; cache CSS/JS mới, tài liệu PROJECT_STATUS. Hướng dẫn Ctrl+F5, xác nhận bản Pages trên thiết bị thật. Không coi kiểm thử mô phỏng là nghiệm thu cuối của người dùng.
+
+## Tiến độ
+0/7 giai đoạn mới. Chỉ phân tích video, kiểm tra mã và lập kế hoạch. Khi người dùng nói “tiếp”, bắt đầu giai đoạn 1; cuối mỗi lượt báo file đã sửa, kiểm thử thực sự, hạn chế, bước kế tiếp. Không tiếp tục thêm tính năng trang trí ngoài lộ trình. Giữ nguyên file ZIP 3.51.0 đã phát hành.
+
+
+## 3.52.0 — Giai đoạn 1: thiết kế lại viên đạn
+- Nền GitHub 3.50.0, SHA đã khớp các file liên quan; tích hợp thay thế toàn bộ chỉnh sửa đạn 3.51.0.
+- Bỏ tia nối cả ở reduced motion, chỉ dấu khai hỏa và dấu trúng tĩnh. Đầu đạn hữu hình và đuôi thuôn ngắn, neo đầu đạn theo tọa độ nòng và biên mục tiêu SVG, bay gần thẳng 140–260 ms, biến thiên nhẹ.
+- Hợp nhất quy tắc CSS đường đạn; đồng nhất title và cache 3.52.0. Không thay đổi cơ chế học, âm thanh, phần thưởng hay lịch ôn.
+- Giai đoạn 2 tiếp theo: chớp đầu nòng, phản lực tàu và phản ứng động cơ; chưa triển khai thay đổi này.
+
+- Kiểm thử giai đoạn 1: Chromium 1280/390 px, normal/reduced motion (4/4 cấu hình); kiểm tra RAF đạn di chuyển, dấu tĩnh không tia nối, gõ sai không bắn, kết thúc sau đạn cuối, phát âm mô phỏng, giữ 3/3 và dọn hiệu ứng khi thoát. Logic ghi nhớ 16 assertion đạt trên module không đổi. Đã ghi chuỗi khung hình thực tế từ Chromium; clip GIF xem chậm chỉ phục vụ đối chiếu hình ảnh. Chưa thử mọi tổ hợp trang bị, thiết bị thật, Pages hay đo FPS. Kiểm thử sử dụng HTML/CSS/JS nhúng, không tải đầy đủ nền ảnh.
+- Tiến độ: 1/7 giai đoạn mới đã triển khai và kiểm thử mô phỏng; chờ kiểm chứng cảm giác thực tế.
+
+
+## 3.53.0 — Giai đoạn 2: khai hỏa và phản lực phi thuyền
+- Nền phát triển 3.52.0; GitHub main 0c15f8b53934bc97c21cfa41ca0abe3142c25472 vẫn khớp 3.50.0 ở các file liên quan. Bản vá 4 file tích lũy cả giai đoạn 1 và 2, không đổi module ghi nhớ hoặc trang bị.
+- Chớp đầu nòng định hướng theo viên đạn: lõi 54 ms, tia sáng nhỏ 92 ms; xóa node sau 112 ms. Không tạo tia nối dài, không đổi cơ chế bay của 3.52.0.
+- Thân tàu giật ngược hướng bắn tối đa 4,8 px desktop, 3,4 px mobile, hồi 142 ms; giữ nguyên hộp bố cục. Luồng động cơ co ngang và tăng chiều dài tối đa 24% so với chuyển động nền trong 145 ms. Dùng Web Animations API; nếu không hỗ trợ thì vẫn có chớp đầu nòng và đạn, không giật tàu. Gõ dồn không tích lũy dịch chuyển. Hủy hiệu ứng khai hỏa khi pause/thoát/đổi mục tiêu/mất lá chắn; reduced motion chỉ dấu tĩnh. Không thêm âm thanh.
+- Hợp nhất quy tắc CSS khai hỏa cũ, đồng nhất title và cache 3.53.0.
+- Kiểm thử Chromium mô phỏng: 4/4 cấu hình hồi quy (1280/390, normal/reduced); 16/16 tổ hợp tàu–tia và 1 cấu hình giảm chuyển động bổ sung. Đo dịch chuyển thân tàu, động cơ, chớp đầu nòng, vị trí hộp bố cục, gõ dồn và hủy hiệu ứng khi pause/quit; giữ 3/3 và phát âm mô phỏng. Lần chạy đầu một cấu hình có độ trễ khởi động animation do môi trường render; mở rộng cửa sổ lấy mẫu từ 185 lên 320 ms, chạy lại toàn bộ tổ hợp đạt. Không coi thời gian animation khai báo là độ trễ thực tế đã đo trên thiết bị. Logic ghi nhớ 16 assertion đạt. Chưa nghiệm thu thiết bị thật, Pages, FPS hay cảm giác chiến đấu thực tế; ảnh minh chứng là một khung hình Chromium lấy mẫu có kiểm soát, nền chưa tải đầy đủ.
+- Tiến độ đợt nâng cấp theo video shoot.mp4: 2/7. Tiếp theo giai đoạn 3: lực va chạm theo hướng đạn, bụi đá/tia lửa và rung cục bộ, phân biệt khối lượng thủ lĩnh. Không thay đổi luật học.
+
+
+## 3.54.0 — Giai đoạn 3: lực va chạm và rung mục tiêu
+- Tiếp tục từ 3.53.0, GitHub main 0c15f8b53934bc97c21cfa41ca0abe3142c25472 vẫn ở 3.50.0; đã xác minh SHA các file tương ứng của bản 3.50.0 và các module trang bị/ghi nhớ không đổi. ZIP vá 4 file tích lũy giai đoạn 1–3.
+- Khi đầu đạn đến biên mục tiêu, tạo lóe sáng 170 ms, vòng va chạm 240 ms, tia lửa văng ngược hướng tới với góc phân tán. Đá có 4 tia và 3 mảnh vụn nhỏ, UFO/sứa có 5 tia năng lượng, không vết máu. Hạt tồn tại tối đa 350 ms; tối đa 32 hạt, 5 điểm va chạm cùng một frame khi nhập dồn. Giữ chỗ cho hiệu ứng kết liễu.
+- Thay rung luân phiên cũ bằng phản lực WAAPI theo hướng truyền động lượng, xoay từ độ lệch điểm trúng, không chuyển động hộp bố cục hoặc chữ. Biên độ thiết kế phát đơn 9 px desktop/6 px mobile; thủ lĩnh 57%, hồi 230 ms so với 205 ms thường; góc xoay tối đa 4,5° thường/2,4° thủ lĩnh. Nhập dồn giới hạn lực và chỉ có một animation recoil. Nếu WAAPI không hỗ trợ, vẫn có dấu sáng/hạt nhưng không giật hình. Hủy recoil và hạt khi pause, dọn toàn bộ khi đổi từ/thoát. Reduced motion chỉ phản hồi tĩnh. Giữ âm thanh, luật học, thời gian, thưởng và lịch ôn.
+- Kiểm thử thực tế trong Chromium nhúng: 4/4 cấu hình hồi quy 1280/390 px × normal/reduced motion; 6/6 cấu hình va chạm (đá desktop thường/thủ lĩnh mô phỏng bằng class, sứa mobile, UFO desktop, đá mobile, reduced motion mobile); xác minh đạn tới trước khi va chạm, hướng phản lực, biên độ keyframe, animation hồi về, 7/5 hạt đúng loại, giới hạn hạt, pause/quit dọn hiệu ứng, phát âm mô phỏng và 3/3. 16 assertion MeteorRound đạt. Ảnh va chạm là khung hình lấy mẫu từ Chromium, cảnh nền chưa tải đủ do nhúng HTML; chưa kiểm thử thiết bị thật, toàn bộ tổ hợp trang bị lại, FPS hoặc GitHub Pages. Biên độ/thời lượng thiết kế không phải phép đo FPS hay trải nghiệm thật.
+- Tiến độ 3/7. Tiếp theo giai đoạn 4: dấu trúng tích lũy bám vào hình mục tiêu, tối đa 8–12 dấu, giới hạn hạt và kiểm tra nhiều mục tiêu liên tiếp. Chưa triển khai dấu trúng tồn tại lâu.
+
+
+## 3.55.0 — Giai đoạn 4: dấu vết chiến đấu tích lũy
+- Tiếp tục từ 3.54.0, GitHub main 0c15f8b53934bc97c21cfa41ca0abe3142c25472 vẫn khớp 3.50.0 ở 7 file đối chiếu. Gói vá 4 file tích lũy giai đoạn 1–4.
+- Vẽ decal trực tiếp trong SVG mục tiêu, cùng transform chuyển động/rung. Điểm tiếp xúc phân tán trong biên dưới của hình mục tiêu; dấu đặt lùi vào bề mặt một chút. Thiên thạch có vết sứt lõm tối và viền đá, clip bằng silhouette sẵn có. UFO có vết cháy, sinh vật có dấu năng lượng, không máu. Giữ vết nứt theo HP. Mỗi chữ đúng tạo dấu khi đạn tới (reduced motion tạo dấu tĩnh ngay); chữ sai không tạo dấu. Tối đa 10 dấu, bỏ dấu cũ nhất. Không lưu vào tiến độ học. Giữ dấu đã trúng khi pause/coaching/tab ẩn; xóa khi đổi mục tiêu, kết thúc hoặc thoát. Hủy đạn đang bay khi tab ẩn theo hành vi cũ. Giới hạn hạt động 32 desktop/21 mobile. Không thêm âm thanh, không đổi thời gian, lịch ôn hay thưởng.
+- Kiểm thử: 4/4 hồi quy Chromium (1280/390 × normal/reduced), 5/5 cấu hình dấu trúng (đá desktop/mobile/reduced, UFO, sinh vật), từ dài kiểm thử, dấu chỉ xuất hiện sau đạn tới, giới hạn 10 dấu, thứ tự bỏ dấu cũ, bám transform, pause/coaching, xóa khi sang từ mới/thoát. 100 mục tiêu Luyện tự do liên tiếp trên mobile reduced motion bằng đồng hồ mô phỏng và nhập dồn, không tồn dư decal, không đổi meteorRound. 16 assertion ghi nhớ đạt; tất cả JS qua node --check. Ảnh minh chứng Chromium dùng từ counterproductive trong dữ liệu hiện có, đưa vào vị trí đầu để thử từ dài; nhúng SVG cảnh nền từ gói file. Truy cập URL thử nghiệm bị môi trường trình duyệt chặn, do đó kiểm thử bằng nhúng HTML/CSS/JS; chưa nghiệm thu Pages/thiết bị thật, chưa đo FPS, chưa thử 100 mục tiêu với chuyển động đầy đủ.
+- Tiến độ 4/7. Tiếp theo giai đoạn 5: nhấn mạnh phát cuối và vụ nổ gọn, mảnh vỡ theo lực, không kéo dài khoảng nghỉ phát âm.
+
+
+## 3.56.0 — Giai đoạn 5: cú bắn kết liễu
+- Nền 3.55.0; GitHub main 0c15f8b53934bc97c21cfa41ca0abe3142c25472 vẫn ở 3.50.0, các SHA liên quan đã đối chiếu. Gói vá 4 file tích lũy giai đoạn 1–5.
+- Đánh dấu phát cuối khi hoàn thành không trợ giúp, đầu đạn sáng nhẹ; điều chỉnh thời điểm đến của đạn cuối để không nổ khi vẫn còn đạn đang bay lúc nhập dồn. Không tạo tia nối. Tách phản hồi cuối từ va chạm thường: xóa vòng/tia lửa thường còn dư, tạo lõi sáng ở điểm chạm 230 ms, một vòng xung kích 380 ms, hình mục tiêu bật theo lực rồi mờ 310 ms. Vỡ 9 mảnh desktop, 7 mobile (đá/mảnh kim loại/hạt năng lượng theo loại mục tiêu), lan có thiên hướng theo hướng truyền lực, tự mất sau 440–530 ms. Mảnh vỡ 9–15 px desktop, thu nhỏ mobile. Không thêm âm thanh/hit-stop/chậm thời gian; phát âm vẫn gọi từ resolve ngay khi hoàn thành từ, giữ cơ chế nghỉ cũ. Học lại có trợ giúp không tạo vụ nổ kết liễu đầy đủ; reduced motion chỉ dấu tĩnh, không vệt nối/mảnh bay. Dung sai 2 lỗi và mọi luật học giữ nguyên.
+- Kiểm thử thực tế: Chromium nhúng 4/4 hồi quy (1280/390 × normal/reduced), 6/6 cấu hình cú cuối (đá desktop/mobile, UFO desktop, sinh vật mobile, reduced mobile, học lại có trợ giúp desktop) sau chỉnh hiệu ứng. Kiểm tra đạn cuối và đạn nhập dồn, chỉ nổ sau khi hết đạn, số mảnh và vật liệu, hướng tản, phát âm mô phỏng bắt đầu ngay, 3/3, không đổi tiến độ khi luyện tự do, xóa node lúc thoát/chuyển từ. Một lần kiểm thử từ dài ban đầu tạo trùng từ trong fixture, sửa bằng hoán đổi vị trí từ rồi chạy lại đạt; không đổi từ điển sản phẩm. 16 assertion MeteorRound đạt, mọi JS qua node --check. Ảnh lấy mẫu pose animation tại 125 ms từ Chromium với cảnh SVG nhúng, không phải ảnh thiết kế. Chưa nghiệm thu Pages/thiết bị thật, chưa nghe giọng thật, chưa đo FPS hoặc chạy đủ 16 tổ hợp trong đợt này.
+- Tiến độ 5/7. Tiếp theo giai đoạn 6: tùy chỉnh cường độ hiệu ứng, tối ưu mobile và máy yếu, kiểm tra tổ hợp trang bị, độ bền và thời gian khung hình. Không thêm tính năng học ngoài phạm vi.
+
+
+## 3.57.0 — Giai đoạn 6: cài đặt và tối ưu hiệu năng
+- Nền 3.56.0, GitHub main 0c15f8b53934bc97c21cfa41ca0abe3142c25472 vẫn khớp 3.50.0 ở 7 file đối chiếu. Bản vá 4 file tích lũy giai đoạn 1–6; không cần cài phiên bản trung gian.
+- Cài đặt > Đồ họa Vệ binh: Đầy đủ (mặc định, giữ phong cách 3.56), Nhẹ (giữ đạn, phản lực thân tàu/mục tiêu, dấu trúng; giảm hạt trúng xuống tối đa 3/phát, giới hạn 8/12 hạt mobile/desktop, mảnh vỡ cuối 4/5; tắt chuyển động sao/nền/động cơ trang trí và giảm filter), Tĩnh (phản hồi sáng cục bộ, dấu trúng; không tia nối, không đạn bay, không rung hoặc mảnh vỡ động). Hệ điều hành yêu cầu giảm chuyển động luôn ưu tiên Tĩnh. Lựa chọn lưu riêng trên thiết bị qua wl-flight-quality-v1, không sửa schema học tập, không nằm trong sao lưu tiến độ; giá trị không hợp lệ trở về Đầy đủ. Nếu lưu thất bại báo rõ, vẫn dùng lựa chọn trong phiên.
+- Tối ưu geometry: đọc ma trận SVG mục tiêu và vị trí lớp hiệu ứng một lần mỗi khung hình/lô nhập, dùng lại khi tính từng điểm trúng; tạo lô viên đạn bằng DocumentFragment, đo chiều dài một lần, chỉ một phản lực khai hỏa cho mỗi sự kiện nhập dồn, vẫn một viên cho mỗi chữ trong giới hạn 48 viên đang bay; khi vượt giới hạn giữ dấu trúng, không đổi luật ghi nhớ. Gom thời điểm hết hạn hiệu ứng tạm vào một bộ hẹn giờ, hủy bộ hẹn giờ và xóa tham chiếu khi chuyển từ/thoát. Giữ nguyên nhịp học, âm lượng, phát âm, lịch ôn, tài nguyên.
+- Kiểm thử Chromium nhúng: 4/4 hồi quy desktop/mobile thường và reduced motion; 16/16 tổ hợp tàu–đạn Đầy đủ, thêm một lượt reduced; 9/9 tình huống cài đặt (5 cấu hình chất lượng, 3 giá trị khôi phục, 1 đổi chế độ hệ điều hành khi đạn đang bay); 100 mục tiêu liên tiếp trên mobile với đồng hồ mô phỏng (50 Đầy đủ, 50 Nhẹ), xác nhận đạn tới, số mảnh, dấu trúng và node hiệu ứng được dọn, dữ liệu meteorRound không đổi khi luyện tự do. 16 assertion MeteorRound đạt. Chưa đo FPS thiết bị thật hoặc nghiệm thu GitHub Pages; các bài thử chuỗi mục tiêu không phải benchmark hiệu năng vì dùng đồng hồ mô phỏng. Chưa kiểm tra toàn bộ 16 tổ hợp ở mỗi mức chất lượng.
+- Tiến độ 6/7. Tiếp theo giai đoạn 7: nghiệm thu toàn bộ game và luồng học, ghi hình chuyển động thực tế từ website, kiểm tra tài nguyên và tương thích dữ liệu, đóng gói FINAL kèm hướng dẫn cập nhật.
+
+
+## 3.58.0 FINAL — Giai đoạn 7: nghiệm thu đợt Vệ binh theo shoot.mp4
+- Tiếp tục đúng nền 3.57.0. GitHub main 0c15f8b53934bc97c21cfa41ca0abe3142c25472 vẫn ở 3.50.0, xác minh SHA của 7 file liên quan. Gói vá 4 file tích lũy đủ 7 giai đoạn.
+- Sửa lỗi tạm dừng: đạn đang bay được chốt dấu trúng trên mục tiêu ngay, hủy hiệu ứng động và bộ hẹn giờ, giữ hình mục tiêu đã phá hủy khi tạm dừng trong nhịp phát âm; không phát lại vụ nổ khi tiếp tục. Áp dụng cả khi ẩn tab; không thay đổi kết quả học, thưởng hoặc lịch ôn. Đồng nhất title và cache 3.58.0.
+- Nghiệm thu Chromium nhúng: 4/4 hồi quy 1280/390 × normal/reduced; 16/16 tổ hợp tàu–tia Đầy đủ và một cấu hình reduced; 9/9 cài đặt; 100 mục tiêu liên tiếp (50 Đầy đủ, 50 Nhẹ) dùng đồng hồ mô phỏng; 2/2 kích thước kiểm tra pause trong lúc đạn bay, pause phát cuối, tiếp tục và hoàn thành 3/3; 2/2 smoke test học từ mới, phím 5, tìm Thư viện và mở Ankis. 16 assertion MeteorRound đạt; 22 JS qua node --check; 320 đường dẫn HTML/CSS tương đối hợp lệ. Một test dấu tĩnh bị lấy mẫu quá trễ, sửa phép đo vào sự kiện nhập, chạy lại đạt; lần chạy trang bị bị timeout sau 12 tổ hợp, chạy tiếp 4 tổ hợp còn lại và reduced đều đạt.
+- Video WordLab-3.58.0-nghiem-thu.mp4 dài 3,73 giây, từ 214 frame compositor Chromium, mã HTML/CSS/JS và cảnh nền SVG nhúng, nhập mẫu mitigate; âm đọc mô phỏng, video không âm thanh. Đã xem các khung hình và đối chiếu recoil/decals trong shoot.mp4: đạn rời nòng, phản lực cục bộ, vết trúng bám mục tiêu và vụ nổ; không dùng tia nối, không rung camera hay slow motion toàn game, không thêm vỏ đạn rơi trên sàn.
+- Giới hạn: mở URL thử nghiệm bị ERR_BLOCKED_BY_ADMINISTRATOR, chưa nghiệm thu Pages, thiết bị thật, FPS, giọng đọc thật hoặc toàn bộ luồng học ngoài smoke test. Chưa thử mọi tổ hợp ở mức Nhẹ/Tĩnh; đồng hồ mô phỏng không phải benchmark. Không đổi kho từ, tài nguyên, module MeteorRound hoặc Guardian. Không tích hợp cloud.
+- Tiến độ: 7/7 giai đoạn triển khai/kiểm thử mô phỏng; chờ người dùng kiểm chứng cảm giác chơi thật. Cập nhật GitHub: sao lưu Word Lab và Ankis; giải nén gói vá 4 file vào gốc repo, ghi đè, commit, chờ Pages, Ctrl+F5 và kiểm tra title 3.58. Giữ URL và dữ liệu trình duyệt. Nếu không thấy đạn bay, kiểm tra Cài đặt > Đồ họa Vệ binh > Đầy đủ và tùy chọn giảm chuyển động của hệ điều hành. Không xóa repository hoặc dữ liệu học.

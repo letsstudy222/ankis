@@ -53,7 +53,7 @@
     $("wl-audio-auto").checked=config.auto;$("wl-audio-lang").value=config.lang;
     $("wl-audio-rate").value=String(config.rate);$("wl-audio-rate-value").textContent=config.rate.toFixed(2)+"×";
     $("wl-audio-effects").checked=config.effects;
-    const b=$("sound");b.textContent="Hiệu ứng: "+(config.effects?"bật":"tắt");b.setAttribute("aria-pressed",String(config.effects));
+    const b=$("sound");b.textContent="Âm báo khác: "+(config.effects?"bật":"tắt");b.setAttribute("aria-pressed",String(config.effects));
   }
   function change(patch){Object.assign(config,patch);const ok=persist();paint();$("wl-audio-status").textContent=ok?"":"Không lưu được tùy chọn trên thiết bị này.";}
   function init(){
@@ -64,5 +64,5 @@
     $("wl-audio-test").onclick=()=>speak("Let's study English together.",{owner:"settings",done:s=>{$("wl-audio-status").textContent=s==="ok"?"Đã phát thử.":"Không phát được giọng đọc. Kiểm tra âm lượng và giọng đọc của thiết bị.";}});
   }
   // Section transitions cancel audio from the previous section. Game owns its own transition timer.
-  window.WordLabAudio={speak,stop,settings:()=>({...config}),toggleEffects:()=>change({effects:!config.effects}),init};
+  window.WordLabAudio={speak,stop,isSpeaking:()=>!!active || !!window.speechSynthesis?.speaking,settings:()=>({...config}),toggleEffects:()=>change({effects:!config.effects}),init};
 })();

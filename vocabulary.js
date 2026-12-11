@@ -54,6 +54,7 @@
     frame = 0,
     audio,
     reviewIds = [];
+  let impactBuffers=null, activeImpact=null, lastImpactAt=-Infinity;
   function valid(x, words) {
     return (
       x &&
@@ -768,7 +769,7 @@
     });
     const w = current();
     $("flight-coach").hidden = true;
-    $("arena").classList.remove("is-coaching", "is-danger");
+    $("arena").classList.remove("is-coaching", "is-danger", "wl-reading-word");
     $("game-study").disabled = false;
     $("answer").removeAttribute("aria-invalid");
     $("answer").value = "";
@@ -887,6 +888,7 @@
     if (session.mode === "game") {
       session.streak = clean ? session.streak + 1 : 0;
       renderRound();
+      $("arena").classList.add("wl-reading-word");
       flightEffect(clean ? "clear" : "learn");
     }
     if (session.mode === "game") Guardian.onWord(current().word, clean, !session.freeFlight && wasDue);
@@ -1018,35 +1020,40 @@
   const flightMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const flightMobile = matchMedia("(max-width:720px)");
   const flightQualityKey="wl-flight-quality-v2";
-  const qualitySelect=$("wl-flight-quality"), qualityStatus=$("wl-flight-quality-status"), enableFlight=$("wl-flight-enable");
-  let flightQuality="auto";
-  const qualityOptions=["auto","full","lite","static"];
+  const qualitySelect=$("wl-flight-quality"), qualityStatus=$("wl-flight-quality-status");
+  const travelToggle=$("wl-flight-travel"), impactToggle=$("wl-flight-impact-audio");
+  let flightQuality="auto", flightTravel=true, impactEnabled=true, impactVolume=50;
+  const impactVolumeInput=$("wl-flight-impact-volume"), impactVolumeValue=$("wl-flight-impact-volume-value");
+  const qualityOptions=["auto","full","lite"];
   try {
     const q=localStorage.getItem(flightQualityKey), old=localStorage.getItem("wl-flight-quality-v1");
     if(qualityOptions.includes(q)) flightQuality=q;
-    else if(["lite","static"].includes(old)) flightQuality=old;
+    else if(q==="static" || ["lite","static"].includes(old)) flightQuality="lite";
+    flightTravel=localStorage.getItem("wl-flight-travel-v1")!=="off";
+    impactEnabled=localStorage.getItem("wl-flight-impact-v1")!=="off";
+    const savedVolume=localStorage.getItem("wl-flight-impact-volume-v1");
+    if(savedVolume!==null && /^\d{1,3}$/.test(savedVolume)) impactVolume=Math.min(100,Number(savedVolume));
+    if(q==="static")localStorage.setItem(flightQualityKey,"lite");
   } catch {}
-  // Auto respects the OS. An explicit Full/Lite selection enables gameplay movement,
-  // without forcing decorative background animation against the OS preference.
-  function effectiveFlightQuality(){return flightQuality==="auto"?(flightMotion.matches?"static":"full"):flightQuality;}
-  function flightIsStatic(){return effectiveFlightQuality()==="static";}
+  // The straight bolt is essential feedback, even in the light mode or OS reduced motion.
+  function effectiveFlightQuality(){return flightMotion.matches || flightQuality==="lite" ? "lite":"full";}
   function flightIsLite(){return effectiveFlightQuality()==="lite";}
   function refreshFlightQuality(){
     const mode=effectiveFlightQuality();
     $("arena").dataset.fxQuality=mode;
+    $("arena").dataset.travel=flightTravel && mode==="full" ? "on":"off";
     qualitySelect.value=flightQuality;
-    enableFlight.hidden=mode!=="static";
-    qualityStatus.textContent=mode==="static"?(flightQuality==="auto"?"Tự động: thiết bị đang yêu cầu giảm chuyển động. Đạn bay đang tắt. Bấm Bật đạn bay trong trận hoặc chọn Nhẹ/Đầy đủ.":"Tĩnh: dấu sáng tại nòng và điểm trúng, không có đạn bay."):({full:"Đầy đủ: đạn bay, phản lực, bụi đá và mảnh vỡ.",lite:"Nhẹ: giữ đạn bay và phản lực, giảm hạt và chuyển động nền."})[mode]+(flightMotion.matches?" Đã bật chuyển động chiến đấu theo lựa chọn của bạn; nền vẫn giảm chuyển động.":"");
+    travelToggle.checked=flightTravel;impactToggle.checked=impactEnabled;
+    impactVolumeInput.value=String(impactVolume);impactVolumeInput.disabled=!impactEnabled;impactVolumeValue.textContent=`${impactVolume}%`;
+    qualityStatus.textContent=(mode==="lite"?"Nhẹ: luôn có đạn bay, giảm hạt và rung, tắt nền động.":"Đầy đủ: luôn có đạn bay, phản lực và mảnh vỡ.")+(flightMotion.matches?" Thiết bị yêu cầu giảm chuyển động; chỉ giữ chuyển động cần thiết của đạn.":"");
   }
-  function setFlightQuality(value){
-    if(!qualityOptions.includes(value))return;
-    flightQuality=value;refreshFlightQuality();
-    try{localStorage.setItem(flightQualityKey,flightQuality);}catch{qualityStatus.textContent+=" Không lưu được lựa chọn cho lần mở sau.";}
-    if(session?.mode==="game")reconcileFlightQuality();
-  }
-  qualitySelect.onchange=()=>setFlightQuality(qualitySelect.value);
-  enableFlight.onclick=()=>{setFlightQuality(flightMotion.matches?"lite":"full");if(session?.mode==="game")$("answer").focus({preventScroll:true});};
-  flightMotion.addEventListener?.("change",()=>{refreshFlightQuality();if(session?.mode==="game")reconcileFlightQuality();});
+  function saveFlightOption(key,value){try{localStorage.setItem(key,value);}catch{qualityStatus.textContent+=" Không lưu được lựa chọn cho lần mở sau.";}}
+  qualitySelect.onchange=()=>{if(qualityOptions.includes(qualitySelect.value)){flightQuality=qualitySelect.value;refreshFlightQuality();saveFlightOption(flightQualityKey,flightQuality);}};
+  travelToggle.onchange=()=>{flightTravel=travelToggle.checked;refreshFlightQuality();saveFlightOption("wl-flight-travel-v1",flightTravel?"on":"off");};
+  impactToggle.onchange=()=>{impactEnabled=impactToggle.checked;refreshFlightQuality();saveFlightOption("wl-flight-impact-v1",impactEnabled?"on":"off");if(!impactEnabled)stopImpactAudio();else prepareImpactAudio();};
+  impactVolumeInput.oninput=()=>{impactVolume=Math.max(0,Math.min(100,Number(impactVolumeInput.value)||0));impactVolumeValue.textContent=`${impactVolume}%`;if(!impactVolume)stopImpactAudio();};
+  impactVolumeInput.onchange=()=>saveFlightOption("wl-flight-impact-volume-v1",String(impactVolume));
+  flightMotion.addEventListener?.("change",()=>{refreshFlightQuality();if(flightMotion.matches){stopLaunchMotion();stopImpactMotion();}});
   refreshFlightQuality();
   let flightShots = [], flightFxFrame = 0, flightBurst = null;
   let flightLaunchAnimations = [], flightImpactAnimation = null;
@@ -1066,15 +1073,6 @@
     },Math.max(1,Math.ceil(soon-performance.now())));
   }
   function clearFxExpiry(){clearTimeout(flightExpiryTimer);flightExpiryTimer=0;flightExpiry.clear();}
-  function reconcileFlightQuality(){
-    if(!flightIsStatic())return;
-    const burst=flightBurst,g=flightGeometry(),wasDestroyed=$("enemy").classList.contains("meteor-destroyed");
-    // Preserve completed damage even when an OS preference changes mid-flight.
-    for(const shot of flightShots)addImpactMark(flightContact(g));
-    resetFlightFx(true);
-    if(burst && session?.resolved)completeFlightFx(burst,g);
-    else if(wasDestroyed)$("enemy").classList.add("meteor-destroyed","wl-pause-settled");
-  }
   let flightTravelLimit=null;
   const invalidateFlightTravel=()=>{flightTravelLimit=null;};
   if(typeof ResizeObserver==="function") {
@@ -1087,6 +1085,7 @@
     if(!preserveMarks) clearImpactMarks();
     stopLaunchMotion();
     stopImpactMotion();
+    stopImpactAudio();lastImpactAt=-Infinity;
     cancelAnimationFrame(flightFxFrame); flightFxFrame = 0;
     flightShots = []; flightBurst = null;
     invalidateFlightTravel();
@@ -1217,11 +1216,11 @@
       fleck.style.setProperty("--fleck-x",`${i===0?-13:-18}px`);flash.append(fleck);
     }
     placeFx(flash,muzzle.x,muzzle.y);addFlightFx(flash,flightIsLite()?110:175);
-    if(!hull || typeof hull.animate!=="function") return;
+    if(!hull || typeof hull.animate!=="function" || flightMotion.matches) return;
     // Continue from the previous kick, bounded to one kick even on bulk input.
     const previous=getComputedStyle(hull).translate;
     const [px,py]=previous==="none"?[0,0]:previous.split(/\s+/).map(parseFloat);
-    const magnitude=flightMobile.matches?4.2:6;
+    const magnitude=(flightMobile.matches?4.2:6)*(flightIsLite()?.55:1);
     const clamp=n=>Math.max(-magnitude,Math.min(magnitude,Number.isFinite(n)?n:0));
     const dx=-Math.cos(angle)*magnitude,dy=-Math.sin(angle)*magnitude;
     const shift=(x,y)=>`${x.toFixed(2)}px ${y.toFixed(2)}px`;
@@ -1266,9 +1265,9 @@
   }
   function impactRecoil(contact,g,count) {
     const art=$("enemy-art"), hull=art.querySelector(".gear-art");
-    if(!hull || typeof hull.animate!=="function" || flightIsStatic() || session?.paused)return;
+    if(!hull || typeof hull.animate!=="function" || flightMotion.matches || session?.paused)return;
     const boss=$("arena").classList.contains("g-boss"), mobile=flightMobile.matches;
-    const magnitude=(mobile?8:12)*(boss?.57:1)*Math.min(1.08,1+(count-1)*.025);
+    const magnitude=(mobile?8:12)*(flightIsLite()?.55:1)*(boss?.57:1)*Math.min(1.08,1+(count-1)*.025);
     const dx=Math.cos(contact.angle)*magnitude,dy=Math.sin(contact.angle)*magnitude;
     const torque=Math.max(-1,Math.min(1,((contact.x-g.x)*Math.sin(contact.angle)-(contact.y-g.y)*Math.cos(contact.angle))/18));
     const rot=torque*(boss?2.4:4.5);
@@ -1344,7 +1343,7 @@
     // Reserve room for the contact and fragments, including after rapid bulk input.
     while(layer.childElementCount>41)layer.firstElementChild.remove();
     if(!document.hidden) {
-      if(flightIsStatic() || session?.paused) staticFlightFeedback(geometry,null,kind);
+      if(session?.paused) staticFlightFeedback(geometry,null,kind);
       else if(kind==="clear") {
         // Replace ordinary hit flashes with one readable final burst.
         layer.querySelectorAll(".impact-hit,.wl-contact-hit,.wl-hit-sparks").forEach(el=>el.remove());
@@ -1356,7 +1355,7 @@
   }
   function flightFxTick(now) {
     flightFxFrame=0;
-    if(!session || session.mode!=="game" || document.hidden || flightIsStatic()) {
+    if(!session || session.mode!=="game" || document.hidden) {
       const burst=flightBurst; resetFlightFx(true);
       if(burst && session?.resolved) completeFlightFx(burst,flightGeometry());
       return;
@@ -1378,6 +1377,7 @@
     for(const hit of contacts)addImpactMark(hit);
     // Each landing has a surface contact; bound the visual cost for bulk input.
     if(contacts.length && !session.paused){
+      playImpactAudio(contacts.some(hit=>hit.final));
       for(const hit of contacts.filter(hit=>!hit.final).slice(-5))spawnFlightImpact(hit.x,hit.y,"hit",hit.angle);
       if(!flightBurst || flightShots.length)impactRecoil(contacts.at(-1),g,contacts.length);
     }
@@ -1387,7 +1387,7 @@
     if(flightShots.length || flightBurst) flightFxFrame=requestAnimationFrame(flightFxTick);
   }
   function flightEffect(kind, count=1) {
-    const reduced=flightIsStatic() || document.hidden;
+    const reduced=document.hidden;
     const g=flightGeometry();
     if(kind!=="shot") {
       if(reduced || !flightShots.length) completeFlightFx(kind,g);
@@ -1400,8 +1400,6 @@
           shot.node.classList.add("wl-finisher-shot");
         }
       }
-    } else if(reduced && !document.hidden) {
-      for(let i=0;i<count;i++)staticFlightFeedback(g,flightMuzzle(g),"hit");
     } else if(!reduced) {
       const batch=document.createDocumentFragment(),fresh=[];
       let lastMuzzle=null,lastAngle=0;
@@ -1437,7 +1435,7 @@
     const hud=$("flight-shields"), ship=$("guardian-ship");
     pulseClass(hud,"shield-lost");
     pulseClass($("arena"),"shield-breach");
-    if(flightIsStatic() || document.hidden) return;
+    if(flightMotion.matches || document.hidden) return;
     pulseClass(ship,"shield-hit");
     const a=$("flight-effects").getBoundingClientRect(), b=ship.getBoundingClientRect();
     const ring=document.createElement("span");ring.className="wl-shield-wave";
@@ -1491,7 +1489,7 @@
           $("feedback").textContent="Hết lá chắn · trở về trạm.";
           resetFlightFx();shieldImpact();
           const ending=session;
-          if(flightIsStatic() || document.hidden)return finish(true);
+          if(flightMotion.matches || document.hidden)return finish(true);
           setTimeout(()=>{if(session===ending)finish(true);},300);
           return;
         }
@@ -1580,6 +1578,62 @@
     );
     session = null;
   }
+  // Quiet contact transient: band-limited noise and a short low knock, generated locally.
+  // No continuous audio, network assets or delayed replay if the browser blocks audio.
+  function prepareImpactAudio(){
+    if(!impactEnabled || !impactVolume || document.hidden)return;
+    try {
+      audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==="suspended")audio.resume()?.catch(()=>{});
+      if(!impactBuffers){
+        const rate=audio.sampleRate;
+        const profiles={rock:[.075,168,.65,.35,57],metal:[.065,540,.42,.58,76],energy:[.060,280,.27,.73,70]};
+        const buffers={};
+        for(const [material,[duration,freq,noiseMix,toneMix,decay]] of Object.entries(profiles)){
+          const n=Math.ceil(rate*duration), buffer=audio.createBuffer(1,n,rate), data=buffer.getChannelData(0);
+          let seed=24731,low=0,slow=0;
+          for(let i=0;i<n;i++){
+            const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+            const noise=seed/2147483648-1;
+            low+=.18*(noise-low);slow+=.022*(low-slow);
+            const env=Math.min(1,t/.0018)*Math.exp(-t*decay)*Math.max(0,1-t/duration);
+            const tone=Math.sin(2*Math.PI*(freq*t-freq*2.3*t*t));
+            data[i]=env*(noiseMix*(low-slow)+toneMix*tone);
+          }
+          buffers[material]=buffer;
+        }
+        impactBuffers=buffers;
+      }
+    }catch{}
+  }
+  function stopImpactAudio(){
+    if(!activeImpact)return;
+    const {source,gain}=activeImpact;activeImpact=null;
+    try{
+      // A short gain ramp avoids clicks on rapid contacts; stopping never queues another hit.
+      const t=audio.currentTime;
+      gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.0015);source.stop(t+.008);
+    }catch{try{source.stop();}catch{}}
+  }
+  function playImpactAudio(final=false){
+    if(!impactEnabled || !impactVolume || document.hidden || session?.paused || audio?.state!=="running" || !impactBuffers)return;
+    const now=performance.now();
+    // The final contact has priority even inside the rapid-hit limiter.
+    if(!final && now-lastImpactAt<52)return;
+    lastImpactAt=now;
+    try {
+      stopImpactAudio();
+      const art=$("enemy-art"), material=art.querySelector(".wl-rock-body")?"rock":art.querySelector('[data-gear-art="target-jelly"]')?"energy":"metal";
+      const src=audio.createBufferSource(),gain=audio.createGain();
+      src.buffer=impactBuffers[material];src.playbackRate.value=final?.85:1;
+      const speaking=WordLabAudio.isSpeaking() || (WordLabAudio.settings().auto && !!flightPronunciationJob && !flightPronunciationJob.settled);
+      const level=(speaking?.025:final?.085:.072)*impactVolume/50;
+      gain.gain.setValueAtTime(level,audio.currentTime);
+      src.connect(gain);gain.connect(audio.destination);activeImpact={source:src,gain};
+      src.onended=()=>{if(activeImpact?.source===src)activeImpact=null;src.disconnect();gain.disconnect();};
+      src.start();
+    }catch{}
+  }
   function tone(freq, volume=0.04, duration=0.12) {
     if (!WordLabAudio.settings().effects) return;
     try {
@@ -1644,8 +1698,8 @@
     if(hits) {
       session.firedLetters+=hits;
       // One shot per newly accepted letter; no extra shot on deletion or hint.
-      flightEffect("shot",hits);
-      if(next!==target) tone(440 + Math.min(20,session.firedLetters)*25,0.006,0.045);
+      prepareImpactAudio(); // unlock in the actual keyboard/input gesture
+      flightEffect("shot",hits); // sound follows contact, not the keypress
     }
     if(next===target) resolve();
   };

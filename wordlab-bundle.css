@@ -4748,3 +4748,28 @@ body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-wi
 .g-playing #flight-effects>.wl-final-debris[data-material="rock"] i:nth-child(3n+2){clip-path:polygon(0 30%,44% 0,91% 17%,100% 55%,73% 100%,18% 79%);background:linear-gradient(145deg,#c6baac,#828da0 48%,#3c4a60 50%,#69768c)}
 .g-playing #flight-effects>.wl-final-debris[data-material="rock"] i:nth-child(3n){clip-path:polygon(20% 0,95% 19%,100% 70%,52% 100%,0 60%)}
 @media(max-width:720px){.g-playing #flight-effects>.wl-contact-flash{width:21px;height:17px}.g-playing #flight-effects>.wl-contact-learn{width:14px;height:12px}.g-playing #flight-effects>.wl-contact-final{width:31px;height:26px}}
+
+
+/* 3.62 — essential straight bolts, quiet peripheral travel. No moving planets or whole-map scroll. */
+.g-playing #arena .gear-weather .gear-meteor{display:none!important}
+.g-playing #arena .stars,.g-playing #arena .gear-weather::before{animation:none!important}
+.g-playing #arena .wl-travel-drift,.g-playing #arena .wl-travel-wake{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+.g-playing #arena[data-travel=on] :is(.wl-travel-drift,.wl-travel-wake){display:block}
+/* Translate exactly one texture tile, so the end frame equals the first frame. */
+.g-playing #arena .wl-travel-drift::before,.g-playing #arena .wl-travel-wake::before{content:"";position:absolute;inset:-160px 0 0;pointer-events:none;background-repeat:repeat;will-change:transform;animation:wl362-travel-down 48s linear infinite;}
+.g-playing #arena .wl-travel-drift::before{background-image:radial-gradient(circle at 19px 28px,#cce7ffb0 .7px,transparent 1.4px),radial-gradient(circle at 94px 106px,#9bb7da90 .6px,transparent 1.3px);background-size:173px 160px;opacity:.24;mask-image:linear-gradient(90deg,#000 0%,#000 15%,transparent 32%,transparent 68%,#000 85%,#000 100%)}
+.g-playing #arena .wl-travel-wake::before{animation-duration:8s;mask-image:linear-gradient(90deg,transparent 0 7%,#000 8% 19%,transparent 23% 77%,#000 81% 92%,transparent 93%);}
+/* Four separated streak columns, never through the learning area. */
+.g-playing #arena .wl-travel-wake::before{background-image:linear-gradient(180deg,transparent 0 12px,#c4e5fb99 31px,transparent 46px 160px),linear-gradient(180deg,transparent 0 68px,#a8dcd599 89px,transparent 110px 160px),linear-gradient(180deg,transparent 0 35px,#c4e5fb99 56px,transparent 73px 160px),linear-gradient(180deg,transparent 0 93px,#a8dcd599 111px,transparent 128px 160px);background-size:1px 160px;background-position:9% 0,17% 0,83% 0,91% 0;background-repeat:repeat-y;opacity:.26}
+@keyframes wl362-travel-down{from{transform:translateY(0)}to{transform:translateY(160px)}}
+.g-playing #arena[data-travel=off] .wl-engine-plume{animation:none!important}
+.g-playing #arena:has(#pause-overlay:not([hidden])) :is(.wl-travel-drift,.wl-travel-wake)::before{animation-play-state:paused}
+@media(max-width:720px){.g-playing #arena .wl-travel-wake::before{opacity:.14;animation-duration:12s}}
+@media(prefers-reduced-motion:reduce){.g-playing #arena :is(.wl-travel-drift,.wl-travel-wake){display:none!important}.g-playing #arena .wl-engine-plume{animation:none!important}.g-playing #arena[data-fx-quality=lite] #enemy.wl-final-break.meteor-destroyed #enemy-art{animation:none!important;opacity:0}.g-playing #arena[data-fx-quality=lite] #flight-effects>.wl-final-debris{display:none!important}}
+
+/* 3.63 — keep the travel background still while reading, coaching or pausing. */
+.g-playing #arena:is(.wl-reading-word,.is-coaching) :is(.wl-travel-drift,.wl-travel-wake)::before{animation-play-state:paused}
+.g-playing #arena:is(.wl-reading-word,.is-coaching) .wl-engine-plume{animation-play-state:paused}
+.wl-impact-volume-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wl-impact-volume-row input[type=range]{flex:1;min-width:100px;max-width:220px;accent-color:var(--wl-accent)}
+.wl-impact-volume-row output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}

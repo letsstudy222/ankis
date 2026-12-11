@@ -4852,3 +4852,35 @@ body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-wi
 
 /* 3.66: impact audition, same audio settings as the game. */
 .wl-impact-preview{display:grid;gap:8px;padding:12px;border:1px solid var(--wl-line);border-radius:12px;margin:10px 0}.wl-impact-preview select{max-width:100%;width:max-content}.wl-impact-preview-actions{display:flex;flex-wrap:wrap;gap:8px}.wl-impact-preview-actions button{min-height:40px}.wl-impact-preview p{margin:0}
+
+/* 3.67: travel is an explicit per-game preference, not a side effect of quality. */
+.wl-flight-quick{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin:4px 0 7px}.wl-flight-quick[hidden]{display:none!important}.wl-flight-quick .wl-stat-note{margin:0 auto 0 0;font-size:11px}.wl-flight-quick button{font-size:12px;min-height:32px;padding:5px 10px}.wl-flight-quick button[aria-pressed=true]{border-color:#6da998;color:#b6eddb}.wl-flight-quick button[aria-pressed=false]{opacity:.82}
+/* Peripheral bands are intentionally brighter than the original barely-visible lines. */
+.g-playing #arena[data-travel=on] .wl-travel-near{display:block!important;z-index:1;inset:38% 0 0}
+.g-playing #arena[data-travel=on] .wl-travel-near::before{background-image:linear-gradient(180deg,transparent 0 12px,#b3e8ffb0 44px,transparent 62px 192px),linear-gradient(180deg,transparent 0 98px,#b3e8ff80 131px,transparent 149px 192px),linear-gradient(180deg,transparent 0 67px,#b3e8ffa0 109px,transparent 127px 192px),linear-gradient(180deg,transparent 0 142px,#b3e8ff80 176px,transparent 192px);background-size:2px 192px,2px 192px,2px 192px,2px 192px;background-position:25% 0,13% 0,75% 0,87% 0;opacity:.72;animation:wl365-near 2.4s linear infinite;mask-image:linear-gradient(180deg,transparent,#000 24%)}
+.g-playing #arena[data-travel=on] #guardian-ship .wl-engine-plume{animation:wl365-thrust .75s ease-in-out infinite!important;animation-delay:var(--wl-thrust-phase,0ms)!important}
+.g-playing #arena[data-travel=on] #guardian-ship .gear-ship svg{animation:wl367-hover 2.2s ease-in-out infinite!important}
+@keyframes wl367-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.g-playing #arena[data-travel=on] #guardian-ship .wl-thrust-stream{animation:wl365-stream .55s linear infinite!important;opacity:.9}
+@media(max-width:720px){.g-playing #arena[data-travel=on] .wl-travel-near::before{opacity:.55;animation-duration:3s}@keyframes wl367-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
+/* Explicit travel opt-in: even on reduced motion, retain only subdued peripheral movement; the button disables all travel. */
+@media(prefers-reduced-motion:reduce){.g-playing #arena[data-travel=on] .wl-travel-near::before{opacity:.42;animation-duration:5s}.g-playing #arena[data-travel=on] #guardian-ship .gear-ship svg{animation:none!important}.g-playing #arena[data-travel=on] #guardian-ship .wl-engine-plume{animation-duration:1.6s!important}.g-playing #arena[data-travel=on] #guardian-ship .wl-thrust-stream{animation:none!important}}
+.g-playing #arena[data-travel=on]:is(.wl-reading-word,.is-coaching) .wl-travel-near::before,.g-playing #arena[data-travel=on]:has(#pause-overlay:not([hidden])) .wl-travel-near::before,.g-playing #arena[data-travel=on]:is(.wl-reading-word,.is-coaching) #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream),.g-playing #arena[data-travel=on]:has(#pause-overlay:not([hidden])) #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream){animation-play-state:paused!important}
+.g-playing #arena[data-travel=off] #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream){animation:none!important}
+
+/* 3.68 — always-on flight. Independent, explicit peripheral streaks; no toggle or full-map scrolling. */
+.wl-travel-live{font-size:12px;color:#b6eddb;padding:4px 8px}
+.g-playing #arena .wl-voyage{position:absolute;inset:20% 0 0;z-index:2;pointer-events:none;overflow:hidden;mask-image:linear-gradient(180deg,transparent,#000 18%,#000 88%,transparent)}
+.g-playing #arena .wl-voyage>i{position:absolute;top:0;left:var(--x);height:100%;width:3px;opacity:.86;animation:wl368-voyage var(--t) linear var(--d) infinite;will-change:transform}
+.g-playing #arena .wl-voyage>i::before{content:"";position:absolute;top:0;left:0;width:3px;height:var(--l);border-radius:0 0 3px 3px;background:linear-gradient(180deg,transparent,var(--wl-travel-tint,#b6d8f1) 78%,#e4f5ff);box-shadow:0 0 5px #b4e3ff35}
+@keyframes wl368-voyage{0%{transform:translateY(-15%);opacity:0}15%{opacity:.82}85%{opacity:.82}100%{transform:translateY(105%);opacity:0}}
+/* Engine and small vertical bob remain active in light mode. No x movement, no camera shake. */
+.g-playing #arena[data-travel=on] #guardian-ship .gear-ship svg{animation:wl368-bob 2.6s ease-in-out infinite!important}
+@keyframes wl368-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.g-playing #arena[data-travel=on] #guardian-ship .wl-engine-plume{animation:wl365-thrust .68s ease-in-out infinite!important}
+.g-playing #arena[data-travel=on] #guardian-ship .wl-thrust-stream{animation:wl365-stream .55s linear infinite!important}
+.g-playing #arena[data-fx-quality=lite] .wl-voyage>i:nth-child(3n){display:none}
+.g-playing #arena[data-fx-quality=lite] .wl-voyage>i{animation-duration:calc(var(--t) * 1.6);width:2px}
+@media(max-width:720px){.g-playing #arena .wl-voyage>i{width:2px}.g-playing #arena .wl-voyage>i::before{width:2px;height:calc(var(--l) * .75)}}
+@media(prefers-reduced-motion:reduce){.g-playing #arena[data-travel=on] #guardian-ship .gear-ship svg{animation:wl368-bob 5s ease-in-out infinite!important}@keyframes wl368-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}.g-playing #arena[data-travel=on] #guardian-ship .wl-engine-plume{animation-duration:1.6s!important}.g-playing #arena[data-travel=on] #guardian-ship .wl-thrust-stream{animation-duration:1.4s!important}.g-playing #arena .wl-voyage>i:nth-child(even){display:none}.g-playing #arena .wl-voyage>i{animation-duration:calc(var(--t) * 2);opacity:.55}}
+.g-playing #arena:is(.wl-reading-word,.is-coaching) .wl-voyage>i,.g-playing #arena:has(#pause-overlay:not([hidden])) .wl-voyage>i,.g-playing #arena:is(.wl-reading-word,.is-coaching) #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream),.g-playing #arena:has(#pause-overlay:not([hidden])) #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream){animation-play-state:paused!important}

@@ -653,6 +653,8 @@
     $("session").hidden = false;
     window.scrollTo(0, 0);
     $("arena").hidden = mode !== "game";
+    $("wl-flight-quick").hidden=mode!=="game";
+    if(mode==="game")prepareImpactAudio();
     $("wl-review-panel").hidden = mode === "game";
     $("flight-status").hidden = mode !== "game";
     $("meteor-round-progress").hidden = mode !== "game";
@@ -1021,8 +1023,9 @@
   const flightMobile = matchMedia("(max-width:720px)");
   const flightQualityKey="wl-flight-quality-v2";
   const qualitySelect=$("wl-flight-quality"), qualityStatus=$("wl-flight-quality-status");
-  const travelToggle=$("wl-flight-travel"), impactToggle=$("wl-flight-impact-audio");
-  let flightQuality="auto", flightTravel=true, impactEnabled=true, impactVolume=50;
+  const impactToggle=$("wl-flight-impact-audio");
+  const impactQuick=$("wl-impact-quick"), audioState=$("wl-impact-state");
+  let flightQuality="auto", impactEnabled=true, impactVolume=50;
   const impactVolumeInput=$("wl-flight-impact-volume"), impactVolumeValue=$("wl-flight-impact-volume-value");
   const impactPreview=$("wl-impact-preview"), impactFinalPreview=$("wl-impact-preview-final"), impactPreviewStatus=$("wl-impact-preview-status");
   const qualityOptions=["auto","full","lite"];
@@ -1030,7 +1033,8 @@
     const q=localStorage.getItem(flightQualityKey), old=localStorage.getItem("wl-flight-quality-v1");
     if(qualityOptions.includes(q)) flightQuality=q;
     else if(q==="static" || ["lite","static"].includes(old)) flightQuality="lite";
-    flightTravel=localStorage.getItem("wl-flight-travel-v1")!=="off";
+    // Retire the old travel-off preference; travel is now part of the flight scene.
+    localStorage.removeItem("wl-flight-travel-v1");
     impactEnabled=localStorage.getItem("wl-flight-impact-v1")!=="off";
     const savedVolume=localStorage.getItem("wl-flight-impact-volume-v1");
     if(savedVolume!==null && /^\d{1,3}$/.test(savedVolume)) impactVolume=Math.min(100,Number(savedVolume));
@@ -1042,18 +1046,19 @@
   function refreshFlightQuality(){
     const mode=effectiveFlightQuality();
     $("arena").dataset.fxQuality=mode;
-    $("arena").dataset.travel=flightTravel && mode==="full" ? "on":"off";
+    $("arena").dataset.travel="on";
+    refreshImpactState();
     qualitySelect.value=flightQuality;
-    travelToggle.checked=flightTravel;impactToggle.checked=impactEnabled;
+    impactToggle.checked=impactEnabled;
     impactVolumeInput.value=String(impactVolume);impactVolumeInput.disabled=!impactEnabled;impactVolumeValue.textContent=`${impactVolume}%`;
     refreshImpactPreview();
-    qualityStatus.textContent=(mode==="lite"?"Nhẹ: luôn có đạn bay, giảm hạt và rung, tắt nền động.":"Đầy đủ: luôn có đạn bay, phản lực và mảnh vỡ.")+(flightMotion.matches?" Thiết bị yêu cầu giảm chuyển động; chỉ giữ chuyển động cần thiết của đạn.":"");
+    qualityStatus.textContent=(mode==="lite"?"Nhẹ: luôn có đạn bay, giảm hạt và rung.":"Đầy đủ: luôn có đạn bay, phản lực và mảnh vỡ.")+(flightMotion.matches?" Hệ thống giảm chuyển động: vệt bay chậm và ít hơn; vẫn giữ du hành và đạn bay.":"");
   }
   function saveFlightOption(key,value){try{localStorage.setItem(key,value);}catch{qualityStatus.textContent+=" Không lưu được lựa chọn cho lần mở sau.";}}
   qualitySelect.onchange=()=>{if(qualityOptions.includes(qualitySelect.value)){flightQuality=qualitySelect.value;refreshFlightQuality();saveFlightOption(flightQualityKey,flightQuality);}};
-  travelToggle.onchange=()=>{flightTravel=travelToggle.checked;refreshFlightQuality();saveFlightOption("wl-flight-travel-v1",flightTravel?"on":"off");};
+  impactQuick.onclick=()=>{if(!impactVolume){impactVolume=50;saveFlightOption("wl-flight-impact-volume-v1","50");impactToggle.checked=true;}else impactToggle.checked=!impactEnabled;impactToggle.onchange();if(session?.mode==="game"&&!session.paused)$("answer").focus({preventScroll:true});};
   impactToggle.onchange=()=>{impactEnabled=impactToggle.checked;refreshFlightQuality();saveFlightOption("wl-flight-impact-v1",impactEnabled?"on":"off");if(!impactEnabled)stopImpactAudio();else prepareImpactAudio();};
-  impactVolumeInput.oninput=()=>{impactVolume=Math.max(0,Math.min(100,Number(impactVolumeInput.value)||0));impactVolumeValue.textContent=`${impactVolume}%`;refreshImpactPreview();if(!impactVolume)stopImpactAudio();};
+  impactVolumeInput.oninput=()=>{impactVolume=Math.max(0,Math.min(100,Number(impactVolumeInput.value)||0));impactVolumeValue.textContent=`${impactVolume}%`;refreshImpactPreview();refreshImpactState();if(!impactVolume)stopImpactAudio();};
   impactVolumeInput.onchange=()=>saveFlightOption("wl-flight-impact-volume-v1",String(impactVolume));
   impactPreview.onclick=()=>previewImpact(false);
   impactFinalPreview.onclick=()=>previewImpact(true);
@@ -1589,13 +1594,20 @@
     if(muted)impactPreviewStatus.textContent="Âm va chạm đang tắt hoặc ở 0%.";
     else if(impactPreviewStatus.textContent==="Âm va chạm đang tắt hoặc ở 0%.")impactPreviewStatus.textContent="";
   }
+  function refreshImpactState(){
+    const enabled=impactEnabled && impactVolume>0;
+    impactQuick.textContent=enabled?`Âm trúng: ${impactVolume}%`:"Âm trúng: Tắt";
+    impactQuick.setAttribute("aria-pressed",String(!!enabled));
+    audioState.textContent=!enabled?"Âm tắt":!impactBuffers?"Âm mẫu: chưa khởi tạo":audio?.state==="running"?"Âm 3.68: sẵn sàng":"Âm mẫu: chờ tương tác";
+  }
   function prepareImpactAudio(){
     if(!impactEnabled || !impactVolume || document.hidden)return;
     try {
       audio=audio||new (window.AudioContext||window.webkitAudioContext)();
       if(!impactBuffers)impactBuffers=WordLabAudio.createImpactBuffers(audio);
-      if(audio.state==="suspended")return audio.resume()?.catch(()=>{});
-    }catch{}
+      refreshImpactState();
+      if(audio.state!=="running")return audio.resume()?.then(refreshImpactState).catch(()=>{audioState.textContent="Âm bị chặn — thử bật lại";});
+    }catch{audioState.textContent="Không khởi tạo được âm mẫu";}
   }
   function stopImpactAudio(){
     impactPreviewToken++;
@@ -1618,11 +1630,11 @@
       const src=audio.createBufferSource(),gain=audio.createGain();
       src.buffer=impactBuffers[material+(final?"Final":"")];
       const speaking=WordLabAudio.isSpeaking() || (WordLabAudio.settings().auto && !!flightPronunciationJob && !flightPronunciationJob.settled);
-      const level=(final?.055:.046)*(speaking?.30:1)*impactVolume/50;
+      const level=(final?.145:.12)*(speaking?.40:1)*impactVolume/50;
       gain.gain.setValueAtTime(level,audio.currentTime);
       src.connect(gain);gain.connect(audio.destination);activeImpact={source:src,gain};
       src.onended=()=>{if(activeImpact?.source===src)activeImpact=null;src.disconnect();gain.disconnect();};
-      src.start();return true;
+      src.start();audioState.textContent=previewMaterial?"Đã phát mẫu 3.68":"Âm 3.68: đang hoạt động";return true;
     }catch{return false;}
   }
   async function previewImpact(final){
@@ -1631,7 +1643,8 @@
     const pending=prepareImpactAudio();if(pending)await pending;
     if(token!==impactPreviewToken || document.hidden || document.documentElement.dataset.wlSection!=="settings")return;
     const ok=playImpactAudio(final,material);
-    impactPreviewStatus.textContent=ok?"Đã phát mẫu theo âm lượng hiện tại.":"Không phát được âm thanh. Kiểm tra quyền phát âm thanh của trình duyệt.";
+    const label={rock:"Đá — cộc trầm",metal:"Kim loại — keng sáng",energy:"Năng lượng — vút cao"}[material];
+    impactPreviewStatus.textContent=ok?`Đã phát: ${label} · ${final?"kết liễu":"trúng thường"} · ${impactVolume}%.`:"Không phát được âm thanh. Kiểm tra quyền phát âm thanh của trình duyệt.";
   }
   function tone(freq, volume=0.04, duration=0.12) {
     if (!WordLabAudio.settings().effects) return;

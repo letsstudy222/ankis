@@ -76,13 +76,23 @@
   function applyArena() {
     const s = state(),
       items = equipment(s);
-    $("arena").dataset.sky = items.sky.art;
-    $("arena").style.setProperty("--beam", items.trail.color);
-    $("guardian-ship").innerHTML = GuardianGearArt.draw(items.ship);
-    $("enemy-art").innerHTML = GuardianGearArt.draw(items.target);
-    $("arena").dataset.trail = items.trail.id;
-    $("laser").innerHTML = GuardianGearArt.beam(items.trail);
-    $("arena-companion").innerHTML = petArt(s.pet, M.stage(s).index);
+    const arena=$("arena"), stage=M.stage(s).index;
+    if(arena.dataset.sky!==items.sky.art) arena.dataset.sky=items.sky.art;
+    if(arena.dataset.trail!==items.trail.id) {
+      arena.style.setProperty("--beam",items.trail.color);
+      arena.dataset.trail=items.trail.id;
+    }
+    const setArt=(id,key,draw)=>{
+      const el=$(id);
+      if(el.dataset.renderedArt===key && el.firstElementChild) return;
+      el.innerHTML=draw(); el.dataset.renderedArt=key;
+    };
+    // Equipment and pet art are stable during a word. Do not replace them on every reward.
+    setArt("guardian-ship",items.ship.id,()=>GuardianGearArt.draw(items.ship));
+    setArt("enemy-art",items.target.id,()=>GuardianGearArt.draw(items.target));
+    setArt("laser",items.trail.id,()=>GuardianGearArt.beam(items.trail));
+    setArt("arena-companion",`${s.pet}:${stage}`,()=>petArt(s.pet,stage));
+    arena.querySelector(".arena-coordinate").textContent=items.sky.name.toUpperCase();
   }
   function renderHome() {
     if (!options) return;

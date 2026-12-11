@@ -797,6 +797,7 @@
     $("answer").focus({preventScroll:true});
     if (session.mode === "game") {
       Guardian.question();
+      $("enemy").classList.add("meteor-arriving");
       if(!$("g-boss-label").hidden) $("g-boss-label").textContent="THỦ LĨNH";
       $("g-ship-hint").disabled = !GuardianEquipment.ensure(store.guardian)
         .hintCharge;
@@ -1016,9 +1017,19 @@
   // Visual effects only. One RAF for all flying tracers; no delayed callback can hit the next word.
   const flightMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let flightShots = [], flightFxFrame = 0, flightBurst = null, flightMuzzleIndex = 0;
+  let flightTravelLimit=null;
+  const invalidateFlightTravel=()=>{flightTravelLimit=null;};
+  if(typeof ResizeObserver==="function") {
+    const flightResize=new ResizeObserver(invalidateFlightTravel);
+    for(const id of ["arena","enemy","enemy-art","guardian-ship"]) flightResize.observe($(id));
+  }
+  window.addEventListener("resize",invalidateFlightTravel,{passive:true});
+  window.visualViewport?.addEventListener("resize",invalidateFlightTravel,{passive:true});
   function resetFlightFx() {
     cancelAnimationFrame(flightFxFrame); flightFxFrame = 0;
     flightShots = []; flightBurst = null; flightMuzzleIndex = 0;
+    invalidateFlightTravel();
+    $("enemy").classList.remove("meteor-arriving");
     $("flight-effects").replaceChildren();
     $("enemy").classList.remove("meteor-destroyed");
     $("enemy-art").classList.remove("meteor-hit","meteor-hit-soft","meteor-clear");
@@ -1159,10 +1170,13 @@
     if (!session.paused) {
       if (session.last) session.elapsed += Math.max(0, now - session.last);
       const ratio = session.elapsed / session.duration;
-      const max =
+      // Layout distance is invariant during a flight, unless the arena/word/viewport resizes.
+      // Older browsers without ResizeObserver retain the original measurement path.
+      if(flightTravelLimit===null || typeof ResizeObserver!=="function") flightTravelLimit =
         $("guardian-ship").offsetTop -
         $("enemy").offsetTop -
         $("enemy-art").offsetTop - $("enemy-art").offsetHeight;
+      const max=flightTravelLimit;
       $("enemy").style.transform =
         `translateY(${Math.max(0, max) * Math.min(1, ratio) * (0.9 + 0.1 * Math.min(1, ratio))}px)`;
       const second = Math.ceil((session.duration - session.elapsed) / 1000);

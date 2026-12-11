@@ -2991,16 +2991,16 @@ footer {
   place-items: center;
   height: 100%;
   overflow: hidden;
-  background: url("assets/scenes/gear-midnight.svg") center/cover #091323;
+  background: url("assets/scenes/gear-midnight.svg?v=3.48.0") center/cover #091323;
 }
 .gear-preview-scene[data-sky="ocean"] {
-  background-image: url("assets/scenes/gear-ocean.svg");
+  background-image: url("assets/scenes/gear-ocean.svg?v=3.48.0");
 }
 .gear-preview-scene[data-sky="aurora"] {
-  background-image: url("assets/scenes/gear-aurora.svg");
+  background-image: url("assets/scenes/gear-aurora.svg?v=3.48.0");
 }
 .gear-preview-scene[data-sky="solar"] {
-  background-image: url("assets/scenes/gear-solar.svg");
+  background-image: url("assets/scenes/gear-solar.svg?v=3.48.0");
 }
 .gear-preview-scene:before {
   content: "";
@@ -3148,16 +3148,16 @@ footer {
   }
 }
 #arena[data-sky="midnight"] {
-  background-image: url("assets/scenes/gear-midnight.svg");
+  background-image: url("assets/scenes/gear-midnight.svg?v=3.48.0");
 }
 #arena[data-sky="ocean"] {
-  background-image: url("assets/scenes/gear-ocean.svg");
+  background-image: url("assets/scenes/gear-ocean.svg?v=3.48.0");
 }
 #arena[data-sky="aurora"] {
-  background-image: url("assets/scenes/gear-aurora.svg");
+  background-image: url("assets/scenes/gear-aurora.svg?v=3.48.0");
 }
 #arena[data-sky="solar"] {
-  background-image: url("assets/scenes/gear-solar.svg");
+  background-image: url("assets/scenes/gear-solar.svg?v=3.48.0");
 }
 [data-sky="ocean"] > .gear-weather {
   --weather-color: #91e4ed;
@@ -4560,3 +4560,22 @@ body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-wi
 .g-playing #g-combo.wl-combo-milestone{animation:wl347-combo .34s ease-out}
 @keyframes wl347-combo{0%,100%{text-shadow:none}30%{text-shadow:0 0 10px currentColor}}
 @media(prefers-reduced-motion:reduce){.wl-muzzle-flash{display:none!important}.g-playing #g-combo.wl-combo-milestone{animation:none!important}}
+
+/* 3.48 — four authored orbit scenes, quiet transitions, restrained background motion. */
+.g-playing #arena{isolation:isolate;background-position:center;background-size:cover}
+.g-playing #arena[data-sky="midnight"]{--orbit-tint:#8197c4}
+.g-playing #arena[data-sky="ocean"]{--orbit-tint:#83c7d8}
+.g-playing #arena[data-sky="aurora"]{--orbit-tint:#94ddc3}
+.g-playing #arena[data-sky="solar"]{--orbit-tint:#e4b892}
+.g-playing #arena .orbit-haze{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--orbit-tint,#8197c4) 9%,transparent),transparent 70%);opacity:.7}
+.g-playing #arena .stars{opacity:.12}
+.g-playing #arena .gear-weather::before{opacity:.19}
+.g-playing #arena .gear-nebula{animation:none;opacity:.34;transform:none}
+.g-playing #arena .gear-meteor{opacity:0;animation-duration:28s}
+.g-playing #arena .gear-meteor:nth-child(2),.g-playing #arena .gear-meteor:nth-child(3){display:none}
+.g-playing #arena .arena-coordinate{color:var(--orbit-tint,#8197c4);opacity:.8;letter-spacing:1.3px}
+.g-playing #enemy.meteor-arriving:not(.meteor-destroyed) #enemy-art{animation:wl348-arrive .18s ease-out}
+@keyframes wl348-arrive{from{opacity:.42}to{opacity:1}}
+.g-playing #arena:has(#pause-overlay:not([hidden])) #enemy-art{animation-play-state:paused}
+@media(max-width:720px){.g-playing #arena[data-sky="midnight"],.g-playing #arena[data-sky="solar"]{background-position:70% center}.g-playing #arena[data-sky="ocean"]{background-position:26% center}.g-playing #arena[data-sky="aurora"]{background-position:55% center}.g-playing #arena .gear-meteor{display:none}.g-playing #arena .stars{animation-duration:26s;opacity:.09}}
+@media(prefers-reduced-motion:reduce){.g-playing #arena .gear-weather *,.g-playing #arena .gear-weather::before,.g-playing #arena .stars,.g-playing #enemy.meteor-arriving:not(.meteor-destroyed) #enemy-art{animation:none!important}}

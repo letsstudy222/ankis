@@ -4481,3 +4481,82 @@ body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-wi
 @media(max-width:850px){#library .lib-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.wl335-scopes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.wl335-scopes{grid-template-columns:1fr}.wl335-scopes article{padding:10px;gap:5px}#library .lib-toolbar{grid-template-columns:1fr;padding:12px}.wl335-pager{gap:6px}.wl335-pager button{font-size:12px;padding:8px 10px}}
 
+
+/* 3.44 — quiet, precise combat VFX. Word clues and countdown never shake. */
+.meteor-projectile{position:absolute;left:0;top:0;z-index:6;width:30px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#82d9c9 38%,#f3fff9 94%);box-shadow:0 0 7px #9ae4d088;pointer-events:none;animation:none;will-change:transform;transform-origin:0 0}
+.meteor-projectile::after{content:"";position:absolute;right:0;top:-1px;width:5px;height:5px;border-radius:50%;background:#f5fffc;box-shadow:0 0 7px #bfffee}
+.g-playing #guardian-ship.ship-firing{animation:wl344-recoil .11s ease-out}
+.g-playing #enemy-art.meteor-hit .gear-art{animation:wl344-hit .15s ease-out}
+.g-playing #enemy.meteor-destroyed #enemy-art{animation:wl344-break .32s ease-out forwards}
+.g-playing #enemy.meteor-destroyed #enemy-meaning,.g-playing #enemy.meteor-destroyed #enemy-letters{opacity:.85;transition:opacity .18s}.g-playing #enemy.meteor-destroyed #meteor-hp{opacity:.25;transition:opacity .18s}
+.flight-impact,.meteor-debris{position:absolute;pointer-events:none;z-index:6;width:0;height:0}
+.flight-impact::before,.flight-impact::after{content:"";position:absolute;border-radius:50%;left:0;top:0;transform:translate(-50%,-50%);animation:wl344-ring .27s ease-out forwards}
+.flight-impact::before{width:19px;height:19px;background:radial-gradient(circle,#e4fff5c9, #a5e9d32e 52%,transparent 75%)}
+.flight-impact::after{width:24px;height:24px;border:1px solid #bcead4a6}
+.impact-clear::before{width:55px;height:55px;animation-duration:.4s;background:radial-gradient(circle,#ecfff6e0,#a7e9ca42 44%,transparent 72%)}
+.impact-clear::after{width:56px;height:56px;animation-duration:.45s;border-color:#a8e6c7a6}
+.impact-learn::before{background:radial-gradient(circle,#ffe5a6a8,transparent 75%)}.impact-learn::after{border-color:#e5ca8a77}
+.meteor-debris i{position:absolute;width:var(--size);height:calc(var(--size)*.8);background:linear-gradient(135deg,#d3ddd9,#8396ad 50%,#4a5870);clip-path:polygon(15% 0,85% 13%,100% 66%,48% 100%,0 68%);animation:wl344-fragment .53s cubic-bezier(.16,.68,.35,1) forwards}
+@keyframes wl344-recoil{0%,100%{transform:translateX(-50%)}25%{transform:translate(-50%,2px)}}
+/* 24ms local impact hold; only the SVG, not its moving container or timer. */
+@keyframes wl344-hit{0%,16%{transform:translateY(2px) rotate(1.5deg)}45%{transform:translate(-3px,-2px) rotate(-1.8deg)}75%{transform:translate(1px,0) rotate(.5deg)}100%{transform:none}}
+@keyframes wl344-break{0%{opacity:1;scale:1}30%{opacity:.8;scale:1.06}100%{opacity:0;scale:.82}}
+@keyframes wl344-ring{0%{opacity:.85;transform:translate(-50%,-50%) scale(.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+@keyframes wl344-fragment{0%{opacity:.88;transform:translate(-50%,-50%) rotate(0)}75%{opacity:.55}100%{opacity:0;transform:translate(calc(var(--dx) - 50%),calc(var(--dy) - 50%)) rotate(var(--spin)) scale(.55)}}
+@media(prefers-reduced-motion:reduce){.meteor-projectile,.flight-impact,.meteor-debris{display:none!important}.g-playing #guardian-ship.ship-firing,.g-playing #enemy-art.meteor-hit .gear-art,.g-playing #enemy.meteor-destroyed #enemy-art{animation:none!important}.g-playing #enemy.meteor-destroyed #enemy-art{opacity:0}.g-playing #enemy.meteor-destroyed #enemy-meaning,.g-playing #enemy.meteor-destroyed #enemy-letters,.g-playing #enemy.meteor-destroyed #meteor-hp{transition:none}}
+
+/* 3.45 — rock wear, quiet engine light and layered space. Only the artwork moves. */
+.g-playing #enemy-art::before{display:none}
+.g-playing #enemy-art .wl-rock-crack{transition:opacity .18s ease-out}
+.g-playing #enemy-art[data-damage="1"] .wl-crack-1,.g-playing #enemy-art[data-damage="2"] .wl-crack-1,.g-playing #enemy-art[data-damage="3"] .wl-crack-1{opacity:.88}
+.g-playing #enemy-art[data-damage="2"] .wl-crack-2,.g-playing #enemy-art[data-damage="3"] .wl-crack-2{opacity:.9}
+.g-playing #enemy-art[data-damage="3"] .wl-crack-3{opacity:.95}
+.g-playing #enemy-art[data-damage="2"] .gear-target:not(:has(.wl-rock-body)){filter:drop-shadow(0 0 4px #d2a17c55)}
+.g-playing #enemy-art[data-damage="3"] .gear-target:not(:has(.wl-rock-body)){filter:drop-shadow(0 0 5px #edb08a88) brightness(.86)}
+.g-playing #arena .ship:after{display:none}
+.g-playing #guardian-ship .wl-engine-plume{transform-box:fill-box;transform-origin:center top;animation:wl345-thrust .62s ease-in-out infinite alternate}
+.g-playing #guardian-ship.ship-firing .wl-engine-plume{animation:wl345-thrust-kick .11s ease-out}
+@keyframes wl345-thrust{from{transform:scale(.92,.77);opacity:.72}to{transform:scale(1,1);opacity:1}}
+@keyframes wl345-thrust-kick{0%,100%{transform:scale(1,1)}35%{transform:scale(.86,1.12)}}
+.g-playing #arena .gear-weather::before{content:"";position:absolute;inset:-96px 0 0;pointer-events:none;background-image:radial-gradient(circle at 17px 23px,#c6e8ff90 .6px,transparent 1.5px),radial-gradient(circle at 67px 41px,#d5e8ff60 .8px,transparent 1.7px);background-size:149px 191px,213px 157px;opacity:.28;animation:wl345-far-drift 38s linear infinite}
+.g-playing #arena .stars{opacity:.20;animation-duration:14s}
+.g-playing #arena .orbit-haze{background:radial-gradient(ellipse at 50% 100%,#5ed4bc16,transparent 68%);opacity:.8}
+@keyframes wl345-far-drift{to{transform:translateY(96px)}}
+.g-playing #arena:has(#pause-overlay:not([hidden])) .gear-weather::before,.g-playing #arena:has(#pause-overlay:not([hidden])) .wl-engine-plume{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.g-playing #arena .gear-weather::before,.g-playing #arena .stars,.g-playing #guardian-ship .wl-engine-plume{animation:none!important}.g-playing #enemy-art .wl-rock-crack{transition:none}}
+
+/* 3.46 — local impact recoil, shield breach and distinct elite target. */
+.g-playing #enemy-art.meteor-hit .gear-art{animation:wl346-impact .19s cubic-bezier(.18,.65,.4,1);transform-origin:50% 50%}
+@keyframes wl346-impact{0%,12%{transform:translate(0,-4px) rotate(calc(var(--wl-impact-r,3deg)*.45))}34%{transform:translate(var(--wl-impact-x,5px),-2px) rotate(var(--wl-impact-r,3deg))}58%{transform:translate(calc(var(--wl-impact-x,5px)*-.56),2px) rotate(calc(var(--wl-impact-r,3deg)*-.55))}79%{transform:translate(calc(var(--wl-impact-x,5px)*.22),-1px) rotate(calc(var(--wl-impact-r,3deg)*.2))}100%{transform:none}}
+.g-playing #flight-shields[data-remaining="1"]{color:#f4ca91}.g-playing #flight-shields[data-remaining="0"]{color:#c79791}
+.g-playing #flight-shields.shield-lost{animation:wl346-shield-hud .36s ease-out}
+@keyframes wl346-shield-hud{0%{opacity:1;transform:scale(1)}30%{opacity:.66;transform:scale(1.09)}100%{opacity:1;transform:scale(1)}}
+.g-playing #arena.shield-breach .danger{animation:wl346-breach .42s ease-out}
+@keyframes wl346-breach{0%{opacity:1}30%{opacity:.5}100%{opacity:1}}
+.g-playing #guardian-ship.shield-hit .gear-art{animation:wl346-ship-hit .29s ease-out;transform-origin:center}
+@keyframes wl346-ship-hit{0%{transform:none}23%{transform:translate(-4px,4px) rotate(-4deg)}47%{transform:translate(3px,1px) rotate(2deg)}75%{transform:translate(-1px,0) rotate(-1deg)}100%{transform:none}}
+.wl-shield-wave{position:absolute;z-index:6;pointer-events:none;width:clamp(74px,9vw,114px);aspect-ratio:1;border:1.5px solid #bde8f8b0;border-top-color:#f9ddae;box-shadow:inset 0 0 12px #a9ddff38,0 0 12px #a9ddff33;border-radius:50%;animation:wl346-shield-wave .43s ease-out forwards}
+@keyframes wl346-shield-wave{0%{opacity:.9;transform:translate(-50%,-50%) scale(.66)}33%{opacity:.8;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.33)}}
+/* Elite indicator in HUD, not over the word. Keep the exact same hit count and timer. */
+.g-playing #g-boss-label:not([hidden]){position:static;max-width:none;display:inline-block;background:#493d2b;color:#ffdc9d;border:1px solid #bfa06a88;border-radius:5px;font-size:9px;line-height:1.2;letter-spacing:.7px;padding:3px 5px;white-space:nowrap}
+.g-playing #arena.g-boss{border-color:#b79b688c!important}
+.g-playing #arena.g-boss #enemy-art{position:relative;transform:scale(1.1);filter:drop-shadow(0 0 10px #efc78065)}
+.g-playing #arena.g-boss #enemy-art::after{content:"";position:absolute;inset:5% 14%;border:1px solid #f2cd8c80;border-radius:50%;pointer-events:none;box-shadow:0 0 8px #efc78030;z-index:-1}
+.g-playing #arena.g-boss #enemy.meteor-destroyed #enemy-art::after{opacity:0}
+@media(prefers-reduced-motion:reduce){.g-playing #enemy-art.meteor-hit .gear-art,.g-playing #flight-shields.shield-lost,.g-playing #arena.shield-breach .danger,.g-playing #guardian-ship.shield-hit .gear-art{animation:none!important}.wl-shield-wave{display:none!important}}
+
+/* 3.47 — equipment-specific, quiet projectile styling; no gameplay modifiers. */
+.g-playing .meteor-projectile{background:linear-gradient(90deg,transparent,var(--beam,#9ce6c0) 42%,#f5fffc 96%);box-shadow:0 0 6px var(--beam,#9ce6c0);height:3px;width:30px}
+.g-playing .meteor-projectile::after{background:#f5fffc;box-shadow:0 0 6px var(--beam,#9ce6c0)}
+.g-playing .meteor-projectile[data-trail="trail-rose"]{width:34px;height:5px;background:linear-gradient(90deg,transparent,#ffa5d2 55%,#fff3fa);border-top:1px solid #ffdbef;border-bottom:1px solid #ffdbef}
+.g-playing .meteor-projectile[data-trail="trail-gold"]{width:39px;height:4px;background:linear-gradient(90deg,transparent,#ffbd68 37%,#fff5ca 90%);box-shadow:0 0 7px #ffda8488}
+.g-playing .meteor-projectile[data-trail="trail-sapphire"]{width:34px;height:6px;background:linear-gradient(90deg,transparent,#86bbdd 52%,#e6f8ff);border-radius:65% 35% 35% 65%;box-shadow:0 0 7px #86bbdd88}
+.g-playing .meteor-projectile[data-trail="trail-sapphire"]::after{width:6px;height:6px;top:0;border-radius:2px;transform:rotate(45deg)}
+.wl-muzzle-flash{position:absolute;z-index:6;width:13px;height:13px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#f6fffd 0,var(--beam,#9ce6c0) 26%,transparent 72%);animation:wl347-muzzle .12s ease-out forwards}
+@keyframes wl347-muzzle{from{opacity:.8;transform:translate(-50%,-50%) scale(.5)}to{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+.g-playing .flight-impact.impact-hit::after{border-color:var(--beam,#9ce6c0)}
+.g-playing #g-combo[data-multiplier="2"],.g-playing #g-combo[data-multiplier="3"]{color:#9ce6c0}
+.g-playing #g-combo[data-multiplier="4"],.g-playing #g-combo[data-multiplier="5"]{color:#ffda84}
+.g-playing #g-combo.wl-combo-milestone{animation:wl347-combo .34s ease-out}
+@keyframes wl347-combo{0%,100%{text-shadow:none}30%{text-shadow:0 0 10px currentColor}}
+@media(prefers-reduced-motion:reduce){.wl-muzzle-flash{display:none!important}.g-playing #g-combo.wl-combo-milestone{animation:none!important}}

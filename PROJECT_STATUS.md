@@ -264,3 +264,41 @@ LetsStudy Word Lab: học từ vựng và luyện câu, thư viện flashcard, g
 - Phím học mới: 5 nghe từ ở cả 3 bước (1–4 chọn nghĩa, Enter kiểm tra/chuyển tiếp, Esc để sau). Giữ Alt+3 tương thích nhưng không yêu cầu; không lặp thao tác khi giữ 5, không chèn số 5 vào ô gõ. Giữ nguyên quy tắc không ngắt âm thanh khi đang hoàn thành bước gõ mẫu (nút nghe tạm khóa trong nhịp chuyển). Cập nhật nhãn và aria-keyshortcuts, tách nút nghe ra khỏi ghi chú từ. Không đổi phím Vệ binh hoặc ôn tập, lịch SRS, mastery 3/3, dung sai 2 lỗi, xu/vé/XP, kho từ, khóa lưu.
 - Kiểm thử Chromium ngoại tuyến nhúng chính file triển khai, localStorage và SpeechSynthesis mô phỏng: 12 tình huống mỗi viewport 390x844 và 1280x900, tổng 24/24 đạt (tự đọc từ đầu và cả nhóm Khám phá, phím 5, giữ phím, Enter, 1–4, đọc khi nhận diện đúng, nghe khi nhập, lưu và đọc sau gõ đúng, Esc, tắt tự đọc, lỗi giọng và thử lại, không tràn ngang). Hồi quy 18/18 tình huống Vệ binh/ôn hôm nay của 3.40 đạt lại trên hai viewport. Không pageerror. Chưa thử giọng đọc thật, UniKey, thiết bị thật hoặc Pages sau upload. Không tự ý đổi cài đặt người dùng đã lưu.
 - Bàn giao ZIP vá 3 file (vocabulary.js, vocabulary.html, PROJECT_STATUS.md) cho 3.40.0 và ZIP toàn bộ 99 file. Giữ URL/origin cũ; không xóa localStorage. Không tích hợp cloud hoặc chi phí.
+
+## 3.43.0 — Vệ binh: tăng cảm giác chiến đấu
+- Nâng cấp đường đạn mỗi chữ đúng: thêm vệt đạn phát sáng bay từ tàu tới thiên thạch.
+- Khi đạn chạm thiên thạch: thêm vòng xung kích nhỏ và rung lắc nhẹ của thiên thạch.
+- Khi hoàn thành đúng cả từ: thêm nổ nhẹ, sạch, có vòng nở và fade tinh tế; tránh hiệu ứng quá gắt.
+- Tàu có phản lực nhỏ khi bắn để tăng phản hồi thao tác.
+- Giữ nguyên logic học tập và tiến độ; chỉ tăng chất lượng phản hồi hình ảnh của game Vệ binh.
+
+## 3.44.0 — Vệ binh: phản hồi va chạm giai đoạn 2 (2026-12-11)
+- Nền 3.43.0 cục bộ; GitHub main đã đối chiếu đúng 3.42.0, bản vá tích lũy cả 3.43 và 3.44. Không sửa repository trực tiếp.
+- Vệt đạn bám tâm thiên thạch di chuyển bằng một requestAnimationFrame chung; mỗi chữ đúng tạo đạn (tối đa 16 đạn đang bay), không bắn khi gõ sai. Nổ chỉ sau khi đạn cuối đến; có vòng xung kích và 7 mảnh nhỏ. Học lại có hiệu ứng dịu hơn. Chỉ hình thiên thạch rung nhẹ, giữ chữ đọc rõ; tăng tốc rơi nhẹ cuối chặng nhưng không đổi hạn giờ. Xóa hiệu ứng khi chuyển từ, vào học lại, thoát, ẩn tab. Tôn trọng prefers-reduced-motion.
+- Tiếng bắn/sai trong Vệ binh: biên độ gain 0,006 (trước 0,04), dài 45–50ms; không phát tiếng hoàn thành khi bắt đầu đọc từ. Công tắc hiệu ứng cũ vẫn dùng được. Không thêm tiếng nổ, không đổi giọng đọc.
+- Không đổi meteor-round.js, lịch ôn, phần thưởng hay khóa lưu. Tăng version hiển thị và cache CSS/JS lên 3.44.0.
+- Kiểm thử Chromium bằng HTML/JS/CSS nhúng, bộ nhớ và TTS mô phỏng: 1280px, 390px và 390px giảm chuyển động; đường đạn, va chạm, nổ đúng thứ tự, 7 mảnh, kết thúc 3/3, phát âm, luyện tự do và dọn hiệu ứng đều đạt. 16 assertion logic MeteorRound đạt; các file JS qua node --check. Chưa đo FPS, nghe âm thanh thật, thử thiết bị thật hay nghiệm thu Pages.
+
+
+## 3.45.0 — Vệ binh: hình ảnh và dấu vết hư hại
+- Nền: ZIP 3.44.0, GitHub main 3bb3f55dee0ddc035a9ec43c73b6b73b8642a02a đang ở 3.42.0; bản vá tích lũy 3.43–3.45.
+- Thiên thạch SVG vẽ bằng vector, bóng khối, miệng hố, ba lớp vết nứt tại 25/55/80% chữ cái khớp. UFO và mục tiêu khác giữ hình dáng, chỉ đổi viền sáng ở mức hư hại cao.
+- Động cơ ba lớp, hai lớp sao trôi tốc độ khác nhau; tạm dừng và giảm chuyển động được tôn trọng. Không thêm âm thanh; giữ tiếng bắn nhỏ và không tiếng nổ của 3.44.0.
+- Không thay đổi lịch ôn, phần thưởng, thời gian chiến đấu hay cấu trúc lưu trữ. Vết nứt bám tiến độ gõ đúng, không chờ từng đạn tới; vụ nổ vẫn chờ viên cuối.
+- Kiểm thử Chromium nội tuyến 1280px, 390px, 390px reduced motion: PASS (hư hại, nhập sai, pause, bắn/nổ, phát âm mô phỏng, 3/3, luyện tự do và SVG các mục tiêu). 16 kiểm tra logic MeteorRound đạt; tất cả JS gốc qua node --check. Chưa thử Pages/thiết bị thật, chưa đo FPS; ảnh nền bên ngoài không được tải trong kiểm thử nội tuyến.
+- Bản vá: vocabulary.js, vocabulary.html, wordlab-bundle.css, guardian-gear-art.js, PROJECT_STATUS.md. Không xóa repository, upload ghi đè và tải lại.
+
+## 3.46.0 — Vệ binh: rung va chạm, lá chắn, thủ lĩnh (2026-12-11)
+- Nền ZIP 3.45.0; GitHub main 3bb3f55dee0ddc035a9ec43c73b6b73b8642a02a vẫn là 3.42.0. Bản vá tích lũy 3.43–3.46, không sửa GitHub trực tiếp.
+- Rung hình mục tiêu khi đạn tới: biên độ ngang 5–6.25px, xoay tối đa 3.75 độ, đẩy lên 4px, dao động tắt dần trong 190ms. Không rung chữ, đồng hồ hay toàn màn hình, không tích lũy độ lệch.
+- Hết giờ: giữ nguyên trừ một lá chắn, phản hồi HUD, vòng bảo vệ nhẹ quanh tàu và rung thân tàu. Khi hết lá chắn cuối, ghi kết quả trước và khóa nhập liệu, hiển thị va chạm tối đa 300ms rồi về trạm; reduced motion kết thúc ngay. Không thay đổi phần thưởng, hạn giờ, lịch ôn, dữ liệu, âm thanh.
+- Thủ lĩnh giữ quy tắc chọn mục tiêu cũ (mỗi mục tiêu thứ 10 theo bộ đếm trận). Viền vàng, nhãn HUD thay vì đè chữ; không đổi độ khó.
+- Kiểm thử Chromium nội tuyến 1280px, 390px, 390px reduced motion: 3 lượt hồi quy 3.45 và 3 lượt kiểm tra mất lá chắn 3→2→1→0, học lại, kết thúc, giữ 3/3 luyện tự do, nhãn thủ lĩnh (mô phỏng 9 lần hoàn thành), dọn hiệu ứng, không pageerror. Hồi quy MeteorRound 16 assertion; toàn bộ JS qua node --check. Chưa kiểm tra Pages, FPS, điện thoại/âm thanh thật; trình duyệt nội tuyến dùng TTS và localStorage mô phỏng.
+- Bản vá 5 file: vocabulary.js, vocabulary.html, wordlab-bundle.css, guardian-gear-art.js, PROJECT_STATUS.md. Upload ghi đè, không cần cài từng bản. Không đổi meteor-round.js.
+
+## 3.47.0 — Vệ binh: cá tính trang bị và combo (2026-12-11)
+- Nền ZIP 3.46.0, đã đối chiếu mã GitHub main 3bb3f55dee0ddc035a9ec43c73b6b73b8642a02a với 3.42.0 (SHA blob 7 file khớp). Bản vá tích lũy 3.43–3.47; không sửa GitHub trực tiếp.
+- Bốn loại tia đạn hiện có: mint xanh bạc hà gọn, rose hồng hai viền sáng, gold vàng dài hơn, sapphire lam lõi hình thoi. Màu vòng va chạm và lóe đầu nòng theo trang bị. Giữ một viên đạn cho mỗi chữ đúng, giới hạn 16 đạn đang bay; không tăng sát thương, không đổi lịch học. Nguồn đạn lấy tọa độ SVG thực tế, luân phiên hai cánh trên Kite/Manta/Phoenix, Scout bắn từ mũi. Động cơ tương ứng 1/2/2/4 luồng, không thay ID hoặc thuộc tính kinh tế trang bị.
+- HUD combo tô màu theo hệ số hiện có, sáng nhẹ tại 10/20/30/40 từ đúng (×2/×3/×4/×5), không thêm âm thanh; giảm chuyển động được tôn trọng. Giữ rung va chạm 3.46.0, lá chắn, TTS, thời hạn trả lời, điểm và phần thưởng, giá và hiệu ứng trang bị, 3/3 và khóa lưu. Không đổi guardian-model, guardian-equipment, guardian-nursery hoặc meteor-round.
+- Kiểm thử Chromium nội tuyến, bộ nhớ/TTS mô phỏng: 5 cấu hình trang bị (4 cặp đại diện cho cả bốn tàu và bốn tia, thêm Phoenix/Sapphire reduced motion) PASS; nguồn đạn luân phiên, màu/chiều dài, số động cơ, combo ×2–×5 mô phỏng và reset, dọn hiệu ứng, không pageerror. 3 lượt hồi quy 3.46 về hư hại, đường đạn/nổ, tạm dừng, phát âm, 3/3 và luyện tự do PASS. MeteorRound regression 16 kiểm tra logic PASS; toàn bộ JS qua node --check. Chưa thử mọi 16 tổ hợp, FPS, âm thanh thật, điện thoại thật, Pages. Không thêm thư viện hoặc phí.
+- Bản vá 6 file: vocabulary.js, vocabulary.html, wordlab-bundle.css, guardian-gear-art.js, guardian.js, PROJECT_STATUS.md. ZIP full 99 file, index.html gốc. Upload ghi đè và tải lại.

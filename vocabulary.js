@@ -478,6 +478,7 @@
   }
 
   function home() {
+    resetFlightFx();
     miniGames.close();
     WordLabAudio.stop();
     stopReviewPronunciation();
@@ -609,6 +610,7 @@
     $("route-start").textContent=recommendation.button;$("route-start").onclick=()=>$(recommendation.id).click();
   }
   function start(mode, selectedIds, freeFlight=false) {
+    resetFlightFx();
     miniGames.close();
     WordLabAudio.stop();
     stopReviewPronunciation();
@@ -699,10 +701,11 @@
     const lettersCount=word.replace(/[^a-z]/gi, "").length;
     const matchedCount=word.slice(0,matched).replace(/[^a-z]/gi, "").length;
     if(hp){hp.max=Math.max(1,lettersCount);hp.value=lettersCount-matchedCount;}
-    $("enemy-art").style.setProperty(
-      "--target-progress",
-      `${(matched / word.length) * 100}%`,
-    );
+    const damage = lettersCount ? matchedCount / lettersCount : 0;
+    const targetArt = $("enemy-art");
+    targetArt.style.setProperty("--target-progress", `${damage * 100}%`);
+    // Pure visual health state: no change to answer acceptance, timing, or mastery.
+    targetArt.dataset.damage = String(damage >= .8 ? 3 : damage >= .55 ? 2 : damage >= .25 ? 1 : 0);
   }
   function renderReview() {
     $("progress").textContent=`${session.mode === "daily" ? "Ôn hôm nay" : session.mode === "game" ? "Vệ binh" : "Vô hạn"} · ${session.completed} lượt · ${session.correct} đúng`;
@@ -717,6 +720,7 @@
     }
   }
   function nextQuestion() {
+    resetFlightFx();
     $("wl-flight-checkpoint").hidden=true;
     $("pause-overlay").textContent="ĐÃ TẠM DỪNG";
     stopReviewPronunciation();
@@ -783,7 +787,9 @@
     $("length").textContent =
       `${w.word.replace(/[^a-z]/gi, "").length} chữ cái${w.word.includes(" ") ? " · khoảng trắng được hiển thị bằng dấu chấm" : ""}${w.word.includes("-") ? " · có dấu gạch nối" : ""}${w.quizHint ? " · " + w.quizHint : ""}`;
     renderReview();
-    $("enemy").classList.remove("meteor-destroyed");
+    $("enemy").classList.remove("meteor-destroyed","meteor-hit","meteor-hit-soft","meteor-clear");
+    $("enemy-art").classList.remove("meteor-hit","meteor-hit-soft","meteor-clear");
+    $("guardian-ship").classList.remove("ship-firing");
     $("enemy").style.removeProperty("--label-shift");
     $("enemy").hidden = false;
     $("enemy").style.transform = "translateY(0px)";
@@ -791,6 +797,7 @@
     $("answer").focus({preventScroll:true});
     if (session.mode === "game") {
       Guardian.question();
+      if(!$("g-boss-label").hidden) $("g-boss-label").textContent="THỦ LĨNH";
       $("g-ship-hint").disabled = !GuardianEquipment.ensure(store.guardian)
         .hintCharge;
       session.duration = VocabularyPractice.duration(
@@ -912,9 +919,7 @@
     $("wl-review-listen").hidden=session.mode==="game";
     cancelAnimationFrame(frame);
     if (session.mode === "game") {
-      tone(720);
       const finished=session;
-      setTimeout(()=>{if(session===finished&&session.resolved) $("enemy").classList.add("meteor-destroyed");},140);
       $("answer").value = current().word;
       pronounceFlightWordAndAdvance(finished, current().word);
       return;
@@ -952,6 +957,7 @@
     renderRound();
     const shields =
       "◆ ".repeat(session.shields) + "◇ ".repeat(3 - session.shields);
+    $("flight-shields").dataset.remaining=String(session.shields);
     if ($("flight-shields").textContent !== shields) {
       $("flight-shields").textContent = shields;
       $("flight-shields").setAttribute(
@@ -983,6 +989,7 @@
     )
       return;
     cancelAnimationFrame(frame);
+    resetFlightFx();
     session.coaching = session.helped = true;
     session.streak = 0;
     session.weak.add(session.queue[session.cursor]);
@@ -1001,31 +1008,140 @@
     $("game-study").disabled = true;
     $("g-ship-hint").disabled = true;
     $("feedback").textContent = timedOut
-      ? `Còn ${session.shields} lá chắn. Mình học lại từ này rồi bay tiếp nhé.`
+      ? `Mất 1 lá chắn · còn ${session.shields}/3. Học lại từ này rồi bay tiếp nhé.`
       : "Xem từ cũng là học. Lượt này không tăng combo, xu hay vé từ đúng.";
     updateFlight();
     $("answer").focus({ preventScroll: true });
   }
-  function flightEffect(kind) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Visual effects only. One RAF for all flying tracers; no delayed callback can hit the next word.
+  const flightMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let flightShots = [], flightFxFrame = 0, flightBurst = null, flightMuzzleIndex = 0;
+  function resetFlightFx() {
+    cancelAnimationFrame(flightFxFrame); flightFxFrame = 0;
+    flightShots = []; flightBurst = null; flightMuzzleIndex = 0;
+    $("flight-effects").replaceChildren();
+    $("enemy").classList.remove("meteor-destroyed");
+    $("enemy-art").classList.remove("meteor-hit","meteor-hit-soft","meteor-clear");
+    $("guardian-ship").classList.remove("ship-firing","shield-hit");
+    $("flight-shields").classList.remove("shield-lost");
+    $("arena").classList.remove("shield-breach");
+    $("enemy-art").style.removeProperty("--wl-impact-x");
+    $("enemy-art").style.removeProperty("--wl-impact-r");
+  }
+  function pulseClass(node, className) {
+    node.classList.remove(className);
+    void node.offsetWidth;
+    node.classList.add(className);
+  }
+  function flightGeometry() {
+    const layer = $("flight-effects").getBoundingClientRect();
+    const t = $("enemy-art").getBoundingClientRect();
+    const ship = $("guardian-ship").getBoundingClientRect();
+    return {x:t.left+t.width/2-layer.left,y:t.top+t.height/2-layer.top,
+      sx:ship.left+ship.width/2-layer.left,sy:ship.top+ship.height*.26-layer.top};
+  }
+  // Visual-only muzzle positions in the existing ship SVG viewBox. One shot per accepted letter.
+  function flightMuzzle(g) {
+    const ship=$("guardian-ship"), svg=ship.querySelector("svg"), art=ship.querySelector("[data-gear-art]");
+    const points={"ship-scout":[[80,8]],"ship-kite":[[43,57],[117,57]],"ship-manta":[[30,61],[130,61]],"ship-phoenix":[[22,15],[138,15]]}[art?.dataset.gearArt] || [[80,8]];
+    if(!svg) return {x:g.sx,y:g.sy};
+    const point=points[flightMuzzleIndex++%points.length], matrix=svg.getScreenCTM();
+    if(!matrix) return {x:g.sx,y:g.sy};
+    const layer=$("flight-effects").getBoundingClientRect(), p=new DOMPoint(...point).matrixTransform(matrix);
+    return {x:p.x-layer.left,y:p.y-layer.top};
+  }
+  function placeFx(node, x, y) {
+    node.style.left = `${x}px`; node.style.top = `${y}px`;
+  }
+  function addFlightFx(node, ttl) {
     const layer = $("flight-effects");
-    if (layer.childElementCount > 24) return;
-    if(kind==="shot"){
-      const a=$("arena").getBoundingClientRect(),t=$("enemy-art").getBoundingClientRect(),ship=$("guardian-ship").getBoundingClientRect();
-      const shot=document.createElement("span");shot.className="meteor-projectile";shot.style.left=`${ship.left+ship.width/2-a.left}px`;shot.style.top=`${ship.top-a.top}px`;shot.style.setProperty("--shot-dx",`${t.left+t.width/2-ship.left-ship.width/2}px`);shot.style.setProperty("--shot-dy",`${t.top+t.height/2-ship.top}px`);layer.append(shot);setTimeout(()=>shot.remove(),250);return;
+    // Keep the DOM bounded even when letters are entered unusually fast.
+    if (layer.childElementCount >= 44) return;
+    layer.append(node);
+    setTimeout(()=>node.remove(),ttl);
+  }
+  function spawnFlightImpact(x,y,kind) {
+    const impact = document.createElement("span");
+    impact.className = `flight-impact impact-${kind}`;
+    placeFx(impact,x,y); addFlightFx(impact,kind==="hit"?380:650);
+    if(kind==="clear") {
+      const debris=document.createElement("span"); debris.className="meteor-debris";
+      placeFx(debris,x,y);
+      for(let i=0;i<7;i++) {
+        const bit=document.createElement("i"), angle=-Math.PI/2+i*Math.PI*2/7+(i%2?.12:-.12), radius=24+(i%3)*11;
+        bit.style.setProperty("--dx",`${Math.cos(angle)*radius}px`);
+        bit.style.setProperty("--dy",`${Math.sin(angle)*radius}px`);
+        bit.style.setProperty("--spin",`${(i%2?1:-1)*(65+i*21)}deg`);
+        bit.style.setProperty("--size",`${5+i%3*2}px`);
+        debris.append(bit);
+      }
+      addFlightFx(debris,650);
     }
-    const box = $("enemy-art").getBoundingClientRect(),
-      arena = $("arena").getBoundingClientRect();
-    const effect = document.createElement("span");
-    effect.className = `flight-fx fx-${kind}`;
-    effect.style.left = `${box.left - arena.left + box.width / 2}px`;
-    effect.style.top = `${box.top - arena.top + box.height / 2}px`;
-    effect.textContent = kind === "clear" ? "✦" : kind === "learn" ? "✓" : "·";
-    layer.append(effect);
-    effect.addEventListener("animationend", () => effect.remove(), {
-      once: true,
+  }
+  function completeFlightFx(kind, geometry) {
+    const {x,y}=geometry;
+    $("enemy").classList.add("meteor-destroyed");
+    if (!flightMotion.matches && !document.hidden) spawnFlightImpact(x,y,kind);
+  }
+  function flightFxTick(now) {
+    flightFxFrame=0;
+    if(!session || session.mode!=="game" || document.hidden || flightMotion.matches) {
+      const burst=flightBurst; resetFlightFx();
+      if(burst && session?.resolved) $("enemy").classList.add("meteor-destroyed");
+      return;
+    }
+    const g=flightGeometry(); let landed=0;
+    flightShots=flightShots.filter(shot=>{
+      const t=Math.min(1,Math.max(0,(now-shot.start)/shot.duration));
+      if(t>=1){shot.node.remove();landed++;return false;}
+      const x=shot.x+(g.x-shot.x)*t, y=shot.y+(g.y-shot.y)*t;
+      const angle=Math.atan2(g.y-shot.y,g.x-shot.x);
+      shot.node.style.transform=`translate(${x}px,${y}px) rotate(${angle}rad) translate(-50%,-50%)`;
+      return true;
     });
-    setTimeout(() => effect.remove(), 1000);
+    // The last impact triggers destruction, never the keydown itself.
+    if(flightBurst && !flightShots.length) {
+      completeFlightFx(flightBurst,g); flightBurst=null;
+    } else if(landed) {
+      spawnFlightImpact(g.x,g.y,"hit");
+      // A bounded damped local recoil: repeated hits restart, never accumulate displacement.
+      const art=$("enemy-art"), direction=(session.firedLetters%2===0?1:-1);
+      const strength=Math.min(1.25,1+(landed-1)*.12);
+      art.style.setProperty("--wl-impact-x",`${direction*5*strength}px`);
+      art.style.setProperty("--wl-impact-r",`${direction*3*strength}deg`);
+      pulseClass(art,"meteor-hit");
+    }
+    if(flightShots.length || flightBurst) flightFxFrame=requestAnimationFrame(flightFxTick);
+  }
+  function flightEffect(kind) {
+    const reduced=flightMotion.matches || document.hidden;
+    const g=flightGeometry();
+    if(kind!=="shot") {
+      if(reduced || !flightShots.length) completeFlightFx(kind,g);
+      else flightBurst=kind;
+    } else if(!reduced && flightShots.length<16) {
+      const shot=document.createElement("span");shot.className="meteor-projectile";
+      const muzzle=flightMuzzle(g), angle=Math.atan2(g.y-muzzle.y,g.x-muzzle.x);
+      shot.dataset.trail=$("arena").dataset.trail || "trail-mint";
+      shot.style.transform=`translate(${muzzle.x}px,${muzzle.y}px) rotate(${angle}rad) translate(-50%,-50%)`;
+      $("flight-effects").append(shot);
+      flightShots.push({node:shot,x:muzzle.x,y:muzzle.y,start:performance.now(),duration:Math.max(85,Math.min(220,Math.hypot(g.x-muzzle.x,g.y-muzzle.y)/1.8))});
+      const flash=document.createElement("span");flash.className="wl-muzzle-flash";
+      placeFx(flash,muzzle.x,muzzle.y);addFlightFx(flash,125);
+      pulseClass($("guardian-ship"),"ship-firing");
+    }
+    if(!flightFxFrame && (flightShots.length || flightBurst)) flightFxFrame=requestAnimationFrame(flightFxTick);
+  }
+  function shieldImpact() {
+    const hud=$("flight-shields"), ship=$("guardian-ship");
+    pulseClass(hud,"shield-lost");
+    pulseClass($("arena"),"shield-breach");
+    if(flightMotion.matches || document.hidden) return;
+    pulseClass(ship,"shield-hit");
+    const a=$("flight-effects").getBoundingClientRect(), b=ship.getBoundingClientRect();
+    const ring=document.createElement("span");ring.className="wl-shield-wave";
+    placeFx(ring,b.left+b.width/2-a.left,b.top+b.height*.42-a.top);
+    addFlightFx(ring,480);
   }
   $("game-study").onclick = () => studyWord();
   $("coach-listen").onclick = () => {
@@ -1048,7 +1164,7 @@
         $("enemy").offsetTop -
         $("enemy-art").offsetTop - $("enemy-art").offsetHeight;
       $("enemy").style.transform =
-        `translateY(${Math.max(0, max) * Math.min(1, ratio)}px)`;
+        `translateY(${Math.max(0, max) * Math.min(1, ratio) * (0.9 + 0.1 * Math.min(1, ratio))}px)`;
       const second = Math.ceil((session.duration - session.elapsed) / 1000);
       if (second !== session.clockSecond) updateFlight();
       $("arena").classList.toggle("is-danger", ratio >= 0.78);
@@ -1065,9 +1181,17 @@
           session.combatMs+=session.elapsed;session.combatCount++;
           finishRoundWord(false);
           record(false);
-          return finish(true);
+          // Commit the failed target first; the final visual beat must not allow more input.
+          session.impactEnding=true;session.resolved=true;
+          $("answer").disabled=true;$("game-study").disabled=true;$("g-ship-hint").disabled=true;
+          $("feedback").textContent="Hết lá chắn · trở về trạm.";
+          resetFlightFx();shieldImpact();
+          const ending=session;
+          if(flightMotion.matches || document.hidden)return finish(true);
+          setTimeout(()=>{if(session===ending)finish(true);},300);
+          return;
         }
-        return studyWord(true);
+        studyWord(true);shieldImpact();return;
       }
     }
     session.last = now;
@@ -1107,12 +1231,14 @@
     if (!session.paused) $("answer").focus();
   }
   function finish(lost, masteryComplete=false) {
+    resetFlightFx();
     WordLabAudio.stop();
     stopReviewPronunciation();
     stopFlightPronunciation();
     if (!session) return;
     cancelAnimationFrame(frame);
     const s = session;
+    lost=lost||!!s.impactEnding;
     const answer = s && current();
     $("session").hidden = true;
     $("home").hidden = true;
@@ -1149,7 +1275,7 @@
     );
     session = null;
   }
-  function tone(freq) {
+  function tone(freq, volume=0.04, duration=0.12) {
     if (!WordLabAudio.settings().effects) return;
     try {
       audio = audio || new AudioContext();
@@ -1159,10 +1285,10 @@
       o.connect(g);
       g.connect(audio.destination);
       o.frequency.value = freq;
-      g.gain.setValueAtTime(0.04, audio.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.12);
+      g.gain.setValueAtTime(volume, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0005, audio.currentTime + duration);
       o.start();
-      o.stop(audio.currentTime + 0.12);
+      o.stop(audio.currentTime + duration);
     } catch {}
   }
   $("answer-form").onsubmit = (e) => {
@@ -1174,7 +1300,7 @@
       session.mistake = true;
       $("feedback").textContent = session.mode==="game" ? "Gõ tiếp các chữ còn thiếu để phá thiên thạch." :
         "Chưa đúng. Kiểm tra các chữ màu đỏ và thử lại.";
-      tone(180);
+      if(session.mode==="game") tone(180,0.006,0.05); else tone(180);
     }
   };
   $("answer").oninput = () => {
@@ -1204,7 +1330,7 @@
         ? `Gõ nhầm ${session.errorEpisodes}/${METEOR_TYPO_LIMIT} · vẫn được tính nếu hoàn thành không cần gợi ý.`
         : `Gõ nhầm ${session.errorEpisodes} lần · không tính lượt nhớ. Gõ hết để nghe lại từ.`;
       renderRound();
-      tone(180);
+      if(session.mode==="game") tone(180,0.006,0.05); else tone(180);
     } else {
       field.removeAttribute("aria-invalid");
       if(hits || next!==previous) $("feedback").textContent=session.errorEpisodes>METEOR_TYPO_LIMIT?"Không tính lượt nhớ; hoàn thành để củng cố từ.":"";
@@ -1214,7 +1340,7 @@
       session.firedLetters+=hits;
       // One shot per newly accepted letter; no extra shot on deletion or hint.
       for(let i=0;i<hits;i++) flightEffect("shot");
-      tone(440 + Math.min(20,session.firedLetters)*25);
+      if(next!==target) tone(440 + Math.min(20,session.firedLetters)*25,0.006,0.045);
     }
     if(next===target) resolve();
   };
@@ -1294,6 +1420,7 @@
   $("back").onclick = home;
   $("review-weak").onclick = () => start("infinite", reviewIds);
   document.addEventListener("visibilitychange", () => {
+    if(document.hidden) resetFlightFx();
     if (document.hidden && !flightPronunciationJob) {WordLabAudio.stop();if(lesson?.copyCommitted)advanceLearning();}
     if (document.hidden && flightPronunciationJob) {
       flightPronunciationJob.advance(); // Existing nextQuestion() pauses the next target while hidden.

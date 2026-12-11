@@ -926,9 +926,13 @@
     if (!run) return;
     const s = state();
     $("g-score").textContent = number(run.score);
-    $("g-combo").textContent = run.combo
-      ? `×${M.comboMultiplier(run.combo)} · ${run.combo} đúng`
-      : "×1";
+    const combo=$("g-combo"), multiplier=M.comboMultiplier(run.combo), previous=Number(combo.dataset.streak||0);
+    combo.textContent = run.combo ? `×${multiplier} · ${run.combo} đúng` : "×1";
+    combo.dataset.streak=String(run.combo);combo.dataset.multiplier=String(multiplier);
+    // Celebrate the existing multiplier thresholds, not individual keystrokes.
+    if(run.combo>previous && run.combo<=40 && run.combo%10===0) {
+      combo.classList.remove("wl-combo-milestone");void combo.offsetWidth;combo.classList.add("wl-combo-milestone");
+    } else if(run.combo===0) combo.classList.remove("wl-combo-milestone");
     $("g-ticket-chance").value = Math.round(M.ticketChance(s) * 100);
     $("g-ticket-rate").textContent =
       `Vé lượt tới ${Math.round(M.ticketChance(s) * 100)}% · lần ${N.ensure(s).ticketMisses + 1}/20 · bảo đảm sau ${20 - N.ensure(s).ticketMisses} từ đúng nữa`;

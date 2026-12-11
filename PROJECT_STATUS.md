@@ -1,3 +1,22 @@
+# Word Lab 3.42.0 — Vệ binh giữ tiến độ khi quá hạn
+
+## Thay đổi mới nhất
+- Nâng `meteorRound` từ schema v2 lên v3, tự động chuyển đổi dữ liệu v1/v2 mà không xóa số lượt đã tích lũy.
+- Bỏ cơ chế tự động giảm 1 lượt mỗi ngày khi không mở website. Từ đạt 3/3 giữ nguyên mức thành thạo và chỉ được đưa lại vào hàng đợi khi đến ngày ôn. Từ quá hạn nhiều ngày vẫn chờ ôn, không tự tụt về 0/3.
+- Khi ôn đến hạn và tự nhớ đúng: giữ 3/3, tăng khoảng cách theo lịch 1, 1, 1, 3, 7, 14, 30 ngày. Nếu quá hạn trên 2 ngày, giữ mức khoảng cách hiện tại thay vì tăng thêm.
+- Khi đến hạn nhưng không tự nhớ (dùng gợi ý, vượt ngưỡng gõ nhầm, hoặc hết giờ): giảm một bậc 3/3 xuống 2/3; từ cần củng cố quay lại hàng đợi. Việc vắng mặt không làm giảm bậc.
+- Khi không còn từ đến hạn/chưa hoàn thành, nhấn Vệ binh sẽ mở ngay màn hình “Đã luyện đủ”; Luyện tự do là lựa chọn riêng và không sửa tiến độ. Chế độ làm quen/challenge cũng bị khóa khi không có từ cần luyện theo lịch.
+- Trang chủ hiển thị riêng số từ đã đạt 3/3, số từ đến hạn và số từ đang củng cố.
+
+## Kiểm thử đã chạy
+- 16 assertion cho migration v1/v2 → v3, hoàn thành 3/3, vào lại cùng ngày không tạo hàng đợi mới, quá hạn 1/30 ngày không làm tụt mastery, chỉ từ đến hạn xuất hiện, ôn đúng đặt lịch mới, thất bại thật giảm một bậc, thêm từ mới không reset từ cũ.
+- Chromium DOM simulation ở 390px và 1280px: trang tải không có lỗi JavaScript; có từ đến hạn thì nút hiển thị đúng số từ và mở phiên ôn; không có từ đến hạn thì nút mở thẳng màn hình “Đã luyện đủ” cùng hai lựa chọn “Ra học tiếp” và “Luyện tự do”.
+- `node --check` cho các file JavaScript đã thay đổi.
+- Chưa nghiệm thu trên GitHub Pages/thiết bị thật trong lượt này.
+- Giữ nguyên lịch ôn chính, phần thưởng, xu/vé, Ankis và dung sai 2 lần gõ nhầm trong Vệ binh.
+
+---
+
 # Word Lab 2.0.0 (lịch sử) — 2026-11-26
 
 ## Mục tiêu và kiến trúc

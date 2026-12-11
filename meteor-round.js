@@ -1,5 +1,6 @@
 "use strict";
-// Persistent, deck-local mastery. Each local day is represented as a UTC calendar ordinal.
+// Persistent, deck-local mastery. Missed dates do not erase mastery automatically:
+// due words remain in the queue until reviewed, as in modern spaced-repetition schedulers.
 (() => {
   const DAY = 86400000, intervals = [1,1,1,3,7,14,30];
   const dayOf = today => Math.floor(Date.parse(today + 'T00:00:00Z') / DAY);
@@ -9,53 +10,62 @@
     for (let i=out.length-1;i>0;i--) {const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
     return out;
   }
-  const unfinished = item => item.hits < 3;
+  const due = (item,day) => item.hits===3 && Number.isInteger(item.nextReview) && day>=item.nextReview;
+  const eligible = (item,day) => item.hits<3 || due(item,day);
   const fresh = (record,today) => record?.meteorFresh === true || (record?.meteorFresh === undefined && record?.introducedOn === today && !record?.arcade);
+
   function valid(state,size) {
     const idOK = id => Number.isInteger(id)&&id>=0&&id<size;
-    return !!state && [1,2].includes(state.version) && Number.isSafeInteger(state.number)&&state.number>=1 && Number.isSafeInteger(state.pass)&&state.pass>=1 && state.items && typeof state.items==='object'&&!Array.isArray(state.items) &&
-      Object.entries(state.items).every(([id,item])=>String(Number(id))===id&&idOK(Number(id))&&item&&Number.isInteger(item.hits)&&item.hits>=0&&(state.version===1 ? [3,4,5].includes(item.target)&&item.hits<=item.target : item.target===3&&item.hits<=3&&Number.isInteger(item.phase)&&item.phase>=0&&item.phase<intervals.length&&typeof item.advance==='boolean'&&(item.hits===0?item.nextLoss===null:Number.isInteger(item.nextLoss)&&Math.abs(item.nextLoss)<100000000))) &&
-      Array.isArray(state.pending)&&new Set(state.pending).size===state.pending.length&&state.pending.every(id=>idOK(id)&&Object.hasOwn(state.items,id)&&(state.version===1?state.items[id].hits<state.items[id].target:unfinished(state.items[id])))&&(state.last===null||idOK(state.last));
+    if(!state || ![1,2,3].includes(state.version) || !Number.isSafeInteger(state.number)||state.number<1 || !Number.isSafeInteger(state.pass)||state.pass<1 || !state.items || typeof state.items!=='object' || Array.isArray(state.items)) return false;
+    const itemsOK=Object.entries(state.items).every(([id,item])=>{
+      if(String(Number(id))!==id || !idOK(Number(id)) || !item || !Number.isInteger(item.hits) || item.hits<0) return false;
+      if(state.version===1) return [3,4,5].includes(item.target) && item.hits<=item.target;
+      if(item.target!==3 || item.hits>3 || !Number.isInteger(item.phase) || item.phase<0 || item.phase>=intervals.length) return false;
+      if(state.version===2) return typeof item.advance==='boolean' && (item.hits===0 ? item.nextLoss===null : Number.isInteger(item.nextLoss)&&Math.abs(item.nextLoss)<100000000);
+      return item.hits===3 ? Number.isInteger(item.nextReview)&&Math.abs(item.nextReview)<100000000 : item.nextReview===null;
+    });
+    if(!itemsOK || !Array.isArray(state.pending) || new Set(state.pending).size!==state.pending.length || (state.last!==null&&!idOK(state.last))) return false;
+    return state.pending.every(id=>idOK(id)&&Object.hasOwn(state.items,id) && (state.version===3 || (state.version===1 ? state.items[id].hits<state.items[id].target : state.items[id].hits<3)));
   }
-  function decay(item,day) {
-    if (!item.hits || day<item.nextLoss) return;
-    const losses=Math.min(item.hits,day-item.nextLoss+1);
-    // Only a single on-time loss from full mastery qualifies for longer spacing.
-    item.advance=item.hits===3&&losses===1;
-    if(!item.advance)item.phase=0;
-    item.hits-=losses;
-    item.nextLoss=item.hits ? day+1 : null;
-  }
+
   function refresh(state,ids,words,today) {
     const day=dayOf(today), pool=[...new Set(ids)];
-    if(!valid(state,words.length)) state={version:2,number:1,pass:1,items:{},pending:[],last:null};
+    if(!valid(state,words.length)) state={version:3,number:1,pass:1,items:{},pending:[],last:null};
     if(state.version===1){
       for(const [id,old] of Object.entries(state.items)){
         const hits=Math.min(3,old.hits);
-        state.items[id]={hits,target:3,phase:0,advance:false,nextLoss:hits?day+1:null};
+        state.items[id]={hits,target:3,phase:0,nextReview:hits===3?day+1:null};
       }
-      state.version=2;
+      state.version=3;
+    } else if(state.version===2){
+      for(const item of Object.values(state.items)){
+        item.nextReview=item.hits===3?item.nextLoss:null;
+        delete item.nextLoss;
+        delete item.advance;
+      }
+      state.version=3;
     }
     const allowed=new Set(pool);
-    // No reset on completion. Old rounds without dated history start decay on migration day.
     for(const id of pool){
-      if(!Object.hasOwn(state.items,id))state.items[id]={hits:0,target:3,phase:0,advance:false,nextLoss:null};
-      decay(state.items[id],day);
+      if(!Object.hasOwn(state.items,id)) state.items[id]={hits:0,target:3,phase:0,nextReview:null};
     }
-    state.pending=state.pending.filter(id=>allowed.has(id)&&unfinished(state.items[id]));
+    // Important: inactivity never cascades 3/3 -> 2/3 -> 1/3 -> 0/3.
+    // A mastered word simply remains due until the learner actually reviews it.
+    state.pending=state.pending.filter(id=>allowed.has(id)&&eligible(state.items[id],day));
     return state;
   }
+
   function prepare(state,ids,words,records,today,random=Math.random){
     const hadPending=state?.pending?.length>0;
     state=refresh(state,ids,words,today);
-    const pool=[...new Set(ids)], pending=new Set(state.pending);
+    const day=dayOf(today), pool=[...new Set(ids)], pending=new Set(state.pending);
     if(!state.pending.length){
-      const available=pool.filter(id=>unfinished(state.items[id]));
-      if(available.length&&state.last!==null&&!hadPending)state.pass=Math.min(Number.MAX_SAFE_INTEGER,state.pass+1);
+      const available=pool.filter(id=>eligible(state.items[id],day));
+      if(available.length&&state.last!==null&&!hadPending) state.pass=Math.min(Number.MAX_SAFE_INTEGER,state.pass+1);
       state.pending=shuffle(available,random);
-    }else{
-      // Newly introduced items may join the current pass. Previously answered ones wait for the next pass.
-      const recent=pool.filter(id=>!pending.has(id)&&unfinished(state.items[id])&&fresh(records[words[id].word],today));
+    } else {
+      // Newly introduced items may join the current pass. Previously answered items wait for the next pass.
+      const recent=pool.filter(id=>!pending.has(id)&&eligible(state.items[id],day)&&fresh(records[words[id].word],today));
       state.pending.unshift(...shuffle(recent,random));
     }
     const recent=state.pending.filter(id=>fresh(records[words[id].word],today));
@@ -63,20 +73,41 @@
     if(state.pending.length>1&&state.pending[0]===state.last){const i=state.pending.findIndex(id=>id!==state.last);[state.pending[0],state.pending[i]]=[state.pending[i],state.pending[0]];}
     return state;
   }
+
   function answer(state,id,correct,today){
-    const item=state.items[id];
-    if(state.pending[0]!==id||!item||!unfinished(item))return false;
-    const day=dayOf(today);decay(item,day);
+    const item=state.items[id], day=dayOf(today);
+    if(state.pending[0]!==id || !item || !eligible(item,day)) return false;
+    const wasDue=due(item,day);
     if(correct){
-      item.hits++;
-      if(item.hits===3){if(item.advance)item.phase=Math.min(intervals.length-1,item.phase+1);item.advance=false;item.nextLoss=day+intervals[item.phase];}
-      else item.nextLoss=day+1;
+      if(wasDue){
+        // Successful recall advances the interval. Being late does not erase mastery.
+        // If more than two days overdue, hold the current interval instead of extending it.
+        if(day-item.nextReview<=2) item.phase=Math.min(intervals.length-1,item.phase+1);
+        item.nextReview=day+intervals[item.phase];
+      } else {
+        item.hits++;
+        if(item.hits===3){item.phase=0;item.nextReview=day+intervals[item.phase];}
+      }
+    } else if(wasDue){
+      // A demonstrated lapse costs one mastery point; simply being absent does not.
+      item.hits=2;
+      item.phase=0;
+      item.nextReview=null;
     }
-    state.pending.shift();state.last=id;return true;
+    state.pending.shift();
+    state.last=id;
+    return true;
   }
-  function stats(state,ids=Object.keys(state.items).map(Number)){
-    const items=ids.map(id=>state.items[id]).filter(Boolean),done=items.filter(i=>!unfinished(i)),next=done.length?Math.min(...done.map(i=>i.nextLoss)):null;
-    return {round:state.number,pass:state.pass,total:items.length,done:done.length,remaining:items.length-done.length,nextDate:next===null?null:dateOf(next)};
+
+  function stats(state,ids=Object.keys(state.items).map(Number),today=new Date().toLocaleDateString('sv-SE')){
+    const day=dayOf(today), items=ids.map(id=>state.items[id]).filter(Boolean);
+    const mastered=items.filter(i=>i.hits===3).length;
+    const dueCount=items.filter(i=>due(i,day)).length;
+    const learning=items.length-mastered;
+    const done=mastered-dueCount;
+    const next=items.filter(i=>i.hits===3&&i.nextReview>day).reduce((min,i)=>Math.min(min,i.nextReview),Infinity);
+    return {round:state.number,pass:state.pass,total:items.length,done,mastered,due:dueCount,learning,remaining:dueCount+learning,nextDate:Number.isFinite(next)?dateOf(next):null};
   }
-  globalThis.MeteorRound={prepare,refresh,answer,stats,valid,fresh,shuffle,dateOf,dayOf};
+
+  globalThis.MeteorRound={prepare,refresh,answer,stats,valid,fresh,shuffle,dateOf,dayOf,due,eligible,intervals};
 })();

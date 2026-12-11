@@ -553,7 +553,7 @@
     const ids=familiarIds(),before=JSON.stringify(store.meteorRound);
     store.meteorRound=MeteorRound.refresh(store.meteorRound,ids,words,date());
     if(JSON.stringify(store.meteorRound)!==before)save();
-    return MeteorRound.stats(store.meteorRound,ids);
+    return MeteorRound.stats(store.meteorRound,ids,date());
   }
   function meteorDate(value){return value?value.split('-').reverse().join('/'):'';}
   function refreshHome() {
@@ -598,12 +598,12 @@
     $("wl-infinite-description").textContent=`${weakCount} từ có tín hiệu cần củng cố trong ${seen} từ đã học. Ưu tiên từ đến hạn và từ yếu; vẫn ôn đủ toàn bộ từ mỗi vòng.`;
     const meteor=syncMeteor();
     $("game").disabled = !seen;
-    $("game").textContent=seen&&!meteor.remaining?"Đã luyện xong · xem kết quả":"Luyện theo lịch →";
+    $("game").textContent=!seen?"Học từ mới để mở Vệ binh":!meteor.remaining?"Đã luyện đủ · xem kết quả":meteor.due&&meteor.learning?`Ôn ${meteor.due} từ đến hạn · ${meteor.learning} từ cần củng cố →`:meteor.due?`Ôn ${meteor.due} từ đến hạn →`:`Luyện ${meteor.learning} từ đang củng cố →`;
     $("game-free").disabled=!seen;
-    $("meteor-home-status").textContent=!seen?"Học từ mới để mở Vệ binh.":`${meteor.done}/${meteor.total} từ đạt 3/3 · ${meteor.remaining} từ cần luyện${meteor.nextDate?` · Mốc ôn gần nhất ${meteorDate(meteor.nextDate)}`:""}.`;
+    $("meteor-home-status").textContent=!seen?"Học từ mới để mở Vệ binh.":`${meteor.mastered}/${meteor.total} từ đã đạt 3/3 · ${meteor.due} từ đến hạn · ${meteor.learning} từ đang củng cố${!meteor.remaining&&meteor.nextDate?` · Lượt ôn tiếp theo ${meteorDate(meteor.nextDate)}`:""}. Bỏ lỡ ngày ôn không làm mất lượt tự động; từ đến hạn sẽ chờ bạn.`;
     miniGames.refresh();
-    if ($("game-training")) $("game-training").disabled = !seen;
-    if ($("game-rush")) $("game-rush").disabled = !seen;
+    if ($("game-training")) $("game-training").disabled = !seen || !meteor.remaining;
+    if ($("game-rush")) $("game-rush").disabled = !seen || !meteor.remaining;
     const recommendation=learningRecommendation({remaining,fresh,newToday});
     $("route-title").textContent=recommendation.title;$("route-copy").textContent=recommendation.copy;
     $("route-start").textContent=recommendation.button;$("route-start").onclick=()=>$(recommendation.id).click();
@@ -899,7 +899,7 @@
     if (session.mode === "game") {
       const item = store.meteorRound?.items[session.queue[session.cursor]];
       $("feedback").textContent = session.freeFlight ? (roundClean?"Tự nhớ đúng · luyện tự do, không đổi lịch.":"Đã củng cố · luyện tự do.") : roundClean
-        ? (item.hits === 3 ? `Đạt 3/3! Nghỉ đến ${meteorDate(MeteorRound.dateOf(item.nextLoss))}.` : `Tự nhớ đúng · ${item.hits}/3 lần.`)
+        ? (item.hits === 3 ? `Đạt 3/3! Nghỉ đến ${meteorDate(MeteorRound.dateOf(item.nextReview))}.` : `Tự nhớ đúng · ${item.hits}/3 lần.`)
         : "Chưa cộng lượt đúng; từ này sẽ xuất hiện lại.";
       if (!session.helped && session.errorEpisodes > METEOR_TYPO_LIMIT) {
         $("feedback").textContent = `${session.errorEpisodes} lần gõ nhầm · ${session.freeFlight ? "Chưa đạt yêu cầu tự nhớ." : "Không cộng lượt; từ này sẽ xuất hiện lại."}`;
@@ -934,10 +934,10 @@
       $("flight-goal").textContent=`${session.completed} mục tiêu`;
       $("meteor-round-progress").hidden=true;return;
     }
-    const state = store.meteorRound, stat = MeteorRound.stats(state,familiarIds());
+    const state = store.meteorRound, stat = MeteorRound.stats(state,familiarIds(),date());
     const item = state.items[session.queue[session.cursor]];
     $("flight-leg").textContent = `LUYỆN THEO LỊCH · lượt ${stat.pass}`;
-    $("flight-goal").textContent = `${stat.done}/${stat.total} từ đạt`;
+    $("flight-goal").textContent = `${stat.done}/${stat.total} ổn định · ${stat.due} đến hạn`;
     $("meteor-round-meter").max = Math.max(1,stat.total);
     $("meteor-round-meter").value = stat.done;
     $("meteor-word-target").textContent = `Từ này: ${item.hits}/3 · Sai ${session.errorEpisodes}/${METEOR_TYPO_LIMIT}${session.errorEpisodes > METEOR_TYPO_LIMIT ? " · Không tính lượt" : ""}`;
@@ -1128,7 +1128,7 @@
     $("wl-result-stats").innerHTML = `<div><strong>${s.completed}</strong><span>Lượt luyện</span></div><div><strong>${s.correct}</strong><span>Tự nhớ đúng</span></div><div><strong>${s.completed - s.correct}</strong><span>Cần hỗ trợ</span></div>`;
     $("result-copy").textContent =
       `${s.completed} lượt luyện · ${s.correct} lượt ${s.mode==="game"?"tự nhớ đạt yêu cầu":"đúng không gợi ý"}.\n${lost ? `Từ vừa rơi: ${answer.word} — ${answer.meaning}\n${answer.context}` : `${storageError ? "Tiến độ đang ở bộ nhớ phiên. Hãy xuất bản sao trước khi đóng trang." : "Tiến độ đã lưu."} ${s.mode==="game"?"Lỗi trong game không hạ bậc ôn; từ yếu được ưu tiên luyện lại. Chỉ từ đến hạn gõ đúng không lỗi mới cập nhật lịch ôn.":"Từ cần hỗ trợ được hẹn ôn trong tối đa 10 phút; từ ôn đúng hạn được hẹn theo bậc; luyện đúng trước hạn không dời lịch."}` }`;
-    if(masteryComplete){const stat=syncMeteor();$("result-copy").textContent=`${stat.done}/${stat.total} từ đã đạt 3/3 trong bộ hiện tại. ${stat.nextDate?`Mốc cần ôn gần nhất: ${meteorDate(stat.nextDate)}. `:""}${storageError?"Chưa lưu được tiến độ; hãy xuất bản sao.":"Tiến độ đã lưu."} Bạn có thể học thêm từ mới hoặc luyện tự do.`;}
+    if(masteryComplete){const stat=syncMeteor();$("result-copy").textContent=`${stat.mastered}/${stat.total} từ đã đạt 3/3. Không còn từ đến hạn hoặc cần củng cố trong lượt này. ${stat.nextDate?`Lượt ôn tiếp theo: ${meteorDate(stat.nextDate)}. `:""}${storageError?"Chưa lưu được tiến độ; hãy xuất bản sao.":"Tiến độ đã lưu."} Tiến độ 3/3 được giữ nguyên khi bạn rời game. Nếu muốn chơi thêm ngay, hãy chọn Luyện tự do.`;}
     else if(s.freeFlight&&!lost)$("result-copy").textContent=`${s.completed} lượt luyện tự do. Không thay đổi số lượt 3/3 hoặc lịch ôn chính. ${storageError?"Kiểm tra lỗi lưu trong Cài đặt.":"Nhật ký và phần thưởng đã lưu theo cơ chế hiện có."}`;
     if (s.mode === "game") {
       $("wl-result-stats").innerHTML = [[s.completed,"Mục tiêu hoàn thành"],[s.rememberedHits,"Tự nhớ đạt yêu cầu"],[s.typoEpisodes,"Lượt gõ sai ký tự"],[s.timeouts,"Lần hết giờ"],[s.weak.size,"Từ cần củng cố"],[s.combatCount?`${(s.combatMs/s.combatCount/1000).toFixed(1)} s`:"—","Thời gian chiến đấu TB"]].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join("");
@@ -1262,8 +1262,23 @@
   globalThis.WordLabCloseMini=()=>miniGames.close();
   $("daily").onclick = () => start("daily");
   $("infinite").onclick = () => start("infinite");
+  function showMeteorComplete(){
+    const stat=syncMeteor();
+    if(stat.remaining) return false;
+    miniGames.close();WordLabAudio.stop();stopReviewPronunciation();stopFlightPronunciation();Guardian.clear();
+    session=null;
+    $("home").hidden=true;$("session").hidden=true;$("result").hidden=false;
+    $("meteor-complete-actions").hidden=false;$("result-title").textContent="Đã luyện đủ!";
+    $("wl-result-stats").hidden=false;
+    $("wl-result-stats").innerHTML=[[stat.mastered,`Từ đã đạt 3/3`],[stat.due,"Từ đến hạn"],[stat.learning,"Từ đang củng cố"]].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join("");
+    $("result-copy").textContent=`Bạn đã hoàn thành ${stat.mastered}/${stat.total} từ của bộ hiện tại. Không có từ nào cần luyện theo lịch hôm nay. Tiến độ được giữ nguyên, kể cả khi đóng trang. ${stat.nextDate?`Lượt ôn tiếp theo: ${meteorDate(stat.nextDate)}. `:""}Nếu muốn chơi thêm, chọn Luyện tự do; chế độ này không thay đổi tiến độ 3/3.`;
+    $("weak-review").hidden=true;
+    window.scrollTo(0,0);
+    return true;
+  }
   const launchGame = (speed,free=false) => {
     if (speed) $("speed").value = speed;
+    if(!free&&showMeteorComplete()) return;
     $("pause").disabled = false;
     start("game",null,free);
   };

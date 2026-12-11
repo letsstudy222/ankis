@@ -8,6 +8,7 @@
     tab = "pet",
     filter = "ship",
     previewGear = "",
+    previewPlay = false,
     toastTimer,
     collectionFilter = "all",
     collectionQuery = "",
@@ -627,11 +628,12 @@
   }
   function shopPage(body) {
     const s = state(),
+      equipped = equipment(s),
       labels = {
-        ship: "Tàu bắn",
-        sky: "Bầu trời",
-        target: "Vật thể bay",
-        trail: "Tia bắn",
+        ship: "Phi thuyền",
+        sky: "Bản đồ",
+        target: "Mục tiêu",
+        trail: "Đường đạn",
       },
       filters = node("div", "g-filters");
     for (const [slot, label] of Object.entries(labels)) {
@@ -658,7 +660,10 @@
     const showcase = node("section", "g-gear-showcase");
     showcase.setAttribute("aria-label", "Xem trước trang bị");
     const stage = node("div", "g-gear-showcase-stage");
-    stage.innerHTML = itemArt(selected);
+    stage.innerHTML = GuardianGearArt.preview(selected, equipped, true);
+    const demo = stage.firstElementChild;
+    const playDemo = () => { demo.classList.remove("wl-demo-running"); void demo.offsetWidth; demo.classList.add("wl-demo-running"); };
+    if (previewPlay) { previewPlay=false; requestAnimationFrame(()=>{if(demo.isConnected)playDemo();}); }
     const details = node("div", "g-gear-showcase-info");
     details.append(
       node("p", "eyebrow", "XEM TRƯỚC / " + labels[filter].toUpperCase()),
@@ -667,6 +672,7 @@
         tabIndex: -1,
       }),
       node("strong", "g-gear-effect", GuardianGearArt.effect(selected)),
+      node("p", "wl-gear-visual", GuardianGearArt.visual(selected)),
       node("p", "g-muted", selected.description),
       node(
         "small",
@@ -678,13 +684,16 @@
             : `${number(selected.price)} xu · xem thử miễn phí`,
       ),
     );
+    const replay=node("button","wl-demo-replay","▶ Bắn thử");
+    replay.type="button"; replay.onclick=playDemo;
+    details.append(replay,node("small","g-muted","Chỉ xem hiệu ứng, không tiêu xu hoặc thay đổi trang bị."));
     showcase.append(stage, details);
     body.append(showcase);
     const grid = node("div", "g-shop-grid");
     for (const item of M.catalog.filter((i) => i.slot === filter)) {
       const card = node("article", "g-shop-card"),
         art = node("div", "g-item-preview");
-      art.innerHTML = itemArt(item);
+      art.innerHTML = GuardianGearArt.preview(item, equipped);
       card.dataset.gear = item.id;
       card.dataset.tier = GuardianGearArt.tier(item);
       card.style.setProperty("--gear-accent", item.color || "#9dd8d9");
@@ -692,6 +701,7 @@
         active = s.equipment[item.slot] === item.id,
         unlocked = M.unlocked(s, item);
       card.classList.toggle("is-equipped", active);
+      card.classList.toggle("is-previewed",selected.id===item.id);
       const badge = node(
         "span",
         "g-gear-badge",
@@ -705,6 +715,7 @@
         node("p", "eyebrow", owned ? "ĐÃ SỞ HỮU" : `${number(item.price)} XU`),
         node("h3", "", item.name),
         node("strong", "g-gear-effect", GuardianGearArt.effect(item)),
+        node("small", "wl-gear-visual", GuardianGearArt.visual(item)),
         node("p", "g-muted", item.description),
         node(
           "small",
@@ -731,7 +742,7 @@
         if(!owned&&!confirm(`Mua ${item.name} với ${number(item.price)} xu?`))return;
         const result = transact(()=>M.buy(state(), item.id));
         if (result.ok) {
-          previewGear = item.id;
+          previewGear = item.id; previewPlay=true;
         }
         renderHome();renderDialog();notify(result.message);
       };
@@ -740,7 +751,7 @@
       preview.setAttribute("aria-label", `Xem thử ${item.name}`);
       preview.setAttribute("aria-pressed", String(selected.id === item.id));
       preview.onclick = () => {
-        previewGear = item.id;
+        previewGear = item.id; previewPlay=true;
         renderDialog();
         $("g-gear-preview-title").focus({ preventScroll: true });
         $("g-gear-preview-title")

@@ -4773,3 +4773,82 @@ body > #wl-storage-warning:not([hidden]){position:sticky;top:0;z-index:30;max-wi
 .wl-impact-volume-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wl-impact-volume-row input[type=range]{flex:1;min-width:100px;max-width:220px;accent-color:var(--wl-accent)}
 .wl-impact-volume-row output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+
+/* 3.64 — equipment studio, true equipped art and on-demand shot preview. */
+.g-gear-showcase .g-gear-showcase-stage{height:268px;min-height:0}
+#g-dialog-body .g-gear-showcase-info{display:grid;gap:9px;padding:18px 20px;align-content:center}
+#g-dialog-body .g-gear-showcase-info h3,#g-dialog-body .g-gear-showcase-info p{margin:0}
+#g-dialog-body .g-gear-showcase-info .g-gear-effect{font-size:17px}
+#g-dialog-body .wl-gear-visual{color:#cadbe4;font-size:12px;line-height:1.5}
+#g-dialog-body .wl-demo-replay{width:max-content;min-height:40px;padding:8px 17px;margin:3px 0 0;background:#a2e5ca;color:#102c30;font-weight:650;border:1px solid #a2e5ca}
+#g-dialog-body .g-shop-card{border-top:2px solid var(--gear-accent);gap:9px}
+#g-dialog-body .g-shop-card.is-previewed{outline:1px solid var(--gear-accent);outline-offset:-1px}
+#g-dialog-body .g-shop-card .g-item-preview{margin:0;border-radius:10px;overflow:hidden;height:170px}
+#g-dialog-body .g-shop-card .g-gear-card-actions{padding-top:6px}
+#g-dialog-body .g-shop-card .g-gear-badge{letter-spacing:.5px;font-size:9px;right:8px;top:8px}
+.wl-gear-studio.gear-preview-scene{isolation:isolate;min-width:0;background-position:center}
+.wl-gear-studio.gear-preview-scene:before{inset:0;background:linear-gradient(0deg,#07132063,transparent 40%),radial-gradient(ellipse at center,color-mix(in srgb,var(--gear-accent) 13%,transparent),transparent 65%)}
+.wl-gear-studio .gear-art,.wl-gear-studio .gear-art .gear-exhaust,.wl-gear-studio .gear-art .gear-tendrils,.wl-gear-studio .gear-art .gear-orbit-ring{animation:none}
+.wl-gear-studio:not(.wl-gear-demo) .gear-art{width:min(86%,210px);height:90%}
+.wl-gear-demo .wl-demo-target,.wl-gear-demo .wl-demo-ship{position:absolute;left:50%;transform:translateX(-50%);display:grid;place-items:center;z-index:2;width:112px;height:85px}
+.wl-gear-demo .wl-demo-target{top:5px}.wl-gear-demo .wl-demo-ship{bottom:13px}
+.wl-gear-demo .gear-art{width:100%;height:100%;filter:drop-shadow(0 4px 8px #071020aa)}
+.wl-demo-label{position:absolute;bottom:4px;left:8px;color:#bdcbd8;font-size:9px;letter-spacing:.06em;z-index:3;text-shadow:0 1px 3px #05101c}
+.wl-shop-bolt{display:block;position:absolute;pointer-events:none;height:10px;width:54px;transform-origin:right center;z-index:4}
+.wl-gear-demo .wl-shop-bolt{left:50%;bottom:71px;transform:translate(-100%,0) rotate(-90deg);opacity:0}
+.wl-shop-bolt-sample{height:100%;width:100%;position:relative;display:grid;place-items:center}
+.wl-shop-bolt-sample .wl-shop-bolt{position:relative;transform:rotate(-90deg);transform-origin:center;width:76px;height:13px;filter:drop-shadow(0 0 6px var(--beam))}
+/* The preview uses the same two elements, color and silhouette as the actual game. No change to trajectory. */
+:is(.g-playing #flight-effects>.wl-flight-bolt,.wl-gear-studio .wl-shop-bolt) .wl-bolt-head{position:absolute;right:0;top:0;width:36%;height:100%;clip-path:polygon(0 15%,69% 0,100% 50%,69% 100%,0 85%,13% 50%);background:linear-gradient(180deg,#fafff9 0 24%,var(--beam,#9ce6c0) 32% 66%,#397362 78%,var(--beam,#9ce6c0) 100%)}
+:is(.g-playing #flight-effects>.wl-flight-bolt,.wl-gear-studio .wl-shop-bolt) .wl-bolt-tail{position:absolute;left:0;right:30%;top:2px;bottom:2px;clip-path:polygon(0 50%,78% 10%,100% 0,100% 100%,78% 90%);background:linear-gradient(90deg,transparent,var(--beam,#9ce6c0) 40%,var(--beam,#9ce6c0) 86%,#faffff 100%)}
+:is(.g-playing #flight-effects>.wl-flight-bolt,.wl-gear-studio .wl-shop-bolt)[data-trail="trail-rose"] .wl-bolt-tail{background:linear-gradient(180deg,#ffd0e8 0 19%,transparent 25% 37%,#ffc7e3 43% 57%,transparent 63% 75%,#ffd0e8 81%);clip-path:polygon(0 50%,65% 0,100% 0,100% 100%,65% 100%)}
+:is(.g-playing #flight-effects>.wl-flight-bolt,.wl-gear-studio .wl-shop-bolt)[data-trail="trail-rose"] .wl-bolt-head{background:linear-gradient(180deg,#fff 0 22%,#f6b9de 26% 65%,#9b4f82 73%,#ffd5ea 95%)}
+:is(.g-playing #flight-effects>.wl-flight-bolt,.wl-gear-studio .wl-shop-bolt)[data-trail="trail-gold"] .wl-bolt-head{background:linear-gradient(180deg,#fff9df 0 24%,#ffd391 30% 63%,#b89456 72%,#eacb90 100%);clip-path:polygon(0 0,65% 0,100% 50%,65% 100%,0 100%,12% 50%)}
+:is(.g-playing #flight-effects>.wl-flight-bolt,.wl-gear-studio .wl-shop-bolt)[data-trail="trail-sapphire"] .wl-bolt-head{background:linear-gradient(180deg,#f1faff 0 25%,#c5e9f4 30% 63%,#6d94ad 72%,#bbdeeb 100%);clip-path:polygon(0 50%,56% 0,100% 50%,56% 100%)}
+.g-playing #flight-effects>.wl-flight-bolt.wl-finisher-shot .wl-bolt-head{filter:brightness(1.17)}
+.g-playing #flight-effects>.wl-flight-bolt:not(.wl-finisher-shot){filter:drop-shadow(0 0 3px var(--beam,#9ce6c0))}
+.g-playing #arena[data-fx-quality=lite] .wl-flight-bolt{filter:none}
+.wl-demo-target .wl-demo-spark{position:absolute;left:50%;bottom:12px;width:28px;height:20px;transform:translateX(-50%);background:var(--beam);clip-path:polygon(0 50%,38% 40%,22% 0,50% 34%,78% 4%,67% 42%,100% 50%,67% 60%,79% 100%,50% 69%,20% 96%,36% 61%);opacity:0;z-index:4}
+.wl-demo-running .wl-shop-bolt{animation:wl364-demo-shot .65s linear both}
+.wl-demo-running .wl-demo-target .wl-demo-spark{animation:wl364-demo-hit .24s .62s ease-out both}
+.wl-demo-running .wl-demo-target .gear-art{animation:wl364-demo-recoil .24s .62s ease-out both}
+.wl-demo-running .wl-demo-ship .gear-art{animation:wl364-demo-launch .16s ease-out both}
+.wl-demo-running .wl-demo-ship .gear-exhaust{animation:gear-engine .2s ease-out 2 alternate}
+@keyframes wl364-demo-shot{0%{opacity:0;transform:translate(-100%,0) rotate(-90deg) scaleX(.12)}8%{opacity:1}25%{transform:translate(-100%,-22px) rotate(-90deg) scaleX(1)}97%{opacity:1;transform:translate(-100%,-123px) rotate(-90deg) scaleX(1)}100%{opacity:0;transform:translate(-100%,-123px) rotate(-90deg)}}
+@keyframes wl364-demo-hit{0%{opacity:1;transform:translateX(-50%) scale(.4)}60%{opacity:.8;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1.25)}}
+@keyframes wl364-demo-recoil{0%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}65%{transform:translateY(1px)}}
+@keyframes wl364-demo-launch{0%,100%{transform:translateY(0)}25%{transform:translateY(4px)}}
+@media(max-width:720px){#g-dialog-body .g-gear-showcase{grid-template-columns:1fr}#g-dialog-body .g-gear-showcase-info{padding:13px 14px}#g-dialog-body .g-gear-showcase-stage{height:268px}#g-dialog-body .g-shop-card .g-item-preview{height:130px}#g-dialog-body .g-shop-card{gap:6px}#g-dialog-body .wl-gear-visual{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.wl-demo-running .wl-shop-bolt,.wl-demo-running .wl-demo-target .gear-art,.wl-demo-running .wl-demo-ship .gear-art,.wl-demo-running .wl-demo-ship .gear-exhaust{animation:none!important}.wl-demo-running .wl-demo-target .wl-demo-spark{animation:wl364-static .35s linear both!important}@keyframes wl364-static{0%,80%{opacity:1}100%{opacity:0}}}
+/* Balanced 2 x 2 catalogue; keep the demo directly above its controls. */
+#g-dialog-body[data-tab="shop"] .g-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#g-dialog-body .g-gear-showcase-stage{align-self:center}
+@media(max-width:420px){#g-dialog-body[data-tab="shop"] .g-shop-card{padding:8px}#g-dialog-body[data-tab="shop"] .g-shop-card .g-item-preview{height:120px}#g-dialog-body[data-tab="shop"] .g-shop-card h3{font-size:14px}#g-dialog-body[data-tab="shop"] .g-gear-card-actions button{white-space:normal;min-height:40px}}
+
+/* 3.65 — continuous peripheral travel, stable centerline. Motion is decoration only. */
+.g-playing #arena{--wl-travel-tint:#b6d8f1}
+.g-playing #arena[data-sky="ocean"]{--wl-travel-tint:#8ce0f7}
+.g-playing #arena[data-sky="aurora"]{--wl-travel-tint:#b5e9da}
+.g-playing #arena[data-sky="solar"]{--wl-travel-tint:#f2d1a2}
+.g-playing #arena .wl-travel-near{position:absolute;inset:46% 0 0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+.g-playing #arena[data-travel=on] .wl-travel-near{display:block}
+/* One tile per cycle; the center 54% is free of moving lines. */
+.g-playing #arena .wl-travel-near::before{content:"";position:absolute;inset:-192px 0 0;background-image:linear-gradient(180deg,transparent 0 18px,var(--wl-travel-tint) 49px,transparent 57px 192px),linear-gradient(180deg,transparent 0 102px,var(--wl-travel-tint) 130px,transparent 143px 192px),linear-gradient(180deg,transparent 0 73px,var(--wl-travel-tint) 113px,transparent 124px 192px),linear-gradient(180deg,transparent 0 148px,var(--wl-travel-tint) 179px,transparent 190px 192px);background-size:2px 192px,1px 192px,2px 192px,1px 192px;background-position:21% 0,11% 0,79% 0,89% 0;background-repeat:repeat-y;opacity:.36;mask-image:linear-gradient(180deg,transparent,#000 40%);animation:wl365-near 3.8s linear infinite;will-change:transform}
+@keyframes wl365-near{from{transform:translateY(0)}to{transform:translateY(192px)}}
+.g-playing #arena .wl-travel-drift::before{opacity:.34;animation-duration:38s}
+.g-playing #arena .wl-travel-wake::before{opacity:.34;animation-duration:6.4s}
+/* Translate only the SVG along y; ship layout and centerline stay unchanged. WAAPI recoil on its parent still works. */
+.g-playing #arena #guardian-ship .gear-ship svg{overflow:visible}
+.g-playing #arena[data-travel=on] #guardian-ship .gear-ship svg{animation:wl365-hover 2.8s ease-in-out infinite}
+@keyframes wl365-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.g-playing #arena[data-travel=on] #guardian-ship .wl-engine-plume{animation:wl365-thrust .85s ease-in-out infinite;animation-delay:var(--wl-thrust-phase,0ms)}
+@keyframes wl365-thrust{0%,100%{transform:scale(.9,.83);opacity:.82}50%{transform:scale(1.04,1.08);opacity:1}}
+.g-playing #arena[data-travel=on] #guardian-ship .wl-thrust-stream{stroke-dasharray:8 11;animation:wl365-stream .55s linear infinite}
+@keyframes wl365-stream{to{stroke-dashoffset:-19}}
+.g-playing #arena[data-travel=off] #guardian-ship .wl-thrust-stream{opacity:0}
+.g-playing #arena:is(.wl-reading-word,.is-coaching) .wl-travel-near::before,.g-playing #arena:has(#pause-overlay:not([hidden])) .wl-travel-near::before,.g-playing #arena:is(.wl-reading-word,.is-coaching) #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream),.g-playing #arena:has(#pause-overlay:not([hidden])) #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream){animation-play-state:paused}
+@media(max-width:720px){.g-playing #arena .wl-travel-near::before{opacity:.25;animation-duration:5s}.g-playing #arena .wl-travel-wake::before{opacity:.22;animation-duration:9s}@keyframes wl365-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media(prefers-reduced-motion:reduce){.g-playing #arena .wl-travel-near{display:none!important}.g-playing #arena #guardian-ship :is(.gear-ship svg,.wl-engine-plume,.wl-thrust-stream){animation:none!important}}
+
+/* 3.66: impact audition, same audio settings as the game. */
+.wl-impact-preview{display:grid;gap:8px;padding:12px;border:1px solid var(--wl-line);border-radius:12px;margin:10px 0}.wl-impact-preview select{max-width:100%;width:max-content}.wl-impact-preview-actions{display:flex;flex-wrap:wrap;gap:8px}.wl-impact-preview-actions button{min-height:40px}.wl-impact-preview p{margin:0}

@@ -54,7 +54,7 @@
     frame = 0,
     audio,
     reviewIds = [];
-  let impactBuffers=null, activeImpact=null, lastImpactAt=-Infinity;
+  let impactBuffers=null, activeImpact=null, lastImpactAt=-Infinity, impactPreviewToken=0;
   function valid(x, words) {
     return (
       x &&
@@ -1024,6 +1024,7 @@
   const travelToggle=$("wl-flight-travel"), impactToggle=$("wl-flight-impact-audio");
   let flightQuality="auto", flightTravel=true, impactEnabled=true, impactVolume=50;
   const impactVolumeInput=$("wl-flight-impact-volume"), impactVolumeValue=$("wl-flight-impact-volume-value");
+  const impactPreview=$("wl-impact-preview"), impactFinalPreview=$("wl-impact-preview-final"), impactPreviewStatus=$("wl-impact-preview-status");
   const qualityOptions=["auto","full","lite"];
   try {
     const q=localStorage.getItem(flightQualityKey), old=localStorage.getItem("wl-flight-quality-v1");
@@ -1045,14 +1046,17 @@
     qualitySelect.value=flightQuality;
     travelToggle.checked=flightTravel;impactToggle.checked=impactEnabled;
     impactVolumeInput.value=String(impactVolume);impactVolumeInput.disabled=!impactEnabled;impactVolumeValue.textContent=`${impactVolume}%`;
+    refreshImpactPreview();
     qualityStatus.textContent=(mode==="lite"?"Nhẹ: luôn có đạn bay, giảm hạt và rung, tắt nền động.":"Đầy đủ: luôn có đạn bay, phản lực và mảnh vỡ.")+(flightMotion.matches?" Thiết bị yêu cầu giảm chuyển động; chỉ giữ chuyển động cần thiết của đạn.":"");
   }
   function saveFlightOption(key,value){try{localStorage.setItem(key,value);}catch{qualityStatus.textContent+=" Không lưu được lựa chọn cho lần mở sau.";}}
   qualitySelect.onchange=()=>{if(qualityOptions.includes(qualitySelect.value)){flightQuality=qualitySelect.value;refreshFlightQuality();saveFlightOption(flightQualityKey,flightQuality);}};
   travelToggle.onchange=()=>{flightTravel=travelToggle.checked;refreshFlightQuality();saveFlightOption("wl-flight-travel-v1",flightTravel?"on":"off");};
   impactToggle.onchange=()=>{impactEnabled=impactToggle.checked;refreshFlightQuality();saveFlightOption("wl-flight-impact-v1",impactEnabled?"on":"off");if(!impactEnabled)stopImpactAudio();else prepareImpactAudio();};
-  impactVolumeInput.oninput=()=>{impactVolume=Math.max(0,Math.min(100,Number(impactVolumeInput.value)||0));impactVolumeValue.textContent=`${impactVolume}%`;if(!impactVolume)stopImpactAudio();};
+  impactVolumeInput.oninput=()=>{impactVolume=Math.max(0,Math.min(100,Number(impactVolumeInput.value)||0));impactVolumeValue.textContent=`${impactVolume}%`;refreshImpactPreview();if(!impactVolume)stopImpactAudio();};
   impactVolumeInput.onchange=()=>saveFlightOption("wl-flight-impact-volume-v1",String(impactVolume));
+  impactPreview.onclick=()=>previewImpact(false);
+  impactFinalPreview.onclick=()=>previewImpact(true);
   flightMotion.addEventListener?.("change",()=>{refreshFlightQuality();if(flightMotion.matches){stopLaunchMotion();stopImpactMotion();}});
   refreshFlightQuality();
   let flightShots = [], flightFxFrame = 0, flightBurst = null;
@@ -1578,61 +1582,56 @@
     );
     session = null;
   }
-  // Quiet contact transient: band-limited noise and a short low knock, generated locally.
-  // No continuous audio, network assets or delayed replay if the browser blocks audio.
+  // Six short original PCM samples: normal and final contacts for each target material.
+  function refreshImpactPreview(){
+    const muted=!impactEnabled || !impactVolume;
+    impactPreview.disabled=impactFinalPreview.disabled=muted;
+    if(muted)impactPreviewStatus.textContent="Âm va chạm đang tắt hoặc ở 0%.";
+    else if(impactPreviewStatus.textContent==="Âm va chạm đang tắt hoặc ở 0%.")impactPreviewStatus.textContent="";
+  }
   function prepareImpactAudio(){
     if(!impactEnabled || !impactVolume || document.hidden)return;
     try {
       audio=audio||new (window.AudioContext||window.webkitAudioContext)();
-      if(audio.state==="suspended")audio.resume()?.catch(()=>{});
-      if(!impactBuffers){
-        const rate=audio.sampleRate;
-        const profiles={rock:[.075,168,.65,.35,57],metal:[.065,540,.42,.58,76],energy:[.060,280,.27,.73,70]};
-        const buffers={};
-        for(const [material,[duration,freq,noiseMix,toneMix,decay]] of Object.entries(profiles)){
-          const n=Math.ceil(rate*duration), buffer=audio.createBuffer(1,n,rate), data=buffer.getChannelData(0);
-          let seed=24731,low=0,slow=0;
-          for(let i=0;i<n;i++){
-            const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-            const noise=seed/2147483648-1;
-            low+=.18*(noise-low);slow+=.022*(low-slow);
-            const env=Math.min(1,t/.0018)*Math.exp(-t*decay)*Math.max(0,1-t/duration);
-            const tone=Math.sin(2*Math.PI*(freq*t-freq*2.3*t*t));
-            data[i]=env*(noiseMix*(low-slow)+toneMix*tone);
-          }
-          buffers[material]=buffer;
-        }
-        impactBuffers=buffers;
-      }
+      if(!impactBuffers)impactBuffers=WordLabAudio.createImpactBuffers(audio);
+      if(audio.state==="suspended")return audio.resume()?.catch(()=>{});
     }catch{}
   }
   function stopImpactAudio(){
+    impactPreviewToken++;
     if(!activeImpact)return;
     const {source,gain}=activeImpact;activeImpact=null;
     try{
-      // A short gain ramp avoids clicks on rapid contacts; stopping never queues another hit.
       const t=audio.currentTime;
       gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.0015);source.stop(t+.008);
     }catch{try{source.stop();}catch{}}
   }
-  function playImpactAudio(final=false){
-    if(!impactEnabled || !impactVolume || document.hidden || session?.paused || audio?.state!=="running" || !impactBuffers)return;
+  function playImpactAudio(final=false, previewMaterial=null){
+    if(!impactEnabled || !impactVolume || document.hidden || session?.paused || audio?.state!=="running" || !impactBuffers)return false;
     const now=performance.now();
-    // The final contact has priority even inside the rapid-hit limiter.
-    if(!final && now-lastImpactAt<52)return;
-    lastImpactAt=now;
+    // Never queue combat sounds. A final contact always has priority.
+    if(!previewMaterial && !final && now-lastImpactAt<52)return false;
+    if(!previewMaterial)lastImpactAt=now;
     try {
       stopImpactAudio();
-      const art=$("enemy-art"), material=art.querySelector(".wl-rock-body")?"rock":art.querySelector('[data-gear-art="target-jelly"]')?"energy":"metal";
+      const art=$("enemy-art"), material=previewMaterial||(art.querySelector(".wl-rock-body")?"rock":art.querySelector('[data-gear-art="target-jelly"]')?"energy":"metal");
       const src=audio.createBufferSource(),gain=audio.createGain();
-      src.buffer=impactBuffers[material];src.playbackRate.value=final?.85:1;
+      src.buffer=impactBuffers[material+(final?"Final":"")];
       const speaking=WordLabAudio.isSpeaking() || (WordLabAudio.settings().auto && !!flightPronunciationJob && !flightPronunciationJob.settled);
-      const level=(speaking?.025:final?.085:.072)*impactVolume/50;
+      const level=(final?.055:.046)*(speaking?.30:1)*impactVolume/50;
       gain.gain.setValueAtTime(level,audio.currentTime);
       src.connect(gain);gain.connect(audio.destination);activeImpact={source:src,gain};
       src.onended=()=>{if(activeImpact?.source===src)activeImpact=null;src.disconnect();gain.disconnect();};
-      src.start();
-    }catch{}
+      src.start();return true;
+    }catch{return false;}
+  }
+  async function previewImpact(final){
+    if(!impactEnabled || !impactVolume)return;
+    const token=++impactPreviewToken, material=$("wl-impact-preview-material").value;
+    const pending=prepareImpactAudio();if(pending)await pending;
+    if(token!==impactPreviewToken || document.hidden || document.documentElement.dataset.wlSection!=="settings")return;
+    const ok=playImpactAudio(final,material);
+    impactPreviewStatus.textContent=ok?"Đã phát mẫu theo âm lượng hiện tại.":"Không phát được âm thanh. Kiểm tra quyền phát âm thanh của trình duyệt.";
   }
   function tone(freq, volume=0.04, duration=0.12) {
     if (!WordLabAudio.settings().effects) return;
@@ -1779,7 +1778,7 @@
   $("back").onclick = home;
   $("review-weak").onclick = () => start("infinite", reviewIds);
   document.addEventListener("visibilitychange", () => {
-    if(document.hidden) settleFlightFxForPause();
+    if(document.hidden) {stopImpactAudio();settleFlightFxForPause();}
     if (document.hidden && !flightPronunciationJob) {WordLabAudio.stop();if(lesson?.copyCommitted)advanceLearning();}
     if (document.hidden && flightPronunciationJob) {
       flightPronunciationJob.advance(); // Existing nextQuestion() pauses the next target while hidden.

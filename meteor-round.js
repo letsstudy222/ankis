@@ -111,3 +111,34 @@
 
   globalThis.MeteorRound={prepare,refresh,answer,stats,valid,fresh,shuffle,dateOf,dayOf,due,eligible,intervals};
 })();
+
+// Word Lab 3.68 UI-only compatibility patch: show one remaining review for a
+// mastered word that is due. Do not alter hits, intervals, dates or storage.
+(() => {
+  if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+  const round = globalThis.MeteorRound;
+  const originalPrepare = round.prepare;
+  let currentItem = null;
+  round.prepare = function (...args) {
+    const state = originalPrepare.apply(this, args);
+    currentItem = state.items[state.pending[0]] || null;
+    return state;
+  };
+  function install() {
+    const target = document.getElementById("meteor-word-target");
+    const progress = document.getElementById("meteor-round-progress");
+    if (!target || !progress) return;
+    const prefix = "Từ này: 3/3 · ";
+    const update = () => {
+      if (progress.hidden || !currentItem || !round.due(currentItem, round.dayOf(new Date().toLocaleDateString("sv-SE")))) return;
+      const value = target.textContent;
+      if (value.startsWith(prefix)) target.textContent = "Từ này: 2/3 (đến hạn) · " + value.slice(prefix.length);
+    };
+    // The existing renderer writes the label on every game update. A microtask
+    // adjusts only this text before paint; answer() still sees the actual 3/3.
+    new MutationObserver(update).observe(target, {childList: true, characterData: true, subtree: true});
+    update();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install, {once:true});
+  else install();
+})();
